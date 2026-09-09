@@ -625,23 +625,29 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Highlighted Experience Cards: Responsive Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {/* Highlighted Experience Cards: Responsive Full-Width / Grid */}
+            <div className={displayedExperiences.length === 1 ? "grid grid-cols-1" : "grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8"}>
               {displayedExperiences.map((exp) => (
                 <div
                   key={exp.id}
-                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl space-y-4 flex flex-col justify-between"
+                  className="rounded-3xl border border-slate-800/80 bg-gradient-to-br from-slate-900/60 via-slate-900/40 to-slate-950/80 p-6 sm:p-8 lg:p-10 hover:border-emerald-500/40 transition-all duration-300 shadow-2xl space-y-6 flex flex-col justify-between relative overflow-hidden group"
                 >
-                  <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
-                      <div>
-                        <h3 className="text-lg font-bold text-white tracking-tight">{exp.position}</h3>
-                        <p className="font-mono text-xs text-emerald-400 mt-0.5 flex items-center gap-1.5">
-                          <Building2 className="h-3.5 w-3.5" />
-                          <span>{exp.company}</span>
+                  <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/10 transition-all duration-500" />
+
+                  <div className="space-y-6 relative z-10">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+                      <div className="space-y-1">
+                        <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-400 font-semibold flex items-center gap-1.5">
+                          <Briefcase className="h-3.5 w-3.5" />
+                          <span>Key Work Experience &amp; Milestone</span>
+                        </span>
+                        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{exp.position}</h3>
+                        <p className="font-mono text-sm text-slate-300 flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-emerald-400" />
+                          <span className="text-emerald-400 font-semibold">{exp.company}</span>
                         </p>
                       </div>
-                      <span className="font-mono text-xs text-slate-400 bg-slate-950 px-3 py-1 rounded-full border border-slate-800 w-fit">
+                      <span className="font-mono text-xs text-slate-300 bg-slate-950 px-4 py-2 rounded-full border border-slate-800 w-fit shadow-inner">
                         {new Date(exp.startDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })} &mdash;{" "}
                         {exp.currentlyWorking || !exp.endDate
                           ? "Present"
@@ -650,22 +656,27 @@ export default function HomePage() {
                     </div>
 
                     {exp.description && (
-                      <div className="text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                      <div className="text-slate-300 text-sm sm:text-base leading-relaxed whitespace-pre-line font-normal">
                         {exp.description}
                       </div>
                     )}
                   </div>
 
                   {exp.technologies && exp.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-800/60">
-                      {exp.technologies.map((tech, idx) => (
-                        <span
-                          key={idx}
-                          className="font-mono text-[11px] rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-emerald-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
+                    <div className="pt-6 border-t border-slate-800/60 relative z-10">
+                      <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider mb-2.5">
+                        Technologies &amp; Architecture
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {exp.technologies.map((tech, idx) => (
+                          <span
+                            key={idx}
+                            className="font-mono text-xs rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-1.5 text-emerald-300 font-medium"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
