@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
+import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
-import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Link as LinkIcon } from "lucide-react";
+import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Image as ImageIcon, ExternalLink } from "lucide-react";
 
 export default function AdminProfilePage() {
   const [profile, setProfile] = useState<Partial<Profile>>({});
@@ -46,12 +47,15 @@ export default function AdminProfilePage() {
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        setProfile((prev) => ({
-          ...prev,
+        const updated = {
+          ...profile,
           profileImageUrl: res.url,
           publicId: res.publicId,
-        }));
-        setMsg({ type: "success", text: "New avatar uploaded! Click 'Save Profile Changes' below to apply." });
+        };
+        setProfile(updated);
+        // Automatically persist to database
+        await portfolioService.updateProfile(updated);
+        setMsg({ type: "success", text: "New profile picture uploaded and saved live to database!" });
       }
     } catch (err: any) {
       setMsg({ type: "error", text: err.message || "Image upload failed." });
@@ -69,11 +73,14 @@ export default function AdminProfilePage() {
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        setProfile((prev) => ({
-          ...prev,
+        const updated = {
+          ...profile,
           resumeUrl: res.url,
-        }));
-        setMsg({ type: "success", text: "New CV / Resume uploaded! Click 'Save Profile Changes' below to save." });
+        };
+        setProfile(updated);
+        // Automatically persist to database
+        await portfolioService.updateProfile(updated);
+        setMsg({ type: "success", text: "New CV / Resume uploaded and saved live to database!" });
       }
     } catch (err: any) {
       setMsg({ type: "error", text: err.message || "Resume upload failed." });
@@ -91,17 +98,19 @@ export default function AdminProfilePage() {
     );
   }
 
+  const avatarDisplayUrl = profile.profileImageUrl ? resolveMediaUrl(profile.profileImageUrl) : "/avatar.jpg";
+
   return (
     <div className="max-w-4xl space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800/80 pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5 font-mono">
             <Sparkles className="h-3.5 w-3.5" /> CMS Editor
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Developer Profile Management</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Update your public personal bio, hero avatar image, resume PDF, location, and social links.
+            Update your public personal bio, hero profile picture, resume PDF, location, and social links.
           </p>
         </div>
       </div>
@@ -127,26 +136,48 @@ export default function AdminProfilePage() {
         {/* Avatar Upload Box */}
         <div className="flex flex-col sm:flex-row items-center gap-6 pb-8 border-b border-slate-800/80">
           <div className="relative">
-            <div className="h-28 w-28 rounded-full overflow-hidden border-2 border-emerald-500/40 bg-slate-950 flex items-center justify-center flex-shrink-0 shadow-lg">
-              {profile.profileImageUrl ? (
-                <img
-                  src={profile.profileImageUrl}
-                  alt="Profile Avatar"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <User className="h-12 w-12 text-slate-700" />
-              )}
+            <div className="h-28 w-28 rounded-2xl overflow-hidden border-2 border-emerald-500/40 bg-slate-950 flex items-center justify-center flex-shrink-0 shadow-xl">
+              <img
+                src={avatarDisplayUrl}
+                alt="Profile Avatar"
+                className="h-full w-full object-cover"
+              />
             </div>
           </div>
-          <div className="text-center sm:text-left space-y-2">
-            <label className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 cursor-pointer transition shadow-md shadow-emerald-500/20">
-              <Upload className="h-3.5 w-3.5" />
-              {uploadingAvatar ? "Uploading Avatar..." : "Upload New Avatar Image"}
-              <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
-            </label>
-            <p className="text-[11px] text-slate-500 max-w-sm leading-relaxed">
-              Upload photo to Cloudinary / storage, then click "Save Profile Changes" below to persist.
+          <div className="text-center sm:text-left space-y-3 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 cursor-pointer transition shadow-md shadow-emerald-500/20">
+                <Upload className="h-3.5 w-3.5" />
+                {uploadingAvatar ? "Uploading Photo..." : "Upload Profile Picture"}
+                <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+              </label>
+
+              {profile.profileImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfile({ ...profile, profileImageUrl: "" });
+                    setMsg({ type: "success", text: "Profile picture reset. Click 'Save Profile Changes' below to persist." });
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 hover:text-rose-400 text-xs transition cursor-pointer"
+                >
+                  Remove Custom Picture
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-[11px] font-mono text-slate-400">Or Paste Image URL Directly:</label>
+              <input
+                type="text"
+                value={profile.profileImageUrl || ""}
+                onChange={(e) => setProfile({ ...profile, profileImageUrl: e.target.value })}
+                placeholder="https://res.cloudinary.com/... or https://..."
+                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none font-mono"
+              />
+            </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Whatever image you upload or link here will be immediately displayed as your profile picture on the homepage and about page!
             </p>
           </div>
         </div>
