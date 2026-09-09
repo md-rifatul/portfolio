@@ -31,6 +31,10 @@ import {
   Eye,
   Maximize2,
   X,
+  Briefcase,
+  Layers,
+  Cpu,
+  BookOpen,
 } from "lucide-react";
 
 interface CertificatePreview {
@@ -194,8 +198,8 @@ export default function HomePage() {
 
   const filteredBlogPosts =
     activeBlogCategory === "all"
-      ? blogPosts.slice(0, 5)
-      : blogPosts.filter((b) => b.categoryName === activeBlogCategory).slice(0, 5);
+      ? blogPosts.slice(0, 3)
+      : blogPosts.filter((b) => b.categoryName === activeBlogCategory).slice(0, 3);
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-300">
@@ -289,7 +293,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-xs font-mono font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-xs font-mono font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02] cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>Get in touch</span>
@@ -373,7 +377,7 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 01: ABOUT (Narrative + Spec Matrix)
+          SECTION: ABOUT (Narrative + Spec Matrix + Details Button)
       ───────────────────────────────────────────────────────────── */}
       <section id="about" className="py-24 border-b border-slate-800/80">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -382,13 +386,19 @@ export default function HomePage() {
             <div>
               <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                 <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>01 — About</span>
+                <span>Biography & Architecture Focus</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                 Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
               </h2>
             </div>
-            <span className="font-mono text-xs text-slate-500 tracking-wider">[ 01 / 08 ]</span>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+            >
+              <span>Read Full Story</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
           {/* Grid: Narrative on Left, Spec Matrix on Right */}
@@ -425,6 +435,17 @@ export default function HomePage() {
                     High-throughput RESTful services, PostgreSQL, indexing, and cached persistence.
                   </p>
                 </div>
+              </div>
+
+              {/* View Full Bio Button */}
+              <div className="pt-4">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-5 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                >
+                  <span>Explore In-Depth Biography</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
+                </Link>
               </div>
             </div>
 
@@ -474,7 +495,7 @@ export default function HomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 02: WORK EXPERIENCE (Where I've shipped)
+          SECTION: WORK EXPERIENCE (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
       {experiences.length > 0 && (
         <section id="experience" className="py-24 border-b border-slate-800/80">
@@ -484,18 +505,24 @@ export default function HomePage() {
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>02 — Experience</span>
+                  <span>Work Experience</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                   Where I've <span className="not-italic text-emerald-400">shipped & scaled.</span>
                 </h2>
               </div>
-              <span className="font-mono text-xs text-slate-500 tracking-wider">[ 02 / 08 ]</span>
+              <Link
+                href="/experience"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>View Full Career History</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            {/* Experience Cards */}
+            {/* Highlighted Experience Cards (Top 2 recent) */}
             <div className="space-y-6">
-              {experiences.map((exp) => (
+              {experiences.slice(0, 2).map((exp) => (
                 <div
                   key={exp.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-8 hover:border-slate-700 transition shadow-lg space-y-4"
@@ -536,12 +563,24 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+
+            {/* View All Button */}
+            <div className="mt-10 text-center">
+              <Link
+                href="/experience"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+              >
+                <Briefcase className="h-4 w-4 text-emerald-400" />
+                <span>View All Experience Timeline ({experiences.length})</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 03: EDUCATION (Where I've learned)
+          SECTION: EDUCATION (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
       {educations.length > 0 && (
         <section id="education" className="py-24 border-b border-slate-800/80">
@@ -551,17 +590,24 @@ export default function HomePage() {
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>03 — Education</span>
+                  <span>Education & Qualifications</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                   Where I've <span className="not-italic text-emerald-400">learned.</span>
                 </h2>
               </div>
-              <span className="font-mono text-xs text-slate-500 tracking-wider">[ 03 / 08 ]</span>
+              <Link
+                href="/education"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>View Full Academic Profile</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
+            {/* Highlighted Education Cards (Top 2) */}
             <div className="grid gap-6 sm:grid-cols-2">
-              {educations.map((edu) => (
+              {educations.slice(0, 2).map((edu) => (
                 <div
                   key={edu.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg space-y-3"
@@ -589,12 +635,26 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+
+            {/* View All Education Button */}
+            {educations.length > 2 && (
+              <div className="mt-10 text-center">
+                <Link
+                  href="/education"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                >
+                  <GraduationCap className="h-4 w-4 text-emerald-400" />
+                  <span>View All Academic Background ({educations.length})</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 04: FEATURED PROJECTS (Things I've built)
+          SECTION: FEATURED PROJECTS (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
       <section id="projects" className="py-24 border-b border-slate-800/80">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -603,23 +663,19 @@ export default function HomePage() {
             <div>
               <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                 <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>04 — Projects</span>
+                <span>Featured Engineering Work</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                 Things I've <span className="not-italic text-emerald-400">built.</span>
               </h2>
             </div>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/projects"
-                className="font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
-              >
-                View all projects →
-              </Link>
-              <span className="font-mono text-xs text-slate-500 tracking-wider hidden sm:inline">
-                [ 04 / 08 ]
-              </span>
-            </div>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+            >
+              <span>Explore All Projects</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
           {/* Project List */}
@@ -713,11 +769,23 @@ export default function HomePage() {
               ))}
             </div>
           )}
+
+          {/* View All Projects Button */}
+          <div className="mt-12 text-center">
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition hover:scale-[1.02]"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Browse All Systems & Applications ({projects.length})</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 05: SKILLS MATRIX (The toolkit)
+          SECTION: SKILLS MATRIX (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
       <section id="skills" className="py-24 border-b border-slate-800/80">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -726,18 +794,24 @@ export default function HomePage() {
             <div>
               <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                 <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>05 — Skills</span>
+                <span>Technical Toolkit</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                 The <span className="not-italic text-emerald-400">toolkit.</span>
               </h2>
             </div>
-            <span className="font-mono text-xs text-slate-500 tracking-wider">[ 05 / 08 ]</span>
+            <Link
+              href="/skills"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+            >
+              <span>Explore Full Skill Stack</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
           {/* Skill Matrix Grid */}
           <div className="grid gap-6 md:grid-cols-2">
-            {skillCategories.map((category) => (
+            {skillCategories.slice(0, 4).map((category) => (
               <div
                 key={category.id}
                 className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl space-y-5"
@@ -756,7 +830,7 @@ export default function HomePage() {
 
                 {/* Skills list */}
                 <div className="space-y-3.5">
-                  {category.skills.map((skill) => (
+                  {category.skills.slice(0, 4).map((skill) => (
                     <div key={skill.id} className="space-y-1.5">
                       <div className="flex justify-between text-xs font-semibold">
                         <span className="text-slate-200">{skill.name}</span>
@@ -776,11 +850,23 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+
+          {/* View All Skills Button */}
+          <div className="mt-10 text-center">
+            <Link
+              href="/skills"
+              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+            >
+              <Cpu className="h-4 w-4 text-emerald-400" />
+              <span>View Comprehensive Technical Stack & Proficiencies</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 06: ACHIEVEMENTS (Milestones & recognitions)
+          SECTION: ACHIEVEMENTS (Highlights + Certificate Modal)
       ───────────────────────────────────────────────────────────── */}
       {achievements.length > 0 && (
         <section id="achievements" className="py-24 border-b border-slate-800/80">
@@ -790,17 +876,23 @@ export default function HomePage() {
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>06 — Achievements</span>
+                  <span>Honors & Certifications</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                   Milestones & <span className="not-italic text-emerald-400">recognitions.</span>
                 </h2>
               </div>
-              <span className="font-mono text-xs text-slate-500 tracking-wider">[ 06 / 08 ]</span>
+              <Link
+                href="/achievements"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>View All Achievements</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {achievements.map((ach) => {
+              {achievements.slice(0, 3).map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
@@ -897,12 +989,24 @@ export default function HomePage() {
                 );
               })}
             </div>
+
+            {/* View All Achievements Button */}
+            <div className="mt-10 text-center">
+              <Link
+                href="/achievements"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+              >
+                <Award className="h-4 w-4 text-emerald-400" />
+                <span>View All Achievements & Certifications ({achievements.length})</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 07: BLOG & WRITING (Notes from the engine room)
+          SECTION: BLOG & WRITING (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
       {blogPosts.length > 0 && (
         <section id="writing" className="py-24 border-b border-slate-800/80">
@@ -912,21 +1016,27 @@ export default function HomePage() {
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>07 — Writing</span>
+                  <span>Engineering Notes & Articles</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
                   Notes from the <span className="not-italic text-emerald-400">engine room.</span>
                 </h2>
               </div>
-              <span className="font-mono text-xs text-slate-500 tracking-wider">[ 07 / 08 ]</span>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>View All Articles</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            {/* Filter Tabs & Link */}
+            {/* Filter Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setActiveBlogCategory("all")}
-                  className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition ${
+                  className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                     activeBlogCategory === "all"
                       ? "bg-emerald-500 text-slate-950 font-bold"
                       : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
@@ -938,7 +1048,7 @@ export default function HomePage() {
                   <button
                     key={cat.id}
                     onClick={() => setActiveBlogCategory(cat.name)}
-                    className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition ${
+                    className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                       activeBlogCategory === cat.name
                         ? "bg-emerald-500 text-slate-950 font-bold"
                         : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
@@ -948,13 +1058,6 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-
-              <Link
-                href="/blog"
-                className="font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
-              >
-                View all notes →
-              </Link>
             </div>
 
             {/* Articles List */}
@@ -996,19 +1099,31 @@ export default function HomePage() {
                 </Link>
               ))}
             </div>
+
+            {/* View All Blog Button */}
+            <div className="mt-10 text-center">
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+              >
+                <BookOpen className="h-4 w-4 text-emerald-400" />
+                <span>Read All Technical Articles & Insights ({blogPosts.length})</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </section>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION 08: CONTACT (Let's build something together)
+          SECTION: CONTACT (Interactive Message Form)
       ───────────────────────────────────────────────────────────── */}
       <section id="contact" className="py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
           {/* Header */}
           <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
             <span className="inline-block w-6 h-[1px] bg-slate-600" />
-            <span>08 — Get in touch</span>
+            <span>Direct Inquiries</span>
           </div>
 
           <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic mb-4">

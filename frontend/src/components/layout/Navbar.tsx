@@ -9,14 +9,14 @@ import { Profile } from "@/types/api";
 import CommandPalette from "@/components/CommandPalette";
 
 const navItems = [
-  { num: "01", label: "About", href: "/about", hash: "/#about" },
-  { num: "02", label: "Work", href: "/experience", hash: "/#experience" },
-  { num: "03", label: "Edu", href: "/education", hash: "/#education" },
-  { num: "04", label: "Projects", href: "/projects", hash: "/#projects" },
-  { num: "05", label: "Skills", href: "/skills", hash: "/#skills" },
-  { num: "06", label: "Achievements", href: "/achievements", hash: "/#achievements" },
-  { num: "07", label: "Writing", href: "/blog", hash: "/#writing" },
-  { num: "08", label: "Contact", href: "/contact", hash: "/#contact" },
+  { label: "About", href: "/about", hash: "/#about" },
+  { label: "Experience", href: "/experience", hash: "/#experience" },
+  { label: "Education", href: "/education", hash: "/#education" },
+  { label: "Projects", href: "/projects", hash: "/#projects" },
+  { label: "Skills", href: "/skills", hash: "/#skills" },
+  { label: "Achievements", href: "/achievements", hash: "/#achievements" },
+  { label: "Blog", href: "/blog", hash: "/#writing" },
+  { label: "Contact", href: "/contact", hash: "/#contact" },
 ];
 
 export default function Navbar() {
@@ -73,15 +73,12 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={pathname === "/" ? item.hash : item.href}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-full transition-all duration-200 ${
+                  className={`inline-flex items-center px-3 py-1.5 text-xs font-mono rounded-full transition-all duration-200 ${
                     isActive
                       ? "bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
                       : "text-slate-300 hover:text-white hover:bg-slate-800/80"
                   }`}
                 >
-                  <span className={`text-[10px] ${isActive ? "opacity-80" : "text-emerald-400/80"}`}>
-                    {item.num}
-                  </span>
                   <span>{item.label}</span>
                 </Link>
               );
@@ -93,7 +90,7 @@ export default function Navbar() {
           {/* Command Palette Trigger */}
           <button
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-xs font-mono text-slate-300 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm"
+            className="flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-xs font-mono text-slate-300 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
             title="Search & Quick Actions (⌘K)"
           >
             <Command className="h-3 w-3 text-emerald-400" />
@@ -103,7 +100,7 @@ export default function Navbar() {
           {/* Mobile hamburger trigger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition"
+            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -131,12 +128,7 @@ export default function Navbar() {
                       : "text-slate-300 hover:bg-slate-900 hover:text-white border border-slate-900"
                   }`}
                 >
-                  <span className="flex items-center gap-2">
-                    <span className={`text-xs ${isActive ? "text-slate-900 font-bold" : "text-emerald-400"}`}>
-                      {item.num}
-                    </span>
-                    <span>{item.label}</span>
-                  </span>
+                  <span>{item.label}</span>
                   <span className="text-xs">→</span>
                 </Link>
               );

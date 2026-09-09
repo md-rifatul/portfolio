@@ -70,10 +70,10 @@ export default function Footer() {
                 Index
               </div>
               <ul className="space-y-2">
-                <li><Link href="/#about" className="hover:text-emerald-400 transition">01 About</Link></li>
-                <li><Link href="/#experience" className="hover:text-emerald-400 transition">02 Work</Link></li>
-                <li><Link href="/#education" className="hover:text-emerald-400 transition">03 Education</Link></li>
-                <li><Link href="/#projects" className="hover:text-emerald-400 transition">04 Projects</Link></li>
+                <li><Link href="/#about" className="hover:text-emerald-400 transition">About</Link></li>
+                <li><Link href="/#experience" className="hover:text-emerald-400 transition">Experience</Link></li>
+                <li><Link href="/#education" className="hover:text-emerald-400 transition">Education</Link></li>
+                <li><Link href="/#projects" className="hover:text-emerald-400 transition">Projects</Link></li>
               </ul>
             </div>
 
@@ -82,10 +82,10 @@ export default function Footer() {
                 Explore
               </div>
               <ul className="space-y-2">
-                <li><Link href="/#skills" className="hover:text-emerald-400 transition">05 Skills</Link></li>
-                <li><Link href="/#achievements" className="hover:text-emerald-400 transition">06 Awards</Link></li>
-                <li><Link href="/#writing" className="hover:text-emerald-400 transition">07 Writing</Link></li>
-                <li><Link href="/#contact" className="hover:text-emerald-400 transition">08 Contact</Link></li>
+                <li><Link href="/#skills" className="hover:text-emerald-400 transition">Technical Skills</Link></li>
+                <li><Link href="/#achievements" className="hover:text-emerald-400 transition">Achievements</Link></li>
+                <li><Link href="/#writing" className="hover:text-emerald-400 transition">Blog & Notes</Link></li>
+                <li><Link href="/#contact" className="hover:text-emerald-400 transition">Contact</Link></li>
               </ul>
             </div>
 

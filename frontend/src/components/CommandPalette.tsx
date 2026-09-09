@@ -50,14 +50,14 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
   if (!isOpen) return null;
 
   const navigationItems = [
-    { label: "01 — About Biography", icon: User, href: "/about", description: "Personal background & architecture focus" },
-    { label: "02 — Work Experience", icon: Briefcase, href: "/experience", description: "Career timeline & shipped software" },
-    { label: "03 — Education & Research", icon: GraduationCap, href: "/education", description: "Academic qualifications & degrees" },
-    { label: "04 — Featured Projects", icon: FolderGit2, href: "/projects", description: "Architected systems & code repos" },
-    { label: "05 — Skills & Tech Stack", icon: Cpu, href: "/skills", description: "Technical competencies & proficiency" },
-    { label: "06 — Achievements & Honors", icon: Award, href: "/achievements", description: "Competitive programming & awards" },
-    { label: "07 — Notes & Blog Writing", icon: BookOpen, href: "/blog", description: "Engineering articles & technical notes" },
-    { label: "08 — Get in Touch / Contact", icon: Mail, href: "/contact", description: "Direct message & inquiry form" },
+    { label: "About Biography", icon: User, href: "/about", description: "Personal background & architecture focus" },
+    { label: "Work Experience", icon: Briefcase, href: "/experience", description: "Career timeline & shipped software" },
+    { label: "Education & Qualifications", icon: GraduationCap, href: "/education", description: "Academic qualifications & degrees" },
+    { label: "Featured Projects", icon: FolderGit2, href: "/projects", description: "Architected systems & code repos" },
+    { label: "Skills & Tech Stack", icon: Cpu, href: "/skills", description: "Technical competencies & proficiency" },
+    { label: "Achievements & Honors", icon: Award, href: "/achievements", description: "Competitive programming & awards" },
+    { label: "Blog & Articles", icon: BookOpen, href: "/blog", description: "Engineering articles & technical notes" },
+    { label: "Get in Touch / Contact", icon: Mail, href: "/contact", description: "Direct message & inquiry form" },
   ];
 
   const actionItems = [
