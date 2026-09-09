@@ -73,18 +73,21 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
           },
         ]
       : []),
-    ...(profile?.resumeUrl
-      ? [
-          {
-            label: "Download Resume / CV",
-            icon: Download,
-            action: () => {
-              window.open(resolveMediaUrl(profile.resumeUrl), "_blank");
-            },
-            description: "View latest PDF resume",
-          },
-        ]
-      : []),
+    {
+      label: "Download Resume / CV",
+      icon: Download,
+      action: () => {
+        const link = document.createElement("a");
+        link.href = profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf";
+        link.download = "Md_Rifatul_Islam_CV.pdf";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      },
+      description: "Download or view latest PDF resume",
+    },
     ...(profile?.githubUrl
       ? [
           {

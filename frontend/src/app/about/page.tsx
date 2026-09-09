@@ -52,15 +52,11 @@ export default function AboutPage() {
             <div className="relative mb-6">
               <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-emerald-500/30 to-teal-500/20 blur-md" />
               <div className="relative h-44 w-44 rounded-full overflow-hidden border-2 border-emerald-500/40 shadow-2xl bg-slate-950 flex items-center justify-center">
-                {profile?.profileImageUrl ? (
-                  <img
-                    src={profile.profileImageUrl}
-                    alt={name || "Profile Avatar"}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <User className="h-20 w-20 text-slate-700" />
-                )}
+                <img
+                  src={profile?.profileImageUrl ? resolveMediaUrl(profile.profileImageUrl) : "/avatar.jpg"}
+                  alt={name || "Profile Avatar"}
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
 
@@ -90,16 +86,15 @@ export default function AboutPage() {
             </div>
 
             {/* Resume Button */}
-            {profile?.resumeUrl && (
-              <a
-                href={resolveMediaUrl(profile.resumeUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition-all hover:scale-[1.02]"
-              >
-                <Download className="h-4 w-4" /> Download Resume / CV
-              </a>
-            )}
+            <a
+              href={profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf"}
+              download={`${(name || "Md_Rifatul_Islam").replace(/[^a-zA-Z0-9]/g, "_")}_CV.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition-all hover:scale-[1.02] cursor-pointer"
+            >
+              <Download className="h-4 w-4" /> Download Resume / CV
+            </a>
           </div>
 
           {/* Right Column: Narrative Summary & Highlights */}

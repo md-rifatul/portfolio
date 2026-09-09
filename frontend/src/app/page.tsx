@@ -344,20 +344,39 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Hero Aside / Bio */}
+            {/* Hero Aside / Bio + Profile Picture */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="space-y-3 font-mono text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-emerald-400 font-bold">{title}</span>
+              {/* Profile Avatar & Intro Card */}
+              <div className="flex items-center gap-4 p-3.5 rounded-2xl border border-slate-800/80 bg-slate-900/40 backdrop-blur-sm shadow-xl">
+                <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-lg flex-shrink-0 group">
+                  <img
+                    src={profile?.profileImageUrl ? resolveMediaUrl(profile.profileImageUrl) : "/avatar.jpg"}
+                    alt={name}
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-40" />
                 </div>
+
+                <div className="space-y-1 font-mono">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-xs font-bold text-emerald-400">{title}</span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">{name}</h3>
+                  <span className="inline-block text-[11px] text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800">
+                    📍 {location}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3 font-mono text-xs sm:text-sm text-slate-300 leading-relaxed">
                 <p className="text-slate-400 text-xs sm:text-sm font-sans leading-relaxed">
                   {shortBio}
                 </p>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href="#contact"
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-xs font-mono font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02] cursor-pointer"
@@ -366,17 +385,16 @@ export default function HomePage() {
                   <span>Get in touch</span>
                 </a>
 
-                {profile?.resumeUrl && (
-                  <a
-                    href={resolveMediaUrl(profile.resumeUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm"
-                  >
-                    <Download className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>CV</span>
-                  </a>
-                )}
+                <a
+                  href={profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf"}
+                  download={`${name.replace(/[^a-zA-Z0-9]/g, "_")}_CV.pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Download CV</span>
+                </a>
 
                 {profile?.githubUrl && (
                   <a
