@@ -72,3 +72,32 @@ export async function uploadFileApi(file: File): Promise<{ success: boolean; url
     throw err;
   }
 }
+
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+
+  const apiOrigin = API_BASE_URL.replace(/\/api\/?$/, "");
+
+  if (
+    trimmed.startsWith("http://localhost") ||
+    trimmed.startsWith("https://localhost") ||
+    trimmed.startsWith("http://127.0.0.1") ||
+    trimmed.startsWith("https://127.0.0.1")
+  ) {
+    try {
+      const parsed = new URL(trimmed);
+      return `${apiOrigin}${parsed.pathname}`;
+    } catch {
+      return trimmed;
+    }
+  }
+
+  if (trimmed.startsWith("/")) {
+    return `${apiOrigin}${trimmed}`;
+  }
+
+  return trimmed;
+}
+

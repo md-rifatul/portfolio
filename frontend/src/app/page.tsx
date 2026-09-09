@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
+import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile, Project, SkillCategory, Achievement } from "@/types/api";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import ProjectCardImage from "@/components/ProjectCardImage";
@@ -138,7 +139,7 @@ export default function HomePage() {
 
                 {profile?.resumeUrl && (
                   <a
-                    href={profile.resumeUrl}
+                    href={resolveMediaUrl(profile.resumeUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:border-emerald-500/40 hover:bg-slate-800 hover:text-white transition-all shadow-sm"

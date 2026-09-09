@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
+import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
 import { Mail, Phone, MapPin, Download, User, Sparkles, CheckCircle2, ArrowRight, Code2, Briefcase } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
@@ -91,7 +92,7 @@ export default function AboutPage() {
             {/* Resume Button */}
             {profile?.resumeUrl && (
               <a
-                href={profile.resumeUrl}
+                href={resolveMediaUrl(profile.resumeUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition-all hover:scale-[1.02]"
