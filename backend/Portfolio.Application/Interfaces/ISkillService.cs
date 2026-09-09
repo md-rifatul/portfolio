@@ -12,6 +12,7 @@ namespace Portfolio.Application.Interfaces
         Task<SkillDto?> UpdateSkillAsync(Guid id, UpdateSkillRequest request);
         Task<bool> DeleteSkillAsync(Guid id);
         Task<SkillCategoryDto> AddCategoryAsync(CreateSkillCategoryRequest request);
+        Task<SkillCategoryDto?> UpdateCategoryAsync(Guid categoryId, CreateSkillCategoryRequest request);
         Task<bool> DeleteCategoryAsync(Guid categoryId);
     }
 }

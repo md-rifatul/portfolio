@@ -34,6 +34,20 @@ export const portfolioService = {
 
   // Skills
   getSkills: () => fetchApi<SkillCategory[]>("/skills"),
+  createSkillCategory: (data: { name: string; displayOrder?: number }) =>
+    fetchApi<SkillCategory>("/skills/categories", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateSkillCategory: (id: string, data: { name: string; displayOrder?: number }) =>
+    fetchApi<SkillCategory>(`/skills/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteSkillCategory: (id: string) =>
+    fetchApi<void>(`/skills/categories/${id}`, {
+      method: "DELETE",
+    }),
   createSkill: (data: { categoryId: string; name: string; proficiency: number; displayOrder: number }) =>
     fetchApi<any>("/skills", {
       method: "POST",

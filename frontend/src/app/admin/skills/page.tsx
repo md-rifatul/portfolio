@@ -48,13 +48,17 @@ export default function AdminSkillsPage() {
     e.preventDefault();
     if (!categoryName.trim()) return;
     try {
-      // Create an initial starter skill in this new category to establish it in the system
-      await portfolioService.createSkill({
-        categoryId: editingCategory ? editingCategory.id : categoryName.trim(),
-        name: `${categoryName.trim()} Core`,
-        proficiency: 85,
-        displayOrder: 0,
-      });
+      if (editingCategory) {
+        await portfolioService.updateSkillCategory(editingCategory.id, {
+          name: categoryName.trim(),
+          displayOrder: editingCategory.displayOrder ?? 0,
+        });
+      } else {
+        await portfolioService.createSkillCategory({
+          name: categoryName.trim(),
+          displayOrder: categories.length,
+        });
+      }
       setIsCategoryModalOpen(false);
       loadSkills();
     } catch (err) {
@@ -63,14 +67,12 @@ export default function AdminSkillsPage() {
   };
 
   const handleDeleteCategory = async (cat: SkillCategory) => {
-    if (!confirm(`Are you sure you want to delete all skills in "${cat.name}"?`)) return;
+    if (!confirm(`Are you sure you want to delete "${cat.name}" and all its skills?`)) return;
     try {
-      for (const skill of cat.skills) {
-        await portfolioService.deleteSkill(skill.id);
-      }
+      await portfolioService.deleteSkillCategory(cat.id);
       loadSkills();
     } catch (err) {
-      console.error("Failed to delete category skills", err);
+      console.error("Failed to delete category", err);
     }
   };
 
@@ -97,15 +99,17 @@ export default function AdminSkillsPage() {
     try {
       if (editingSkill.id) {
         await portfolioService.updateSkill(editingSkill.id, {
-          ...editingSkill,
           categoryId: selectedCategoryId,
+          name: editingSkill.name,
+          proficiency: editingSkill.proficiency ?? 85,
+          displayOrder: editingSkill.displayOrder ?? 0,
         });
       } else {
         await portfolioService.createSkill({
           categoryId: selectedCategoryId,
           name: editingSkill.name,
-          proficiency: editingSkill.proficiency || 85,
-          displayOrder: editingSkill.displayOrder || 0,
+          proficiency: editingSkill.proficiency ?? 85,
+          displayOrder: editingSkill.displayOrder ?? 0,
         });
       }
       setIsSkillModalOpen(false);

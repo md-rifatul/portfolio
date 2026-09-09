@@ -128,11 +128,33 @@ namespace Portfolio.Infrastructure.Services
             };
         }
 
-        public async Task<bool> DeleteCategoryAsync(Guid categoryId)
+        public async Task<SkillCategoryDto?> UpdateCategoryAsync(Guid categoryId, CreateSkillCategoryRequest request)
         {
             var category = await _dbContext.SkillCategories.FindAsync(categoryId);
+            if (category == null) return null;
+
+            category.Name = request.Name;
+            category.DisplayOrder = request.DisplayOrder;
+            await _dbContext.SaveChangesAsync();
+
+            return new SkillCategoryDto
+            {
+                Id = category.Id,
+                Name = category.Name,
+                DisplayOrder = category.DisplayOrder,
+                Skills = new List<SkillDto>()
+            };
+        }
+
+        public async Task<bool> DeleteCategoryAsync(Guid categoryId)
+        {
+            var category = await _dbContext.SkillCategories.Include(c => c.Skills).FirstOrDefaultAsync(c => c.Id == categoryId);
             if (category == null) return false;
 
+            if (category.Skills != null && category.Skills.Any())
+            {
+                _dbContext.Skills.RemoveRange(category.Skills);
+            }
             _dbContext.SkillCategories.Remove(category);
             await _dbContext.SaveChangesAsync();
             return true;

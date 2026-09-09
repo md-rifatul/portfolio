@@ -60,6 +60,15 @@ namespace Portfolio.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [HttpPut("categories/{id:guid}")]
+        public async Task<IActionResult> UpdateCategory(Guid id, [FromBody] CreateSkillCategoryRequest request)
+        {
+            var category = await _skillService.UpdateCategoryAsync(id, request);
+            if (category == null) return NotFound();
+            return Ok(category);
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpDelete("categories/{id:guid}")]
         public async Task<IActionResult> DeleteCategory(Guid id)
         {
