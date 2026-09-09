@@ -5,12 +5,14 @@ import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
-import { Mail, Phone, MapPin, Download, User, Sparkles, CheckCircle2, ArrowRight, Code2, Briefcase } from "lucide-react";
+import { Mail, Phone, MapPin, Download, User, Sparkles, CheckCircle2, ArrowRight, Code2, Briefcase, Eye } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { ResumeModal } from "@/components/ResumeModal";
 
 export default function AboutPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   useEffect(() => {
     portfolioService
@@ -86,15 +88,13 @@ export default function AboutPage() {
             </div>
 
             {/* Resume Button */}
-            <a
-              href={profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf"}
-              download={`${(name || "Md_Rifatul_Islam").replace(/[^a-zA-Z0-9]/g, "_")}_CV.pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setIsResumeOpen(true)}
               className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition-all hover:scale-[1.02] cursor-pointer"
             >
-              <Download className="h-4 w-4" /> Download Resume / CV
-            </a>
+              <Eye className="h-4 w-4" /> View & Download CV
+            </button>
           </div>
 
           {/* Right Column: Narrative Summary & Highlights */}
@@ -171,6 +171,14 @@ export default function AboutPage() {
           </div>
         </div>
       </div>
+
+      {/* RESUME / CV LIGHTBOX VIEWER MODAL */}
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+        resumeUrl={profile?.resumeUrl}
+        name={profile?.name || name}
+      />
     </div>
   );
 }

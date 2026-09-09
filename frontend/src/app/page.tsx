@@ -21,6 +21,7 @@ import {
 } from "@/lib/homepageConfig";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import ProjectCardImage from "@/components/ProjectCardImage";
+import { ResumeModal } from "@/components/ResumeModal";
 import {
   ArrowRight,
   Download,
@@ -75,6 +76,9 @@ export default function HomePage() {
 
   // Certificate Lightbox Preview state
   const [activePreview, setActivePreview] = useState<CertificatePreview | null>(null);
+
+  // Resume / CV Lightbox Modal state
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   useEffect(() => {
     setConfig(getHomepageConfig());
@@ -385,16 +389,14 @@ export default function HomePage() {
                   <span>Get in touch</span>
                 </a>
 
-                <a
-                  href={profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf"}
-                  download={`${name.replace(/[^a-zA-Z0-9]/g, "_")}_CV.pdf`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setIsResumeOpen(true)}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Download CV</span>
-                </a>
+                  <Eye className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>View & Download CV</span>
+                </button>
 
                 {profile?.githubUrl && (
                   <a
@@ -1428,6 +1430,14 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* RESUME / CV LIGHTBOX VIEWER MODAL */}
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+        resumeUrl={profile?.resumeUrl}
+        name={profile?.name || name}
+      />
     </div>
   );
 }
