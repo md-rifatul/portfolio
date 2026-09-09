@@ -28,7 +28,18 @@ import {
   GraduationCap,
   Check,
   Copy,
+  Eye,
+  Maximize2,
+  X,
 } from "lucide-react";
+
+interface CertificatePreview {
+  url: string;
+  title: string;
+  organization: string;
+  date?: string;
+  externalUrl?: string;
+}
 
 export default function HomePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -51,6 +62,40 @@ export default function HomePage() {
   const [contactSent, setContactSent] = useState(false);
   const [contactError, setContactError] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  // Certificate Lightbox Preview state
+  const [activePreview, setActivePreview] = useState<CertificatePreview | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActivePreview(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const openCertificate = (ach: Achievement) => {
+    const previewUrl = ach.imageUrl || ach.certificateUrl;
+    if (!previewUrl) return;
+
+    const isPdfOrExternal =
+      ach.certificateUrl &&
+      (ach.certificateUrl.toLowerCase().endsWith(".pdf") ||
+        (!ach.imageUrl && !ach.certificateUrl.match(/\.(jpeg|jpg|png|webp|gif)$/i)));
+
+    if (isPdfOrExternal && !ach.imageUrl) {
+      window.open(ach.certificateUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    setActivePreview({
+      url: ach.imageUrl || ach.certificateUrl || "",
+      title: ach.title,
+      organization: ach.organization,
+      date: ach.date ? new Date(ach.date).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : undefined,
+      externalUrl: ach.certificateUrl || undefined,
+    });
+  };
 
   useEffect(() => {
     // Clock tick
@@ -755,44 +800,102 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {achievements.map((ach) => (
-                <div
-                  key={ach.id}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 hover:border-slate-700 transition shadow-lg space-y-3 flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        <Award className="h-4 w-4" />
-                      </div>
-                      {ach.date && (
-                        <span className="font-mono text-[10px] text-slate-500">
-                          {new Date(ach.date).getFullYear()}
-                        </span>
+              {achievements.map((ach) => {
+                const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
+
+                return (
+                  <div
+                    key={ach.id}
+                    className="group flex flex-col rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
+                  >
+                    <div>
+                      {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
+                      {ach.imageUrl && (
+                        <div
+                          onClick={() => openCertificate(ach)}
+                          className="relative h-48 w-full overflow-hidden bg-slate-950 border-b border-slate-800/80 cursor-pointer group/thumb"
+                          title="Click to view full certificate"
+                        >
+                          <img
+                            src={ach.imageUrl}
+                            alt={ach.title}
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/thumb:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-black/20 to-transparent opacity-60 group-hover/thumb:opacity-90 transition-opacity" />
+
+                          {/* Hover badge */}
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 opacity-0 group-hover/thumb:opacity-100 transition-all duration-200">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-lg scale-90 group-hover/thumb:scale-100 transition-transform">
+                              <Eye className="h-4 w-4" />
+                            </span>
+                            <span className="text-[10px] font-mono font-bold text-white bg-slate-950/90 px-2.5 py-0.5 rounded-full border border-slate-700/80 backdrop-blur-md">
+                              View Certificate
+                            </span>
+                          </div>
+                        </div>
                       )}
+
+                      <div className="p-6 space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            {!ach.imageUrl && (
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <Award className="h-4 w-4" />
+                              </div>
+                            )}
+                            {ach.organization && (
+                              <span className="font-mono text-xs text-emerald-400 font-semibold">
+                                {ach.organization}
+                              </span>
+                            )}
+                          </div>
+                          {ach.date && (
+                            <span className="font-mono text-[10px] text-slate-500">
+                              {new Date(ach.date).getFullYear()}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors">
+                          {ach.title}
+                        </h3>
+
+                        {ach.description && (
+                          <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+                            {ach.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <h3 className="font-bold text-white text-sm">{ach.title}</h3>
-                    {ach.organization && (
-                      <p className="font-mono text-xs text-emerald-400/90">{ach.organization}</p>
-                    )}
-                    {ach.description && (
-                      <p className="text-xs text-slate-400 leading-relaxed">{ach.description}</p>
+
+                    {/* Footer Actions */}
+                    {hasCertificate && (
+                      <div className="px-6 pb-6 pt-2 border-t border-slate-800/60 flex items-center justify-between font-mono text-xs">
+                        <button
+                          type="button"
+                          onClick={() => openCertificate(ach)}
+                          className="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1.5 cursor-pointer font-semibold"
+                        >
+                          <Maximize2 className="h-3.5 w-3.5" />
+                          <span>View Certificate</span>
+                        </button>
+
+                        {ach.certificateUrl && (
+                          <a
+                            href={ach.certificateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-400 hover:text-white inline-flex items-center gap-1"
+                          >
+                            <span>Official Link</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
-
-                  {ach.certificateUrl && (
-                    <a
-                      href={ach.certificateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 pt-2"
-                    >
-                      <span>Verify Credential</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1063,6 +1166,60 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FULLSCREEN CERTIFICATE VIEWER LIGHTBOX MODAL */}
+      {activePreview && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 sm:p-8 backdrop-blur-xl animate-in fade-in duration-200"
+          onClick={() => setActivePreview(null)}
+        >
+          <div
+            className="relative max-h-[90vh] max-w-[92vw] md:max-w-4xl w-full flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header Bar */}
+            <div className="w-full flex items-center justify-between pb-3 px-1">
+              <div>
+                <h3 className="text-base font-bold text-white truncate max-w-md">{activePreview.title}</h3>
+                <p className="text-xs text-emerald-400 font-medium font-mono">
+                  {activePreview.organization} {activePreview.date ? `• ${activePreview.date}` : ""}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {activePreview.externalUrl && (
+                  <a
+                    href={activePreview.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl bg-slate-900/90 p-2 text-slate-300 hover:text-white border border-slate-800 transition"
+                    title="Open Official Link"
+                  >
+                    <ExternalLink className="h-4 w-4 text-emerald-400" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActivePreview(null)}
+                  className="rounded-xl bg-slate-900/90 p-2 text-slate-300 hover:text-white border border-slate-800 hover:bg-rose-500/20 hover:text-rose-400 transition cursor-pointer"
+                  aria-label="Close Preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Certificate Display Area */}
+            <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 shadow-2xl max-h-[78vh] flex items-center justify-center p-1.5">
+              <img
+                src={activePreview.url}
+                alt={activePreview.title}
+                className="max-h-[74vh] max-w-full object-contain rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
