@@ -13,6 +13,12 @@ export interface HomepageConfig {
   maxEducations: number;
   maxAchievements: number;
   maxBlogPosts: number;
+  highlightedProjectIds: string[];
+  highlightedExperienceIds: string[];
+  highlightedEducationIds: string[];
+  highlightedAchievementIds: string[];
+  highlightedBlogIds: string[];
+  highlightedSkillCategoryIds: string[];
 }
 
 export const defaultHomepageConfig: HomepageConfig = {
@@ -30,6 +36,12 @@ export const defaultHomepageConfig: HomepageConfig = {
   maxEducations: 2,
   maxAchievements: 3,
   maxBlogPosts: 3,
+  highlightedProjectIds: [],
+  highlightedExperienceIds: [],
+  highlightedEducationIds: [],
+  highlightedAchievementIds: [],
+  highlightedBlogIds: [],
+  highlightedSkillCategoryIds: [],
 };
 
 export const getHomepageConfig = (): HomepageConfig => {
@@ -37,7 +49,17 @@ export const getHomepageConfig = (): HomepageConfig => {
   try {
     const saved = localStorage.getItem("portfolio_homepage_config");
     if (!saved) return defaultHomepageConfig;
-    return { ...defaultHomepageConfig, ...JSON.parse(saved) };
+    const parsed = JSON.parse(saved);
+    return {
+      ...defaultHomepageConfig,
+      ...parsed,
+      highlightedProjectIds: parsed.highlightedProjectIds || [],
+      highlightedExperienceIds: parsed.highlightedExperienceIds || [],
+      highlightedEducationIds: parsed.highlightedEducationIds || [],
+      highlightedAchievementIds: parsed.highlightedAchievementIds || [],
+      highlightedBlogIds: parsed.highlightedBlogIds || [],
+      highlightedSkillCategoryIds: parsed.highlightedSkillCategoryIds || [],
+    };
   } catch {
     return defaultHomepageConfig;
   }

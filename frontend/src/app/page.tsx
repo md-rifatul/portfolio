@@ -220,6 +220,54 @@ export default function HomePage() {
       ? blogPosts
       : blogPosts.filter((b) => b.categoryName === activeBlogCategory);
 
+  const displayedProjects = (() => {
+    if (config.highlightedProjectIds && config.highlightedProjectIds.length > 0) {
+      const selected = projects.filter((p) => config.highlightedProjectIds.includes(p.id));
+      if (selected.length > 0) return selected;
+    }
+    return projects.slice(0, config.maxProjects);
+  })();
+
+  const displayedExperiences = (() => {
+    if (config.highlightedExperienceIds && config.highlightedExperienceIds.length > 0) {
+      const selected = experiences.filter((e) => config.highlightedExperienceIds.includes(e.id));
+      if (selected.length > 0) return selected;
+    }
+    return experiences.slice(0, config.maxExperiences);
+  })();
+
+  const displayedEducations = (() => {
+    if (config.highlightedEducationIds && config.highlightedEducationIds.length > 0) {
+      const selected = educations.filter((e) => config.highlightedEducationIds.includes(e.id));
+      if (selected.length > 0) return selected;
+    }
+    return educations.slice(0, config.maxEducations);
+  })();
+
+  const displayedAchievements = (() => {
+    if (config.highlightedAchievementIds && config.highlightedAchievementIds.length > 0) {
+      const selected = achievements.filter((a) => config.highlightedAchievementIds.includes(a.id));
+      if (selected.length > 0) return selected;
+    }
+    return achievements.slice(0, config.maxAchievements);
+  })();
+
+  const displayedBlogPosts = (() => {
+    if (config.highlightedBlogIds && config.highlightedBlogIds.length > 0) {
+      const selected = allFilteredBlogPosts.filter((b) => config.highlightedBlogIds.includes(b.id));
+      if (selected.length > 0) return selected;
+    }
+    return allFilteredBlogPosts.slice(0, config.maxBlogPosts);
+  })();
+
+  const displayedSkillCategories = (() => {
+    if (config.highlightedSkillCategoryIds && config.highlightedSkillCategoryIds.length > 0) {
+      const selected = skillCategories.filter((s) => config.highlightedSkillCategoryIds.includes(s.id));
+      if (selected.length > 0) return selected;
+    }
+    return skillCategories.slice(0, 4);
+  })();
+
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       {/* ─────────────────────────────────────────────────────────────
@@ -543,7 +591,7 @@ export default function HomePage() {
 
             {/* Highlighted Experience Cards */}
             <div className="space-y-6">
-              {experiences.slice(0, config.maxExperiences).map((exp) => (
+              {displayedExperiences.map((exp) => (
                 <div
                   key={exp.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-8 hover:border-slate-700 transition shadow-lg space-y-4"
@@ -628,7 +676,7 @@ export default function HomePage() {
 
             {/* Highlighted Education Cards */}
             <div className="grid gap-6 sm:grid-cols-2">
-              {educations.slice(0, config.maxEducations).map((edu) => (
+              {displayedEducations.map((edu) => (
                 <div
                   key={edu.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg space-y-3"
@@ -658,7 +706,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Education Button */}
-            {educations.length > config.maxEducations && (
+            {educations.length > displayedEducations.length && (
               <div className="mt-10 text-center">
                 <Link
                   href="/education"
@@ -707,7 +755,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="grid gap-8 md:grid-cols-2">
-                {projects.slice(0, config.maxProjects).map((project) => (
+                {displayedProjects.map((project) => (
                   <div
                     key={project.id}
                     className="rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
@@ -835,7 +883,7 @@ export default function HomePage() {
 
             {/* Skill Matrix Grid */}
             <div className="grid gap-6 md:grid-cols-2">
-              {skillCategories.slice(0, 4).map((category) => (
+              {displayedSkillCategories.map((category) => (
                 <div
                   key={category.id}
                   className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl space-y-5"
@@ -917,7 +965,7 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {achievements.slice(0, config.maxAchievements).map((ach) => {
+              {displayedAchievements.map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
@@ -1087,7 +1135,7 @@ export default function HomePage() {
 
             {/* Articles List */}
             <div className="space-y-3">
-              {allFilteredBlogPosts.slice(0, config.maxBlogPosts).map((post) => (
+              {displayedBlogPosts.map((post) => (
                 <Link
                   key={post.id}
                   href={`/blog/${post.slug}`}
