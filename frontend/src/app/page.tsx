@@ -14,6 +14,11 @@ import {
   BlogPost,
   Category,
 } from "@/types/api";
+import {
+  HomepageConfig,
+  defaultHomepageConfig,
+  getHomepageConfig,
+} from "@/lib/homepageConfig";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import ProjectCardImage from "@/components/ProjectCardImage";
 import {
@@ -46,6 +51,7 @@ interface CertificatePreview {
 }
 
 export default function HomePage() {
+  const [config, setConfig] = useState<HomepageConfig>(defaultHomepageConfig);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [skillCategories, setSkillCategories] = useState<SkillCategory[]>([]);
@@ -69,6 +75,19 @@ export default function HomePage() {
 
   // Certificate Lightbox Preview state
   const [activePreview, setActivePreview] = useState<CertificatePreview | null>(null);
+
+  useEffect(() => {
+    setConfig(getHomepageConfig());
+    const handleConfigChange = () => {
+      setConfig(getHomepageConfig());
+    };
+    window.addEventListener("portfolio_homepage_config_changed", handleConfigChange);
+    window.addEventListener("storage", handleConfigChange);
+    return () => {
+      window.removeEventListener("portfolio_homepage_config_changed", handleConfigChange);
+      window.removeEventListener("storage", handleConfigChange);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -196,10 +215,10 @@ export default function HomePage() {
   const email = profile?.email || "sayhello.rifatul@gmail.com";
   const username = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
 
-  const filteredBlogPosts =
+  const allFilteredBlogPosts =
     activeBlogCategory === "all"
-      ? blogPosts.slice(0, 3)
-      : blogPosts.filter((b) => b.categoryName === activeBlogCategory).slice(0, 3);
+      ? blogPosts
+      : blogPosts.filter((b) => b.categoryName === activeBlogCategory);
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-300">
@@ -379,125 +398,127 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION: ABOUT (Narrative + Spec Matrix + Details Button)
       ───────────────────────────────────────────────────────────── */}
-      <section id="about" className="py-24 border-b border-slate-800/80">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-            <div>
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Biography & Architecture Focus</span>
+      {config.showAbout && (
+        <section id="about" className="py-24 border-b border-slate-800/80">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {/* Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Biography & Architecture Focus</span>
+                </div>
+                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                  Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
-              </h2>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>Read Full Story</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
-            >
-              <span>Read Full Story</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          {/* Grid: Narrative on Left, Spec Matrix on Right */}
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Narrative text */}
-            <div className="lg:col-span-7 space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
-              <p>
-                {profile?.longBio ||
-                  profile?.shortBio ||
-                  "Software Engineer specializing in enterprise backend architecture, decoupled domain-driven design, and high-performance API design."}
-              </p>
-              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                Focused on delivering robust solutions with ASP.NET Core, EF Core, Clean Architecture, and modern Next.js/React frontends. Experienced in writing maintainable code, optimizing database performance, and building resilient distributed systems.
-              </p>
+            {/* Grid: Narrative on Left, Spec Matrix on Right */}
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              {/* Narrative text */}
+              <div className="lg:col-span-7 space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
+                <p>
+                  {profile?.longBio ||
+                    profile?.shortBio ||
+                    "Software Engineer specializing in enterprise backend architecture, decoupled domain-driven design, and high-performance API design."}
+                </p>
+                <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                  Focused on delivering robust solutions with ASP.NET Core, EF Core, Clean Architecture, and modern Next.js/React frontends. Experienced in writing maintainable code, optimizing database performance, and building resilient distributed systems.
+                </p>
 
-              {/* Core Pillars */}
-              <div className="grid sm:grid-cols-2 gap-4 pt-4">
-                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Clean Architecture</span>
+                {/* Core Pillars */}
+                <div className="grid sm:grid-cols-2 gap-4 pt-4">
+                  <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>Clean Architecture</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-normal">
+                      Decoupled domain models, maintainable business rules, and testable interfaces.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-normal">
-                    Decoupled domain models, maintainable business rules, and testable interfaces.
-                  </p>
+
+                  <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
+                    <div className="flex items-center gap-2 text-teal-400 font-mono text-xs font-bold">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>Scalable APIs & DB</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-normal">
+                      High-throughput RESTful services, PostgreSQL, indexing, and cached persistence.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 text-teal-400 font-mono text-xs font-bold">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Scalable APIs & DB</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-normal">
-                    High-throughput RESTful services, PostgreSQL, indexing, and cached persistence.
-                  </p>
+                {/* View Full Bio Button */}
+                <div className="pt-4">
+                  <Link
+                    href="/about"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-5 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                  >
+                    <span>Explore In-Depth Biography</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
+                  </Link>
                 </div>
               </div>
 
-              {/* View Full Bio Button */}
-              <div className="pt-4">
-                <Link
-                  href="/about"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-5 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
-                >
-                  <span>Explore In-Depth Biography</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400" />
-                </Link>
-              </div>
-            </div>
+              {/* Spec Matrix Table */}
+              <div className="lg:col-span-5 rounded-2xl border border-slate-800/80 bg-[#070b14] p-5 sm:p-6 font-mono text-xs shadow-xl space-y-3">
+                <div className="text-[11px] uppercase tracking-wider text-slate-500 font-bold pb-2 border-b border-slate-800">
+                  // System Specifications
+                </div>
 
-            {/* Spec Matrix Table */}
-            <div className="lg:col-span-5 rounded-2xl border border-slate-800/80 bg-[#070b14] p-5 sm:p-6 font-mono text-xs shadow-xl space-y-3">
-              <div className="text-[11px] uppercase tracking-wider text-slate-500 font-bold pb-2 border-b border-slate-800">
-                // System Specifications
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">name</span>
+                  <span className="text-slate-200 font-semibold">{name}</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">name</span>
-                <span className="text-slate-200 font-semibold">{name}</span>
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">role</span>
+                  <span className="text-slate-200">{title}</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">role</span>
-                <span className="text-slate-200">{title}</span>
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">location</span>
+                  <span className="text-slate-200">{location}</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">location</span>
-                <span className="text-slate-200">{location}</span>
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">timezone</span>
+                  <span className="text-slate-200">GMT+6 (Dhaka)</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">timezone</span>
-                <span className="text-slate-200">GMT+6 (Dhaka)</span>
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">status</span>
+                  <span className="text-emerald-400 font-semibold">open to opportunities</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">status</span>
-                <span className="text-emerald-400 font-semibold">open to opportunities</span>
-              </div>
+                <div className="flex justify-between py-2 border-b border-slate-800/60">
+                  <span className="text-slate-500">core_stack</span>
+                  <span className="text-slate-200">.NET · C# · Next.js</span>
+                </div>
 
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
-                <span className="text-slate-500">core_stack</span>
-                <span className="text-slate-200">.NET · C# · Next.js</span>
-              </div>
-
-              <div className="flex justify-between pt-2">
-                <span className="text-slate-500">persistence</span>
-                <span className="text-slate-200">PostgreSQL · EF Core</span>
+                <div className="flex justify-between pt-2">
+                  <span className="text-slate-500">persistence</span>
+                  <span className="text-slate-200">PostgreSQL · EF Core</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION: WORK EXPERIENCE (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
-      {experiences.length > 0 && (
+      {config.showExperience && experiences.length > 0 && (
         <section id="experience" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -520,9 +541,9 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Highlighted Experience Cards (Top 2 recent) */}
+            {/* Highlighted Experience Cards */}
             <div className="space-y-6">
-              {experiences.slice(0, 2).map((exp) => (
+              {experiences.slice(0, config.maxExperiences).map((exp) => (
                 <div
                   key={exp.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-8 hover:border-slate-700 transition shadow-lg space-y-4"
@@ -582,7 +603,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION: EDUCATION (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
-      {educations.length > 0 && (
+      {config.showEducation && educations.length > 0 && (
         <section id="education" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -605,9 +626,9 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Highlighted Education Cards (Top 2) */}
+            {/* Highlighted Education Cards */}
             <div className="grid gap-6 sm:grid-cols-2">
-              {educations.slice(0, 2).map((edu) => (
+              {educations.slice(0, config.maxEducations).map((edu) => (
                 <div
                   key={edu.id}
                   className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg space-y-3"
@@ -637,7 +658,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Education Button */}
-            {educations.length > 2 && (
+            {educations.length > config.maxEducations && (
               <div className="mt-10 text-center">
                 <Link
                   href="/education"
@@ -656,219 +677,223 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION: FEATURED PROJECTS (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
-      <section id="projects" className="py-24 border-b border-slate-800/80">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-            <div>
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Featured Engineering Work</span>
+      {config.showProjects && (
+        <section id="projects" className="py-24 border-b border-slate-800/80">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Featured Engineering Work</span>
+                </div>
+                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                  Things I've <span className="not-italic text-emerald-400">built.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Things I've <span className="not-italic text-emerald-400">built.</span>
-              </h2>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+              >
+                <span>Explore All Projects</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
-            >
-              <span>Explore All Projects</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
 
-          {/* Project List */}
-          {projects.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs">
-              No featured projects available right now.
-            </div>
-          ) : (
-            <div className="grid gap-8 md:grid-cols-2">
-              {projects.slice(0, 4).map((project) => (
-                <div
-                  key={project.id}
-                  className="rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
-                >
-                  {/* Media Header */}
-                  <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
-                    <ProjectCardImage
-                      thumbnailUrl={project.thumbnailUrl}
-                      imageUrls={project.imageUrls || []}
-                      title={project.title}
-                    />
-                  </div>
-
-                  {/* Project Content */}
-                  <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link href={`/projects/${project.slug}`}>
-                          <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
-                            {project.title}
-                          </h3>
-                        </Link>
-                      </div>
-
-                      <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">
-                        {project.shortDescription || project.fullDescription}
-                      </p>
+            {/* Project List */}
+            {projects.length === 0 ? (
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs">
+                No featured projects available right now.
+              </div>
+            ) : (
+              <div className="grid gap-8 md:grid-cols-2">
+                {projects.slice(0, config.maxProjects).map((project) => (
+                  <div
+                    key={project.id}
+                    className="rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
+                  >
+                    {/* Media Header */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                      <ProjectCardImage
+                        thumbnailUrl={project.thumbnailUrl}
+                        imageUrls={project.imageUrls || []}
+                        title={project.title}
+                      />
                     </div>
 
-                    <div className="space-y-4 pt-2">
-                      {/* Tech Stack */}
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.technologies?.map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="font-mono text-[10px] rounded-md bg-slate-900 border border-slate-800 px-2 py-0.5 text-slate-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Links */}
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 font-mono text-xs">
-                        <div className="flex items-center gap-3">
-                          {project.githubUrl && (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-slate-400 hover:text-white inline-flex items-center gap-1"
-                            >
-                              <GithubIcon className="h-3.5 w-3.5" />
-                              <span>Code</span>
-                            </a>
-                          )}
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                              <span>Live</span>
-                            </a>
-                          )}
+                    {/* Project Content */}
+                    <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <Link href={`/projects/${project.slug}`}>
+                            <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
+                              {project.title}
+                            </h3>
+                          </Link>
                         </div>
 
-                        <Link
-                          href={`/projects/${project.slug}`}
-                          className="text-slate-400 hover:text-white inline-flex items-center gap-1"
-                        >
-                          <span>Details</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </Link>
+                        <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">
+                          {project.shortDescription || project.fullDescription}
+                        </p>
+                      </div>
+
+                      <div className="space-y-4 pt-2">
+                        {/* Tech Stack */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.technologies?.map((tech, idx) => (
+                            <span
+                              key={idx}
+                              className="font-mono text-[10px] rounded-md bg-slate-900 border border-slate-800 px-2 py-0.5 text-slate-300"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Links */}
+                        <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 font-mono text-xs">
+                          <div className="flex items-center gap-3">
+                            {project.githubUrl && (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-slate-400 hover:text-white inline-flex items-center gap-1"
+                              >
+                                <GithubIcon className="h-3.5 w-3.5" />
+                                <span>Code</span>
+                              </a>
+                            )}
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                <span>Live</span>
+                              </a>
+                            )}
+                          </div>
+
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="text-slate-400 hover:text-white inline-flex items-center gap-1"
+                          >
+                            <span>Details</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
 
-          {/* View All Projects Button */}
-          <div className="mt-12 text-center">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition hover:scale-[1.02]"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Browse All Systems & Applications ({projects.length})</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {/* View All Projects Button */}
+            <div className="mt-12 text-center">
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition hover:scale-[1.02]"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Browse All Systems & Applications ({projects.length})</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION: SKILLS MATRIX (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
-      <section id="skills" className="py-24 border-b border-slate-800/80">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-            <div>
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Technical Toolkit</span>
+      {config.showSkills && skillCategories.length > 0 && (
+        <section id="skills" className="py-24 border-b border-slate-800/80">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Technical Toolkit</span>
+                </div>
+                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                  The <span className="not-italic text-emerald-400">toolkit.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                The <span className="not-italic text-emerald-400">toolkit.</span>
-              </h2>
-            </div>
-            <Link
-              href="/skills"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
-            >
-              <span>Explore Full Skill Stack</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Skill Matrix Grid */}
-          <div className="grid gap-6 md:grid-cols-2">
-            {skillCategories.slice(0, 4).map((category) => (
-              <div
-                key={category.id}
-                className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl space-y-5"
+              <Link
+                href="/skills"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-xs font-bold">
-                      &lt;/&gt;
+                <span>Explore Full Skill Stack</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Skill Matrix Grid */}
+            <div className="grid gap-6 md:grid-cols-2">
+              {skillCategories.slice(0, 4).map((category) => (
+                <div
+                  key={category.id}
+                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl space-y-5"
+                >
+                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-xs font-bold">
+                        &lt;/&gt;
+                      </div>
+                      <h3 className="font-bold text-white text-base">{category.name}</h3>
                     </div>
-                    <h3 className="font-bold text-white text-base">{category.name}</h3>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {category.skills.length} skills
+                    </span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">
-                    {category.skills.length} skills
-                  </span>
-                </div>
 
-                {/* Skills list */}
-                <div className="space-y-3.5">
-                  {category.skills.slice(0, 4).map((skill) => (
-                    <div key={skill.id} className="space-y-1.5">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-slate-200">{skill.name}</span>
-                        <span className="font-mono text-[11px] text-emerald-400 font-bold">
-                          {skill.proficiency}%
-                        </span>
+                  {/* Skills list */}
+                  <div className="space-y-3.5">
+                    {category.skills.slice(0, 4).map((skill) => (
+                      <div key={skill.id} className="space-y-1.5">
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span className="text-slate-200">{skill.name}</span>
+                          <span className="font-mono text-[11px] text-emerald-400 font-bold">
+                            {skill.proficiency}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-950 overflow-hidden border border-slate-800/80">
+                          <div
+                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                            style={{ width: `${skill.proficiency}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-slate-950 overflow-hidden border border-slate-800/80">
-                        <div
-                          className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
-                          style={{ width: `${skill.proficiency}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          {/* View All Skills Button */}
-          <div className="mt-10 text-center">
-            <Link
-              href="/skills"
-              className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
-            >
-              <Cpu className="h-4 w-4 text-emerald-400" />
-              <span>View Comprehensive Technical Stack & Proficiencies</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            {/* View All Skills Button */}
+            <div className="mt-10 text-center">
+              <Link
+                href="/skills"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+              >
+                <Cpu className="h-4 w-4 text-emerald-400" />
+                <span>View Comprehensive Technical Stack & Proficiencies</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION: ACHIEVEMENTS (Highlights + Certificate Modal)
       ───────────────────────────────────────────────────────────── */}
-      {achievements.length > 0 && (
+      {config.showAchievements && achievements.length > 0 && (
         <section id="achievements" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -892,7 +917,7 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {achievements.slice(0, 3).map((ach) => {
+              {achievements.slice(0, config.maxAchievements).map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
@@ -1008,7 +1033,7 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION: BLOG & WRITING (Highlights + View Details)
       ───────────────────────────────────────────────────────────── */}
-      {blogPosts.length > 0 && (
+      {config.showBlog && blogPosts.length > 0 && (
         <section id="writing" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
@@ -1062,7 +1087,7 @@ export default function HomePage() {
 
             {/* Articles List */}
             <div className="space-y-3">
-              {filteredBlogPosts.map((post) => (
+              {allFilteredBlogPosts.slice(0, config.maxBlogPosts).map((post) => (
                 <Link
                   key={post.id}
                   href={`/blog/${post.slug}`}
@@ -1118,169 +1143,171 @@ export default function HomePage() {
       {/* ─────────────────────────────────────────────────────────────
           SECTION: CONTACT (Interactive Message Form)
       ───────────────────────────────────────────────────────────── */}
-      <section id="contact" className="py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-          {/* Header */}
-          <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-            <span className="inline-block w-6 h-[1px] bg-slate-600" />
-            <span>Direct Inquiries</span>
-          </div>
+      {config.showContact && (
+        <section id="contact" className="py-24">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+            {/* Header */}
+            <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+              <span className="inline-block w-6 h-[1px] bg-slate-600" />
+              <span>Direct Inquiries</span>
+            </div>
 
-          <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic mb-4">
-            Let's build something <span className="not-italic text-emerald-400">together.</span>
-          </h2>
+            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic mb-4">
+              Let's build something <span className="not-italic text-emerald-400">together.</span>
+            </h2>
 
-          {/* Email Click / Copy Banner */}
-          <div className="my-6">
-            <button
-              onClick={() => handleCopyEmail(email)}
-              className="group inline-flex items-center gap-2 font-mono text-lg sm:text-2xl text-slate-200 hover:text-emerald-300 border-b border-slate-700 pb-1.5 transition cursor-pointer"
-              title="Click to copy email address"
-            >
-              <span className="text-emerald-400">→</span>
-              <span>{email}</span>
-              {copiedEmail ? (
-                <Check className="h-4 w-4 text-emerald-400" />
-              ) : (
-                <Copy className="h-4 w-4 text-slate-500 group-hover:text-emerald-400 transition" />
-              )}
-            </button>
-            {copiedEmail && (
-              <p className="font-mono text-xs text-emerald-400 mt-2 animate-in fade-in">
-                Email copied to clipboard!
-              </p>
-            )}
-          </div>
-
-          {/* Social Quick Links */}
-          <div className="flex justify-center items-center gap-4 mb-12 font-mono text-xs text-slate-400 flex-wrap">
-            {profile?.githubUrl && (
-              <a
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-emerald-400 transition"
+            {/* Email Click / Copy Banner */}
+            <div className="my-6">
+              <button
+                onClick={() => handleCopyEmail(email)}
+                className="group inline-flex items-center gap-2 font-mono text-lg sm:text-2xl text-slate-200 hover:text-emerald-300 border-b border-slate-700 pb-1.5 transition cursor-pointer"
+                title="Click to copy email address"
               >
-                github/{profile.githubUrl.split("/").pop()}
-              </a>
-            )}
-            {profile?.linkedinUrl && (
-              <>
-                <span>·</span>
+                <span className="text-emerald-400">→</span>
+                <span>{email}</span>
+                {copiedEmail ? (
+                  <Check className="h-4 w-4 text-emerald-400" />
+                ) : (
+                  <Copy className="h-4 w-4 text-slate-500 group-hover:text-emerald-400 transition" />
+                )}
+              </button>
+              {copiedEmail && (
+                <p className="font-mono text-xs text-emerald-400 mt-2 animate-in fade-in">
+                  Email copied to clipboard!
+                </p>
+              )}
+            </div>
+
+            {/* Social Quick Links */}
+            <div className="flex justify-center items-center gap-4 mb-12 font-mono text-xs text-slate-400 flex-wrap">
+              {profile?.githubUrl && (
                 <a
-                  href={profile.linkedinUrl}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-emerald-400 transition"
                 >
-                  linkedin/{profile.linkedinUrl.split("/").filter(Boolean).pop()}
+                  github/{profile.githubUrl.split("/").pop()}
                 </a>
-              </>
-            )}
-            {profile?.phone && (
-              <>
-                <span>·</span>
-                <a href={`tel:${profile.phone}`} className="hover:text-emerald-400 transition">
-                  {profile.phone}
-                </a>
-              </>
-            )}
-          </div>
-
-          {/* Working Contact Message Form */}
-          <div className="max-w-xl mx-auto rounded-3xl border border-slate-800/80 bg-[#070b14] p-6 sm:p-8 text-left shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold">
-                Send a Direct Message
-              </h3>
-              <span className="font-mono text-[10px] text-emerald-400">Response &lt; 24h</span>
+              )}
+              {profile?.linkedinUrl && (
+                <>
+                  <span>·</span>
+                  <a
+                    href={profile.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-emerald-400 transition"
+                  >
+                    linkedin/{profile.linkedinUrl.split("/").filter(Boolean).pop()}
+                  </a>
+                </>
+              )}
+              {profile?.phone && (
+                <>
+                  <span>·</span>
+                  <a href={`tel:${profile.phone}`} className="hover:text-emerald-400 transition">
+                    {profile.phone}
+                  </a>
+                </>
+              )}
             </div>
 
-            {contactSent ? (
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3 font-mono">
-                <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto" />
-                <h4 className="text-sm font-bold text-white">Message Transmitted!</h4>
-                <p className="text-xs text-slate-300">
-                  Thank you for reaching out. I'll get back to you shortly.
-                </p>
-                <button
-                  onClick={() => setContactSent(false)}
-                  className="text-xs text-emerald-400 underline pt-2 cursor-pointer"
-                >
-                  Send another message
-                </button>
+            {/* Working Contact Message Form */}
+            <div className="max-w-xl mx-auto rounded-3xl border border-slate-800/80 bg-[#070b14] p-6 sm:p-8 text-left shadow-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold">
+                  Send a Direct Message
+                </h3>
+                <span className="font-mono text-[10px] text-emerald-400">Response &lt; 24h</span>
               </div>
-            ) : (
-              <form onSubmit={handleContactSubmit} className="space-y-4 font-mono text-xs">
-                {contactError && (
-                  <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-rose-300 text-xs">
-                    {contactError}
-                  </div>
-                )}
 
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1.5">Your Name *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Jane Doe"
-                    value={contactForm.name}
-                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
-                  />
+              {contactSent ? (
+                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3 font-mono">
+                  <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto" />
+                  <h4 className="text-sm font-bold text-white">Message Transmitted!</h4>
+                  <p className="text-xs text-slate-300">
+                    Thank you for reaching out. I'll get back to you shortly.
+                  </p>
+                  <button
+                    onClick={() => setContactSent(false)}
+                    className="text-xs text-emerald-400 underline pt-2 cursor-pointer"
+                  >
+                    Send another message
+                  </button>
                 </div>
-
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1.5">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="jane@example.com"
-                    value={contactForm.email}
-                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1.5">Subject</label>
-                  <input
-                    type="text"
-                    placeholder="Project Inquiry / Job Opportunity"
-                    value={contactForm.subject}
-                    onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1.5">Message *</label>
-                  <textarea
-                    required
-                    rows={4}
-                    placeholder="Tell me about your project, team, or opportunity..."
-                    value={contactForm.message}
-                    onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none resize-y"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={contactSending}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition disabled:opacity-50 cursor-pointer"
-                >
-                  {contactSending ? (
-                    <span>Transmitting message...</span>
-                  ) : (
-                    <span>Transmit Message →</span>
+              ) : (
+                <form onSubmit={handleContactSubmit} className="space-y-4 font-mono text-xs">
+                  {contactError && (
+                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-rose-300 text-xs">
+                      {contactError}
+                    </div>
                   )}
-                </button>
-              </form>
-            )}
+
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1.5">Your Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Jane Doe"
+                      value={contactForm.name}
+                      onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1.5">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="jane@example.com"
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1.5">Subject</label>
+                    <input
+                      type="text"
+                      placeholder="Project Inquiry / Job Opportunity"
+                      value={contactForm.subject}
+                      onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1.5">Message *</label>
+                    <textarea
+                      required
+                      rows={4}
+                      placeholder="Tell me about your project, team, or opportunity..."
+                      value={contactForm.message}
+                      onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none resize-y"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={contactSending}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {contactSending ? (
+                      <span>Transmitting message...</span>
+                    ) : (
+                      <span>Transmit Message →</span>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* FULLSCREEN CERTIFICATE VIEWER LIGHTBOX MODAL */}
       {activePreview && (

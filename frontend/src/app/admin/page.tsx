@@ -5,6 +5,12 @@ import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
 import { DashboardStats } from "@/types/api";
 import {
+  HomepageConfig,
+  getHomepageConfig,
+  saveHomepageConfig,
+  defaultHomepageConfig,
+} from "@/lib/homepageConfig";
+import {
   FolderGit2,
   Award,
   Briefcase,
@@ -17,11 +23,21 @@ import {
   User,
   ExternalLink,
   Plus,
+  CheckCircle2,
+  Sliders,
+  RotateCcw,
+  Check,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 export default function AdminDashboardOverview() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Homepage Highlights Checklist config
+  const [config, setConfig] = useState<HomepageConfig>(defaultHomepageConfig);
+  const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
     portfolioService
@@ -29,7 +45,40 @@ export default function AdminDashboardOverview() {
       .then(setStats)
       .catch(console.error)
       .finally(() => setLoading(false));
+
+    setConfig(getHomepageConfig());
   }, []);
+
+  const handleToggleSection = (key: keyof HomepageConfig) => {
+    const updated = {
+      ...config,
+      [key]: !config[key],
+    };
+    setConfig(updated);
+    saveHomepageConfig(updated);
+    showSaveToast();
+  };
+
+  const handleChangeLimit = (key: keyof HomepageConfig, val: number) => {
+    const updated = {
+      ...config,
+      [key]: val,
+    };
+    setConfig(updated);
+    saveHomepageConfig(updated);
+    showSaveToast();
+  };
+
+  const handleResetDefaults = () => {
+    setConfig(defaultHomepageConfig);
+    saveHomepageConfig(defaultHomepageConfig);
+    showSaveToast();
+  };
+
+  const showSaveToast = () => {
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2500);
+  };
 
   const cards = [
     { title: "Total Projects", count: stats?.totalProjects ?? 0, icon: FolderGit2, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20", href: "/admin/projects" },
@@ -41,34 +90,108 @@ export default function AdminDashboardOverview() {
     { title: "Unread Messages", count: stats?.unreadMessages ?? 0, icon: MessageSquare, color: "text-rose-400", bg: "bg-rose-500/10", border: "border-rose-500/20", href: "/admin/messages", highlight: (stats?.unreadMessages ?? 0) > 0 },
   ];
 
+  const checklistSections = [
+    {
+      id: "showAbout" as const,
+      label: "About & Spec Matrix",
+      desc: "Bio narrative, core engineering pillars, and specifications table",
+      icon: User,
+      color: "text-emerald-400",
+    },
+    {
+      id: "showExperience" as const,
+      label: "Work Experience Highlights",
+      desc: "Recent company roles, tech stack, and duration badges",
+      icon: Briefcase,
+      color: "text-blue-400",
+      limitKey: "maxExperiences" as const,
+      options: [1, 2, 3, 5, 10],
+    },
+    {
+      id: "showEducation" as const,
+      label: "Education & Qualifications",
+      desc: "University degrees, institutions, and study fields",
+      icon: GraduationCap,
+      color: "text-indigo-400",
+      limitKey: "maxEducations" as const,
+      options: [1, 2, 3, 5],
+    },
+    {
+      id: "showProjects" as const,
+      label: "Featured Projects Showcase",
+      desc: "Interactive screenshot slider, code links, and demo URLs",
+      icon: FolderGit2,
+      color: "text-emerald-400",
+      limitKey: "maxProjects" as const,
+      options: [2, 4, 6, 8, 12],
+    },
+    {
+      id: "showSkills" as const,
+      label: "Technical Skills Matrix",
+      desc: "Categorized domain skills with proficiency meters",
+      icon: Code2,
+      color: "text-teal-400",
+    },
+    {
+      id: "showAchievements" as const,
+      label: "Achievements & Certificates",
+      desc: "Awards, certificate image previews, and full lightbox modal",
+      icon: Award,
+      color: "text-amber-400",
+      limitKey: "maxAchievements" as const,
+      options: [2, 3, 6, 9],
+    },
+    {
+      id: "showBlog" as const,
+      label: "Engineering Blog & Notes",
+      desc: "Latest published engineering notes and article summaries",
+      icon: BookOpen,
+      color: "text-purple-400",
+      limitKey: "maxBlogPosts" as const,
+      options: [2, 3, 5, 8],
+    },
+    {
+      id: "showContact" as const,
+      label: "Contact & Inquiries Form",
+      desc: "Direct mailto copy button and interactive message submission form",
+      icon: MessageSquare,
+      color: "text-rose-400",
+    },
+  ];
+
   return (
     <div className="space-y-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5">
-            <Sparkles className="h-3.5 w-3.5" /> CMS Overview
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5 font-mono">
+            <Sparkles className="h-3.5 w-3.5" /> CMS Control Center
           </div>
           <h1 className="text-3xl font-black text-white tracking-tight">Admin Dashboard</h1>
-          <p className="text-xs text-slate-400 mt-1">Live metrics and content overview across the portfolio application.</p>
+          <p className="text-xs text-slate-400 mt-1">
+            Live metrics, content management, and homepage section highlights checklist.
+          </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 font-mono text-xs">
           <Link
-            href="/admin/projects"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-md shadow-emerald-500/20"
+            href="/"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2 text-slate-300 hover:bg-slate-800 hover:text-white transition"
           >
-            <Plus className="h-4 w-4" /> Add Project
+            <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Preview Live</span>
           </Link>
           <Link
-            href="/admin/profile"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            href="/admin/projects"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-md shadow-emerald-500/20"
           >
-            <User className="h-3.5 w-3.5 text-emerald-400" /> Edit Profile
+            <Plus className="h-4 w-4" /> Add Project
           </Link>
         </div>
       </div>
 
+      {/* Metrics Cards Grid */}
       {loading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4, 5, 6, 7].map((i) => (
@@ -96,7 +219,7 @@ export default function AdminDashboardOverview() {
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
-                <div className="mt-4 flex items-baseline justify-between">
+                <div className="mt-4 flex items-baseline justify-between font-mono">
                   <span className="text-3xl font-black text-white tracking-tight">{card.count}</span>
                   <span className="text-xs font-semibold text-slate-500 group-hover:text-emerald-400 flex items-center gap-1 transition-colors">
                     <span>Manage</span>
@@ -108,6 +231,130 @@ export default function AdminDashboardOverview() {
           })}
         </div>
       )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          HOMEPAGE HIGHLIGHTS & SECTION VISIBILITY CHECKLIST
+      ───────────────────────────────────────────────────────────── */}
+      <div className="rounded-3xl border border-slate-800/80 bg-[#070b14] p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Sliders className="h-5 w-5 text-emerald-400" />
+              <h2 className="text-lg font-bold text-white tracking-tight">
+                Homepage Highlights & Section Visibility Checklist
+              </h2>
+            </div>
+            <p className="text-xs text-slate-400">
+              Select which sections and how many highlight items should appear on the main page. Changes take effect instantly!
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {savedSuccess && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 animate-in fade-in">
+                <Check className="h-3.5 w-3.5" />
+                <span>Saved Live!</span>
+              </span>
+            )}
+
+            <button
+              onClick={handleResetDefaults}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-mono text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+              title="Reset all to default settings"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Interactive Checklist Grid */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {checklistSections.map((sec) => {
+            const Icon = sec.icon;
+            const isEnabled = !!config[sec.id];
+            const limitKey = sec.limitKey;
+
+            return (
+              <div
+                key={sec.id}
+                className={`flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-200 ${
+                  isEnabled
+                    ? "bg-slate-900/50 border-emerald-500/30 shadow-md shadow-emerald-500/5"
+                    : "bg-slate-950/40 border-slate-800/60 opacity-65"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`p-2.5 rounded-xl border mt-0.5 ${
+                        isEnabled
+                          ? "bg-emerald-500/10 border-emerald-500/20 " + sec.color
+                          : "bg-slate-900 border-slate-800 text-slate-600"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-white">{sec.label}</span>
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.2 rounded-full border font-semibold ${
+                            isEnabled
+                              ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                              : "bg-slate-900 text-slate-500 border-slate-800"
+                          }`}
+                        >
+                          {isEnabled ? "VISIBLE ON MAIN" : "HIDDEN"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 leading-normal">{sec.desc}</p>
+                    </div>
+                  </div>
+
+                  {/* Toggle Checkbox Switch */}
+                  <label className="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-1">
+                    <input
+                      type="checkbox"
+                      checked={isEnabled}
+                      onChange={() => handleToggleSection(sec.id)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500" />
+                  </label>
+                </div>
+
+                {/* Optional Item Count Limit Selector */}
+                {limitKey && sec.options && (
+                  <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono">
+                    <span className="text-slate-400">Items to highlight:</span>
+                    <div className="flex items-center gap-1.5">
+                      {sec.options.map((num) => {
+                        const isCurrent = config[limitKey] === num;
+                        return (
+                          <button
+                            key={num}
+                            onClick={() => handleChangeLimit(limitKey, num)}
+                            disabled={!isEnabled}
+                            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer disabled:opacity-40 ${
+                              isCurrent
+                                ? "bg-emerald-500 text-slate-950 border-emerald-400 font-bold shadow-sm"
+                                : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                            }`}
+                          >
+                            {num}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Quick Launchpad Grid */}
       <div className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-8 space-y-4">
