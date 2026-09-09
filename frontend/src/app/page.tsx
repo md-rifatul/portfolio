@@ -469,20 +469,19 @@ export default function HomePage() {
       {config.showAbout && (
         <section id="about" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Biography & Architecture Focus</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Biography & Architecture Focus</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
+              </h2>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>Read Full Story</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -490,7 +489,7 @@ export default function HomePage() {
             </div>
 
             {/* Grid: Narrative on Left, Spec Matrix on Right */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start max-w-6xl mx-auto">
               {/* Narrative text */}
               <div className="lg:col-span-7 space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
                 <p>
@@ -589,28 +588,27 @@ export default function HomePage() {
       {config.showExperience && experiences.length > 0 && (
         <section id="experience" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Work Experience</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Where I've <span className="not-italic text-emerald-400">shipped & scaled.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Work Experience</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Where I've <span className="not-italic text-emerald-400">shipped & scaled.</span>
+              </h2>
               <Link
                 href="/experience"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>View Full Career History</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Highlighted Experience Cards */}
-            <div className="space-y-6">
+            {/* Highlighted Experience Cards: Centered Layout */}
+            <div className="space-y-6 max-w-4xl mx-auto">
               {displayedExperiences.map((exp) => (
                 <div
                   key={exp.id}
@@ -674,32 +672,31 @@ export default function HomePage() {
       {config.showEducation && educations.length > 0 && (
         <section id="education" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Education & Qualifications</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Where I've <span className="not-italic text-emerald-400">learned.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Education & Qualifications</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Where I've <span className="not-italic text-emerald-400">learned.</span>
+              </h2>
               <Link
                 href="/education"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>View Full Academic Profile</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Highlighted Education Cards: Responsive Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-7">
+            {/* Highlighted Education Cards: Always Centered */}
+            <div className="flex flex-wrap justify-center gap-6 sm:gap-7 max-w-6xl mx-auto">
               {displayedEducations.map((edu) => (
                 <div
                   key={edu.id}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg flex flex-col justify-between space-y-3"
+                  className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg flex flex-col justify-between space-y-3"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -750,37 +747,36 @@ export default function HomePage() {
       {config.showProjects && (
         <section id="projects" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Featured Engineering Work</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Things I've <span className="not-italic text-emerald-400">built.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Featured Engineering Work</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Things I've <span className="not-italic text-emerald-400">built.</span>
+              </h2>
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>Explore All Projects</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Project List */}
+            {/* Project List: Always Centered Grid / Flex Wrap */}
             {projects.length === 0 ? (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs max-w-md mx-auto">
                 No featured projects available right now.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
+              <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-7xl mx-auto">
                 {displayedProjects.map((project) => (
                   <div
                     key={project.id}
-                    className="rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
+                    className="w-full sm:w-[calc(50%-1.25rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
                   >
                     {/* Media Header */}
                     <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
@@ -883,32 +879,31 @@ export default function HomePage() {
       {config.showSkills && skillCategories.length > 0 && (
         <section id="skills" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Technical Toolkit</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  The <span className="not-italic text-emerald-400">toolkit.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Technical Toolkit</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                The <span className="not-italic text-emerald-400">toolkit.</span>
+              </h2>
               <Link
                 href="/skills"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>Explore Full Skill Stack</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Skill Matrix Grid: Responsive scaling */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
+            {/* Skill Matrix Grid: Always Centered */}
+            <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-6xl mx-auto">
               {displayedSkillCategories.map((category) => (
                 <div
                   key={category.id}
-                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5"
+                  className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
@@ -968,35 +963,34 @@ export default function HomePage() {
       {config.showAchievements && achievements.length > 0 && (
         <section id="achievements" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Honors & Certifications</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Milestones & <span className="not-italic text-emerald-400">recognitions.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Honors & Certifications</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Milestones & <span className="not-italic text-emerald-400">recognitions.</span>
+              </h2>
               <Link
                 href="/achievements"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>View All Achievements</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Achievements Responsive Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-8">
+            {/* Achievements: Always Centered */}
+            <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-7xl mx-auto">
               {displayedAchievements.map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
                   <div
                     key={ach.id}
-                    className="group flex flex-col rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
+                    className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md group flex flex-col rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
                   >
                     <div>
                       {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
@@ -1109,57 +1103,54 @@ export default function HomePage() {
       {config.showBlog && blogPosts.length > 0 && (
         <section id="writing" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
-              <div>
-                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
-                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                  <span>Engineering Notes & Articles</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                  Notes from the <span className="not-italic text-emerald-400">engine room.</span>
-                </h2>
+            {/* Centered Section Header */}
+            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
+              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                <span>Engineering Notes & Articles</span>
+                <span className="inline-block w-6 h-[1px] bg-slate-600" />
               </div>
+              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
+                Notes from the <span className="not-italic text-emerald-400">engine room.</span>
+              </h2>
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
               >
                 <span>View All Articles</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-              <div className="flex flex-wrap gap-2">
+            {/* Filter Tabs: Centered */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+              <button
+                onClick={() => setActiveBlogCategory("all")}
+                className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
+                  activeBlogCategory === "all"
+                    ? "bg-emerald-500 text-slate-950 font-bold"
+                    : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
+                }`}
+              >
+                All
+              </button>
+              {blogCategories.map((cat) => (
                 <button
-                  onClick={() => setActiveBlogCategory("all")}
+                  key={cat.id}
+                  onClick={() => setActiveBlogCategory(cat.name)}
                   className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
-                    activeBlogCategory === "all"
+                    activeBlogCategory === cat.name
                       ? "bg-emerald-500 text-slate-950 font-bold"
                       : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
                   }`}
                 >
-                  All
+                  {cat.name}
                 </button>
-                {blogCategories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setActiveBlogCategory(cat.name)}
-                    className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
-                      activeBlogCategory === cat.name
-                        ? "bg-emerald-500 text-slate-950 font-bold"
-                        : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
 
-            {/* Articles List */}
-            <div className="space-y-3">
+            {/* Articles List: Centered */}
+            <div className="space-y-3 max-w-4xl mx-auto">
               {displayedBlogPosts.map((post) => (
                 <Link
                   key={post.id}
