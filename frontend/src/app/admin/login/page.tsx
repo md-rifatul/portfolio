@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
-import { ShieldCheck, Lock, Mail, AlertCircle, ArrowLeft, KeyRound, Sparkles } from "lucide-react";
+import { ShieldCheck, Lock, Mail, AlertCircle, ArrowLeft } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@gmail.com");
-  const [password, setPassword] = useState("Admin@12345!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -31,11 +31,6 @@ export default function AdminLoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail("admin@gmail.com");
-    setPassword("Admin@12345!");
   };
 
   return (
@@ -77,6 +72,7 @@ export default function AdminLoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
                 required
                 className="w-full rounded-2xl border border-slate-800 bg-slate-950/80 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
               />
@@ -91,6 +87,7 @@ export default function AdminLoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
                 required
                 className="w-full rounded-2xl border border-slate-800 bg-slate-950/80 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
               />
@@ -105,24 +102,8 @@ export default function AdminLoginPage() {
             {loading ? "Authenticating session..." : "Sign In to Management Dashboard"}
           </button>
         </form>
-
-        {/* 1-Click Demo Fill */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80 text-center space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Seeded Default Credentials:</span>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              className="text-emerald-400 hover:text-emerald-300 font-semibold inline-flex items-center gap-1"
-            >
-              <KeyRound className="h-3 w-3" /> Auto-Fill
-            </button>
-          </div>
-          <div className="rounded-xl bg-slate-950 p-2.5 border border-slate-800 font-mono text-[11px] text-emerald-400/90 text-left flex items-center justify-between">
-            <span>admin@gmail.com / Admin@12345!</span>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
+
