@@ -41,6 +41,12 @@ import {
   Layers,
   Cpu,
   BookOpen,
+  MapPin,
+  Calendar,
+  Building2,
+  FolderGit2,
+  Terminal as TerminalIcon,
+  ChevronRight,
 } from "lucide-react";
 
 interface CertificatePreview {
@@ -165,7 +171,7 @@ export default function HomePage() {
         setBlogPosts(blogs);
         setBlogCategories(cats);
       } catch (err) {
-        console.error("Failed loading portfolio ecosystem data:", err);
+        console.error("Failed loading portfolio data:", err);
       } finally {
         setLoading(false);
       }
@@ -183,13 +189,14 @@ export default function HomePage() {
       setContactSent(true);
       setContactForm({ name: "", email: "", subject: "", message: "" });
     } catch (err: any) {
-      setContactError(err.message || "Failed to send message. Please try again or email directly.");
+      setContactError(err.message || "Failed to deliver message. Please try again.");
     } finally {
       setContactSending(false);
     }
   };
 
   const handleCopyEmail = (emailStr: string) => {
+    if (!emailStr) return;
     navigator.clipboard.writeText(emailStr);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
@@ -198,32 +205,30 @@ export default function HomePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-8">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative flex h-12 w-12 items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-2 border-emerald-500/20 border-t-emerald-400 animate-spin" />
-            <Code2 className="h-5 w-5 text-emerald-400" />
-          </div>
-          <div className="flex flex-col items-center gap-1 font-mono">
-            <p className="text-sm font-semibold text-white">INITIALIZING SYSTEM...</p>
-            <p className="text-xs text-slate-500">Connecting to API backend</p>
-          </div>
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400" />
+          <p className="text-xs font-mono font-semibold text-slate-400">Loading portfolio ecosystem...</p>
         </div>
       </div>
     );
   }
 
+  // Profile data fallbacks
   const name = profile?.name || "Md. Rifatul Islam";
   const title = profile?.title || "Software Engineer";
-  const shortBio = profile?.shortBio || "Software Engineer specializing in enterprise backend architecture, ASP.NET Core, and modern web applications.";
   const location = profile?.location || "Dhaka, Bangladesh";
-  const email = profile?.email || "sayhello.rifatul@gmail.com";
-  const username = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+  const shortBio =
+    profile?.shortBio ||
+    "Software Engineer specializing in enterprise backend systems with ASP.NET Core, EF Core, Clean Architecture, and modern Next.js/React frontends.";
+  const email = profile?.email || "rifatul.ism@gmail.com";
+  const username = name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
   const allFilteredBlogPosts =
     activeBlogCategory === "all"
       ? blogPosts
-      : blogPosts.filter((b) => b.categoryName === activeBlogCategory);
+      : blogPosts.filter((b) => b.categoryName?.toLowerCase() === activeBlogCategory.toLowerCase());
 
+  // Highlight filters
   const displayedProjects = (() => {
     if (config.highlightedProjectIds && config.highlightedProjectIds.length > 0) {
       const selected = projects.filter((p) => config.highlightedProjectIds.includes(p.id));
@@ -275,84 +280,33 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       {/* ─────────────────────────────────────────────────────────────
-          HERO SECTION (Terminal + Aside + Meta Bar)
+          HERO SECTION (High-Impact Modern Engineering Showcase)
       ───────────────────────────────────────────────────────────── */}
       <section
         id="top"
         className="relative min-h-[92vh] flex flex-col justify-center pt-28 pb-16 border-b border-slate-800/80 overflow-hidden"
         style={{
           background:
-            "radial-gradient(ellipse at 20% -10%, color-mix(in oklch, #10b981 9%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in oklch, #14b8a6 6%, transparent), transparent 60%)",
+            "radial-gradient(ellipse at 20% -10%, color-mix(in oklch, #10b981 10%, transparent), transparent 55%), radial-gradient(ellipse at 90% 90%, color-mix(in oklch, #14b8a6 8%, transparent), transparent 60%)",
         }}
       >
         <div className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Top Tagline */}
-          <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-6">
-            <span className="inline-block w-6 h-[1px] bg-slate-600" />
-            <span>PORTFOLIO / {new Date().getFullYear()}</span>
-          </div>
-
-          {/* Hero Grid: Terminal on left, Aside on right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            {/* Terminal Window */}
-            <div className="lg:col-span-7">
-              <div className="terminal-window overflow-hidden border border-slate-800/80 bg-[#060a12] shadow-2xl">
-                {/* Window header */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0a101d]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-                  </div>
-                  <span className="font-mono text-[11px] text-slate-400">~/{username} — zsh</span>
-                  <div className="w-10" />
-                </div>
-
-                {/* Terminal Body */}
-                <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed text-slate-300 space-y-3">
-                  <div>
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span> whoami
-                  </div>
-                  <div className="text-white font-semibold">{username}</div>
-
-                  <div className="pt-2">
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span> cat about.json
-                  </div>
-
-                  <div className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/60 text-xs text-slate-300 font-mono">
-                    <span className="text-slate-500">{"{"}</span>
-                    <br />
-                    &nbsp;&nbsp;<span className="text-pink-400">"name"</span>:{" "}
-                    <span className="text-emerald-300">"{name}"</span>,
-                    <br />
-                    &nbsp;&nbsp;<span className="text-pink-400">"role"</span>:{" "}
-                    <span className="text-emerald-300">"{title}"</span>,
-                    <br />
-                    &nbsp;&nbsp;<span className="text-pink-400">"focus"</span>:{" "}
-                    <span className="text-emerald-300">"Clean Architecture · APIs · Cloud"</span>,
-                    <br />
-                    &nbsp;&nbsp;<span className="text-pink-400">"status"</span>:{" "}
-                    <span className="text-emerald-400">"open_to_opportunities"</span>
-                    <br />
-                    <span className="text-slate-500">{"}"}</span>
-                  </div>
-
-                  <div className="pt-1 flex items-center gap-1">
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span>
-                    <span className="inline-block w-2 h-4 bg-emerald-400 animate-cursor-blink align-middle ml-1" />
-                  </div>
-                </div>
+          {/* Main Hero Split Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Content Column */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Status Pill Badge */}
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-mono text-emerald-400 backdrop-blur-md shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span>Open for Full-time & Contract Roles</span>
               </div>
-            </div>
 
-            {/* Hero Aside / Bio + Profile Picture */}
-            <div className="lg:col-span-5 space-y-5">
-              {/* Profile Avatar & Intro Card */}
-              <div className="flex items-center gap-4 p-3.5 rounded-2xl border border-slate-800/80 bg-slate-900/40 backdrop-blur-sm shadow-xl">
-                <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-lg flex-shrink-0 group">
+              {/* Developer Profile Header Card */}
+              <div className="flex items-center gap-4 p-3.5 sm:p-4 rounded-2xl border border-slate-800/90 bg-slate-900/60 backdrop-blur-md shadow-xl w-fit">
+                <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-lg flex-shrink-0 group">
                   <img
                     src={profile?.profileImageUrl ? resolveMediaUrl(profile.profileImageUrl) : "/avatar.jpg"}
                     alt={name}
@@ -362,40 +316,47 @@ export default function HomePage() {
                 </div>
 
                 <div className="space-y-1 font-mono">
+                  <h3 className="text-base sm:text-xl font-black text-white tracking-tight">{name}</h3>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                     <span className="text-xs font-bold text-emerald-400">{title}</span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">{name}</h3>
-                  <span className="inline-block text-[11px] text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800">
-                    📍 {location}
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                    <MapPin className="h-3 w-3 text-emerald-400" />
+                    <span>{location}</span>
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-3 font-mono text-xs sm:text-sm text-slate-300 leading-relaxed">
-                <p className="text-slate-400 text-xs sm:text-sm font-sans leading-relaxed">
-                  {shortBio}
-                </p>
-              </div>
+              {/* Bold Headline */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
+                Engineering robust backend systems &amp;{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                  scalable web apps.
+                </span>
+              </h1>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              {/* Narrative Pitch */}
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-sans max-w-2xl">
+                {shortBio}
+              </p>
+
+              {/* Action Buttons Row */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-3 text-xs font-mono font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02] cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 px-6 py-3.5 text-xs font-mono font-bold text-slate-950 transition-all shadow-lg shadow-emerald-500/20 hover:scale-[1.02] cursor-pointer"
                 >
-                  <Mail className="h-3.5 w-3.5" />
+                  <Mail className="h-4 w-4" />
                   <span>Get in touch</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => setIsResumeOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-5 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
                 >
-                  <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>View & Download CV</span>
+                  <Eye className="h-4 w-4 text-emerald-400" />
+                  <span>View &amp; Download CV</span>
                 </button>
 
                 {profile?.githubUrl && (
@@ -403,8 +364,9 @@ export default function HomePage() {
                     href={profile.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition"
                     aria-label="GitHub"
+                    title="GitHub Profile"
                   >
                     <GithubIcon className="h-4 w-4" />
                   </a>
@@ -415,26 +377,80 @@ export default function HomePage() {
                     href={profile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition"
                     aria-label="LinkedIn"
+                    title="LinkedIn Profile"
                   >
                     <LinkedinIcon className="h-4 w-4" />
                   </a>
                 )}
               </div>
             </div>
+
+            {/* Right Terminal Column */}
+            <div className="lg:col-span-5">
+              <div className="terminal-window overflow-hidden rounded-3xl border border-slate-800/90 bg-[#060a12] shadow-2xl">
+                {/* Terminal Header */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-[#0a101d]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
+                    <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
+                    <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+                  </div>
+                  <span className="font-mono text-[11px] text-slate-400 flex items-center gap-1.5">
+                    <TerminalIcon className="h-3 w-3 text-emerald-400" />
+                    <span>~/{username} &mdash; bash</span>
+                  </span>
+                  <div className="w-8" />
+                </div>
+
+                {/* Terminal Body */}
+                <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed text-slate-300 space-y-3">
+                  <div>
+                    <span className="text-emerald-400 font-bold">➜</span>{" "}
+                    <span className="text-slate-500">~</span> whoami
+                  </div>
+                  <div className="text-white font-semibold">{name}</div>
+
+                  <div className="pt-2">
+                    <span className="text-emerald-400 font-bold">➜</span>{" "}
+                    <span className="text-slate-500">~</span> cat developer.json
+                  </div>
+
+                  <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 text-xs text-slate-300 font-mono space-y-1">
+                    <p><span className="text-slate-500">&#123;</span></p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;role&quot;</span>: <span className="text-emerald-300">&quot;{title}&quot;</span>,</p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;architecture&quot;</span>: <span className="text-emerald-300">&quot;Clean Architecture · DDD&quot;</span>,</p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;backend&quot;</span>: <span className="text-teal-300">&quot;ASP.NET Core · EF Core · C#&quot;</span>,</p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;frontend&quot;</span>: <span className="text-teal-300">&quot;Next.js · TypeScript · Tailwind&quot;</span>,</p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;database&quot;</span>: <span className="text-teal-300">&quot;PostgreSQL · SQL Server&quot;</span>,</p>
+                    <p className="pl-4"><span className="text-pink-400">&quot;status&quot;</span>: <span className="text-emerald-400 font-bold">&quot;open_to_work&quot;</span></p>
+                    <p><span className="text-slate-500">&#125;</span></p>
+                  </div>
+
+                  <div className="pt-1 flex items-center gap-1">
+                    <span className="text-emerald-400 font-bold">➜</span>{" "}
+                    <span className="text-slate-500">~</span>
+                    <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse align-middle ml-1" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Hero Meta Status Bar */}
           <div className="mt-14 pt-6 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs">
-            <div>
+            <div className="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
               <span className="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">
                 Based in
               </span>
-              <span className="text-slate-200 font-semibold">{location}</span>
+              <span className="text-slate-200 font-semibold flex items-center gap-1.5">
+                <MapPin className="h-3 w-3 text-emerald-400" />
+                <span>{location}</span>
+              </span>
             </div>
 
-            <div>
+            <div className="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
               <span className="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">
                 Local Time
               </span>
@@ -443,9 +459,9 @@ export default function HomePage() {
               </span>
             </div>
 
-            <div>
+            <div className="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
               <span className="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">
-                Status
+                Availability
               </span>
               <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -453,43 +469,44 @@ export default function HomePage() {
               </span>
             </div>
 
-            <div>
+            <div className="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
               <span className="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">
-                Primary Focus
+                Primary Stack
               </span>
-              <span className="text-slate-200 font-semibold">Backend & Web Architecture</span>
+              <span className="text-slate-200 font-semibold">.NET &bull; Next.js &bull; Postgres</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: ABOUT (Narrative + Spec Matrix + Details Button)
+          SECTION: ABOUT (Narrative + Spec Matrix)
       ───────────────────────────────────────────────────────────── */}
       {config.showAbout && (
         <section id="about" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Biography & Architecture Focus</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Biography &amp; Architecture Focus</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Engineer with a <span className="text-emerald-400">solver&apos;s mindset.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Engineer with a <span className="not-italic text-emerald-400">solver's mindset.</span>
-              </h2>
               <Link
                 href="/about"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
-                <span>Read Full Story</span>
+                <span>Read Full Biography</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
             {/* Grid: Narrative on Left, Spec Matrix on Right */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
               {/* Narrative text */}
               <div className="lg:col-span-7 space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
                 <p>
@@ -506,7 +523,7 @@ export default function HomePage() {
                   <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
                       <CheckCircle2 className="h-4 w-4" />
-                      <span>Clean Architecture</span>
+                      <span>Clean Architecture &amp; DDD</span>
                     </div>
                     <p className="text-[11px] text-slate-400 leading-normal">
                       Decoupled domain models, maintainable business rules, and testable interfaces.
@@ -516,7 +533,7 @@ export default function HomePage() {
                   <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-teal-400 font-mono text-xs font-bold">
                       <CheckCircle2 className="h-4 w-4" />
-                      <span>Scalable APIs & DB</span>
+                      <span>Scalable APIs &amp; Persistence</span>
                     </div>
                     <p className="text-[11px] text-slate-400 leading-normal">
                       High-throughput RESTful services, PostgreSQL, indexing, and cached persistence.
@@ -583,60 +600,64 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: WORK EXPERIENCE (Highlights + View Details)
+          SECTION: WORK EXPERIENCE
       ───────────────────────────────────────────────────────────── */}
       {config.showExperience && experiences.length > 0 && (
         <section id="experience" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Work Experience</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Work Experience</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Where I&apos;ve <span className="text-emerald-400">shipped &amp; scaled.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Where I've <span className="not-italic text-emerald-400">shipped & scaled.</span>
-              </h2>
               <Link
                 href="/experience"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
                 <span>View Full Career History</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Highlighted Experience Cards: Centered Layout */}
-            <div className="space-y-6 max-w-4xl mx-auto">
+            {/* Highlighted Experience Cards: Responsive Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {displayedExperiences.map((exp) => (
                 <div
                   key={exp.id}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-8 hover:border-slate-700 transition shadow-lg space-y-4"
+                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl space-y-4 flex flex-col justify-between"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
-                    <div>
-                      <h3 className="text-lg font-bold text-white tracking-tight">{exp.position}</h3>
-                      <p className="font-mono text-xs text-emerald-400 mt-0.5">
-                        {exp.company}
-                      </p>
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-white tracking-tight">{exp.position}</h3>
+                        <p className="font-mono text-xs text-emerald-400 mt-0.5 flex items-center gap-1.5">
+                          <Building2 className="h-3.5 w-3.5" />
+                          <span>{exp.company}</span>
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs text-slate-400 bg-slate-950 px-3 py-1 rounded-full border border-slate-800 w-fit">
+                        {new Date(exp.startDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })} &mdash;{" "}
+                        {exp.currentlyWorking || !exp.endDate
+                          ? "Present"
+                          : new Date(exp.endDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                      </span>
                     </div>
-                    <span className="font-mono text-xs text-slate-400 bg-slate-950 px-3 py-1 rounded-full border border-slate-800 w-fit">
-                      {new Date(exp.startDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })} —{" "}
-                      {exp.currentlyWorking || !exp.endDate
-                        ? "Present"
-                        : new Date(exp.endDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-                    </span>
+
+                    {exp.description && (
+                      <div className="text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                        {exp.description}
+                      </div>
+                    )}
                   </div>
 
-                  {exp.description && (
-                    <div className="text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
-                      {exp.description}
-                    </div>
-                  )}
-
                   {exp.technologies && exp.technologies.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-2">
+                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-slate-800/60">
                       {exp.technologies.map((tech, idx) => (
                         <span
                           key={idx}
@@ -652,10 +673,10 @@ export default function HomePage() {
             </div>
 
             {/* View All Button */}
-            <div className="mt-10 text-center">
+            <div className="mt-12 text-center">
               <Link
                 href="/experience"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
               >
                 <Briefcase className="h-4 w-4 text-emerald-400" />
                 <span>View All Experience Timeline ({experiences.length})</span>
@@ -667,36 +688,37 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: EDUCATION (Highlights + View Details)
+          SECTION: EDUCATION
       ───────────────────────────────────────────────────────────── */}
       {config.showEducation && educations.length > 0 && (
         <section id="education" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Education & Qualifications</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Education &amp; Qualifications</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Where I&apos;ve <span className="text-emerald-400">learned.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Where I've <span className="not-italic text-emerald-400">learned.</span>
-              </h2>
               <Link
                 href="/education"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
                 <span>View Full Academic Profile</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Highlighted Education Cards: Always Centered */}
-            <div className="flex flex-wrap justify-center gap-6 sm:gap-7 max-w-6xl mx-auto">
+            {/* Highlighted Education Cards: Responsive Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {displayedEducations.map((edu) => (
                 <div
                   key={edu.id}
-                  className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg flex flex-col justify-between space-y-3"
+                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 hover:border-emerald-500/40 transition-all duration-300 shadow-xl flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -704,7 +726,9 @@ export default function HomePage() {
                         <h3 className="text-base font-bold text-white">{edu.degree}</h3>
                         <p className="font-mono text-xs text-emerald-400 mt-1">{edu.fieldOfStudy}</p>
                       </div>
-                      <GraduationCap className="h-5 w-5 text-emerald-400/80 flex-shrink-0" />
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-sm">
+                        <GraduationCap className="h-5 w-5" />
+                      </div>
                     </div>
 
                     <p className="text-xs text-slate-300 font-medium">{edu.institution}</p>
@@ -716,7 +740,7 @@ export default function HomePage() {
 
                   <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-slate-400 border-t border-slate-800/60">
                     <span>
-                      {new Date(edu.startDate).getFullYear()} —{" "}
+                      {new Date(edu.startDate).getFullYear()} &mdash;{" "}
                       {edu.endDate ? new Date(edu.endDate).getFullYear() : "Present"}
                     </span>
                   </div>
@@ -726,10 +750,10 @@ export default function HomePage() {
 
             {/* View All Education Button */}
             {educations.length > displayedEducations.length && (
-              <div className="mt-10 text-center">
+              <div className="mt-12 text-center">
                 <Link
                   href="/education"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
                 >
                   <GraduationCap className="h-4 w-4 text-emerald-400" />
                   <span>View All Academic Background ({educations.length})</span>
@@ -742,41 +766,42 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: FEATURED PROJECTS (Highlights + View Details)
+          SECTION: FEATURED PROJECTS
       ───────────────────────────────────────────────────────────── */}
       {config.showProjects && (
         <section id="projects" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Featured Engineering Work</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Featured Engineering Work</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Things I&apos;ve <span className="text-emerald-400">built.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Things I've <span className="not-italic text-emerald-400">built.</span>
-              </h2>
               <Link
                 href="/projects"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
-                <span>Explore All Projects</span>
+                <span>Explore All Projects ({projects.length})</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Project List: Always Centered Grid / Flex Wrap */}
+            {/* Project List: Responsive Grid */}
             {projects.length === 0 ? (
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs max-w-md mx-auto">
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/30 p-12 text-center text-slate-500 font-mono text-xs max-w-md mx-auto">
                 No featured projects available right now.
               </div>
             ) : (
-              <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-7xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 {displayedProjects.map((project) => (
                   <div
                     key={project.id}
-                    className="w-full sm:w-[calc(50%-1.25rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl"
+                    className="rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 group flex flex-col justify-between shadow-xl hover:shadow-2xl hover:shadow-emerald-500/5 hover:-translate-y-1"
                   >
                     {/* Media Header */}
                     <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
@@ -790,13 +815,11 @@ export default function HomePage() {
                     {/* Project Content */}
                     <div className="p-6 sm:p-7 space-y-4 flex-1 flex flex-col justify-between">
                       <div className="space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <Link href={`/projects/${project.slug}`}>
-                            <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
-                              {project.title}
-                            </h3>
-                          </Link>
-                        </div>
+                        <Link href={`/projects/${project.slug}`}>
+                          <h3 className="text-lg font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
+                            {project.title}
+                          </h3>
+                        </Link>
 
                         <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">
                           {project.shortDescription || project.fullDescription}
@@ -806,7 +829,7 @@ export default function HomePage() {
                       <div className="space-y-4 pt-2">
                         {/* Tech Stack */}
                         <div className="flex flex-wrap gap-1.5">
-                          {project.technologies?.map((tech, idx) => (
+                          {project.technologies?.slice(0, 4).map((tech, idx) => (
                             <span
                               key={idx}
                               className="font-mono text-[10px] rounded-md bg-slate-900 border border-slate-800 px-2 py-0.5 text-slate-300"
@@ -814,6 +837,11 @@ export default function HomePage() {
                               {tech}
                             </span>
                           ))}
+                          {project.technologies && project.technologies.length > 4 && (
+                            <span className="font-mono text-[10px] rounded-md bg-slate-950 border border-slate-800 px-1.5 py-0.5 text-slate-500">
+                              +{project.technologies.length - 4}
+                            </span>
+                          )}
                         </div>
 
                         {/* Links */}
@@ -865,7 +893,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition hover:scale-[1.02]"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>Browse All Systems & Applications ({projects.length})</span>
+                <span>Browse All Systems &amp; Applications ({projects.length})</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -874,36 +902,37 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: SKILLS MATRIX (Highlights + View Details)
+          SECTION: SKILLS MATRIX
       ───────────────────────────────────────────────────────────── */}
       {config.showSkills && skillCategories.length > 0 && (
         <section id="skills" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Technical Toolkit</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Technical Toolkit</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  The technical <span className="text-emerald-400">toolkit.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                The <span className="not-italic text-emerald-400">toolkit.</span>
-              </h2>
               <Link
                 href="/skills"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
                 <span>Explore Full Skill Stack</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Skill Matrix Grid: Always Centered */}
-            <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-6xl mx-auto">
+            {/* Skill Matrix Grid: Responsive Scaling */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {displayedSkillCategories.map((category) => (
                 <div
                   key={category.id}
-                  className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5"
+                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5 hover:border-emerald-500/40 transition-all duration-300"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
@@ -943,13 +972,13 @@ export default function HomePage() {
             </div>
 
             {/* View All Skills Button */}
-            <div className="mt-10 text-center">
+            <div className="mt-12 text-center">
               <Link
                 href="/skills"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
               >
                 <Cpu className="h-4 w-4 text-emerald-400" />
-                <span>View Comprehensive Technical Stack & Proficiencies</span>
+                <span>View Comprehensive Technical Stack &amp; Proficiencies</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -958,39 +987,40 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: ACHIEVEMENTS (Highlights + Certificate Modal)
+          SECTION: ACHIEVEMENTS
       ───────────────────────────────────────────────────────────── */}
       {config.showAchievements && achievements.length > 0 && (
         <section id="achievements" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Honors & Certifications</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Honors &amp; Certifications</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Milestones &amp; <span className="text-emerald-400">recognitions.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Milestones & <span className="not-italic text-emerald-400">recognitions.</span>
-              </h2>
               <Link
                 href="/achievements"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
                 <span>View All Achievements</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Achievements: Always Centered */}
-            <div className="flex flex-wrap justify-center gap-6 sm:gap-8 max-w-7xl mx-auto">
+            {/* Achievements Responsive Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {displayedAchievements.map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
                   <div
                     key={ach.id}
-                    className="w-full sm:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)] max-w-md group flex flex-col rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
+                    className="group flex flex-col rounded-3xl border border-slate-800/80 bg-[#070b14] overflow-hidden hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
                   >
                     <div>
                       {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
@@ -1083,13 +1113,13 @@ export default function HomePage() {
             </div>
 
             {/* View All Achievements Button */}
-            <div className="mt-10 text-center">
+            <div className="mt-12 text-center">
               <Link
                 href="/achievements"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
               >
                 <Award className="h-4 w-4 text-emerald-400" />
-                <span>View All Achievements & Certifications ({achievements.length})</span>
+                <span>View All Achievements &amp; Certifications ({achievements.length})</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -1098,32 +1128,33 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: BLOG & WRITING (Highlights + View Details)
+          SECTION: BLOG & WRITING
       ───────────────────────────────────────────────────────────── */}
       {config.showBlog && blogPosts.length > 0 && (
         <section id="writing" className="py-24 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Centered Section Header */}
-            <div className="text-center max-w-3xl mx-auto mb-14 flex flex-col items-center justify-center">
-              <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-3">
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
-                <span>Engineering Notes & Articles</span>
-                <span className="inline-block w-6 h-[1px] bg-slate-600" />
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+              <div>
+                <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
+                  <span className="inline-block w-6 h-[1px] bg-slate-600" />
+                  <span>Engineering Notes &amp; Articles</span>
+                </div>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+                  Notes from the <span className="text-emerald-400">engine room.</span>
+                </h2>
               </div>
-              <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic">
-                Notes from the <span className="not-italic text-emerald-400">engine room.</span>
-              </h2>
               <Link
                 href="/blog"
-                className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 hover:text-emerald-300 transition font-semibold"
               >
                 <span>View All Articles</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            {/* Filter Tabs: Centered */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            {/* Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-2 mb-8">
               <button
                 onClick={() => setActiveBlogCategory("all")}
                 className={`font-mono text-xs px-3.5 py-1.5 rounded-full transition cursor-pointer ${
@@ -1132,7 +1163,7 @@ export default function HomePage() {
                     : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
                 }`}
               >
-                All
+                All Articles ({blogPosts.length})
               </button>
               {blogCategories.map((cat) => (
                 <button
@@ -1149,54 +1180,55 @@ export default function HomePage() {
               ))}
             </div>
 
-            {/* Articles List: Centered */}
-            <div className="space-y-3 max-w-4xl mx-auto">
+            {/* Articles Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {displayedBlogPosts.map((post) => (
                 <Link
                   key={post.id}
                   href={`/blog/${post.slug}`}
-                  className="portfolio-post-item group block rounded-2xl border border-slate-800/80 bg-slate-900/30 p-5 sm:p-6 hover:border-emerald-500/40 hover:bg-slate-900/60 transition shadow-sm"
+                  className="portfolio-post-item group block rounded-3xl border border-slate-800/80 bg-slate-900/30 p-6 hover:border-emerald-500/40 hover:bg-slate-900/60 transition shadow-xl flex flex-col justify-between"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        {post.categoryName && (
-                          <span className="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                            {post.categoryName}
-                          </span>
-                        )}
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      {post.categoryName && (
+                        <span className="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 font-semibold">
+                          {post.categoryName}
                         </span>
-                      </div>
-                      <h3 className="text-base font-bold text-white group-hover:text-emerald-300 transition-colors">
-                        {post.title}
-                      </h3>
-                      {post.excerpt && (
-                        <p className="text-xs text-slate-400 line-clamp-1">{post.excerpt}</p>
                       )}
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
                     </div>
-                    <span className="font-mono text-xs text-slate-500 group-hover:text-emerald-400 flex items-center gap-1 flex-shrink-0">
-                      <span>Read</span>
-                      <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                    </span>
+
+                    <h3 className="text-base font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-2">
+                      {post.title}
+                    </h3>
+
+                    {post.excerpt && (
+                      <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">{post.excerpt}</p>
+                    )}
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-slate-800/60 flex items-center justify-between font-mono text-xs text-slate-400 group-hover:text-emerald-400">
+                    <span>Read Article</span>
+                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Link>
               ))}
             </div>
 
             {/* View All Blog Button */}
-            <div className="mt-10 text-center">
+            <div className="mt-12 text-center">
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
+                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
               >
                 <BookOpen className="h-4 w-4 text-emerald-400" />
-                <span>Read All Technical Articles & Insights ({blogPosts.length})</span>
+                <span>Read All Technical Articles &amp; Insights ({blogPosts.length})</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -1205,7 +1237,7 @@ export default function HomePage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          SECTION: CONTACT (Interactive Message Form)
+          SECTION: CONTACT
       ───────────────────────────────────────────────────────────── */}
       {config.showContact && (
         <section id="contact" className="py-24">
@@ -1216,8 +1248,8 @@ export default function HomePage() {
               <span>Direct Inquiries</span>
             </div>
 
-            <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-white italic mb-4">
-              Let's build something <span className="not-italic text-emerald-400">together.</span>
+            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mb-4">
+              Let&apos;s build something <span className="text-emerald-400">together.</span>
             </h2>
 
             {/* Email Click / Copy Banner */}
@@ -1227,7 +1259,7 @@ export default function HomePage() {
                 className="group inline-flex items-center gap-2 font-mono text-lg sm:text-2xl text-slate-200 hover:text-emerald-300 border-b border-slate-700 pb-1.5 transition cursor-pointer"
                 title="Click to copy email address"
               >
-                <span className="text-emerald-400">→</span>
+                <span className="text-emerald-400">&rarr;</span>
                 <span>{email}</span>
                 {copiedEmail ? (
                   <Check className="h-4 w-4 text-emerald-400" />
@@ -1256,7 +1288,7 @@ export default function HomePage() {
               )}
               {profile?.linkedinUrl && (
                 <>
-                  <span>·</span>
+                  <span>&bull;</span>
                   <a
                     href={profile.linkedinUrl}
                     target="_blank"
@@ -1267,104 +1299,89 @@ export default function HomePage() {
                   </a>
                 </>
               )}
-              {profile?.phone && (
-                <>
-                  <span>·</span>
-                  <a href={`tel:${profile.phone}`} className="hover:text-emerald-400 transition">
-                    {profile.phone}
-                  </a>
-                </>
-              )}
             </div>
 
-            {/* Working Contact Message Form */}
-            <div className="max-w-xl mx-auto rounded-3xl border border-slate-800/80 bg-[#070b14] p-6 sm:p-8 text-left shadow-2xl space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold">
-                  Send a Direct Message
-                </h3>
-                <span className="font-mono text-[10px] text-emerald-400">Response &lt; 24h</span>
-              </div>
-
+            {/* Contact Form Card */}
+            <div className="text-left rounded-3xl border border-slate-800/80 bg-[#070b14] p-6 sm:p-10 shadow-2xl">
               {contactSent ? (
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3 font-mono">
-                  <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto" />
-                  <h4 className="text-sm font-bold text-white">Message Transmitted!</h4>
-                  <p className="text-xs text-slate-300">
-                    Thank you for reaching out. I'll get back to you shortly.
+                <div className="py-12 text-center space-y-3">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <Check className="h-7 w-7" />
+                  </div>
+                  <h3 className="text-xl font-bold text-white">Message Delivered</h3>
+                  <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                    Thank you for getting in touch. I will review your message and reply back shortly.
                   </p>
                   <button
                     onClick={() => setContactSent(false)}
-                    className="text-xs text-emerald-400 underline pt-2 cursor-pointer"
+                    className="mt-4 rounded-xl bg-slate-900 border border-slate-800 px-4 py-2 text-xs font-mono text-slate-300 hover:text-white"
                   >
                     Send another message
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4 font-mono text-xs">
+                <form onSubmit={handleContactSubmit} className="space-y-4">
                   {contactError && (
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-rose-300 text-xs">
+                    <div className="rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-400">
                       {contactError}
                     </div>
                   )}
 
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1.5">Your Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Jane Doe"
-                      value={contactForm.name}
-                      onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label className="font-mono text-xs text-slate-400">Your Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={contactForm.name}
+                        onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                        placeholder="e.g. Alex Vance"
+                        className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-white placeholder-slate-600 focus:border-emerald-500/50 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="font-mono text-xs text-slate-400">Your Email *</label>
+                      <input
+                        type="email"
+                        required
+                        value={contactForm.email}
+                        onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                        placeholder="alex@example.com"
+                        className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-white placeholder-slate-600 focus:border-emerald-500/50 focus:outline-none"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1.5">Email Address *</label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="jane@example.com"
-                      value={contactForm.email}
-                      onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1.5">Subject</label>
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-xs text-slate-400">Subject</label>
                     <input
                       type="text"
-                      placeholder="Project Inquiry / Job Opportunity"
                       value={contactForm.subject}
                       onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                      placeholder="Project collaboration / Engineering opportunity"
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-white placeholder-slate-600 focus:border-emerald-500/50 focus:outline-none"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1.5">Message *</label>
+                  <div className="space-y-1.5">
+                    <label className="font-mono text-xs text-slate-400">Message *</label>
                     <textarea
                       required
                       rows={4}
-                      placeholder="Tell me about your project, team, or opportunity..."
                       value={contactForm.message}
                       onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none resize-y"
+                      placeholder="Describe your project, timeline, or position details..."
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-white placeholder-slate-600 focus:border-emerald-500/50 focus:outline-none resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={contactSending}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition disabled:opacity-50 cursor-pointer"
+                    className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-3.5 text-xs font-mono font-bold text-slate-950 transition shadow-lg shadow-emerald-500/20 disabled:opacity-50 cursor-pointer"
                   >
-                    {contactSending ? (
-                      <span>Transmitting message...</span>
-                    ) : (
-                      <span>Transmit Message →</span>
-                    )}
+                    {contactSending ? "Dispatching Message..." : "Send Message"}
                   </button>
                 </form>
               )}
