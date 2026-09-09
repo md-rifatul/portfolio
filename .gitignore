@@ -1,0 +1,29 @@
+# Global OS files
+.DS_Store
+Thumbs.db
+*.tmp
+
+# IDEs
+.vscode/
+.vs/
+.idea/
+
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Frontend (Node / Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/*.tsbuildinfo
+
+# Backend (.NET / C#)
+backend/**/[Bb]in/
+backend/**/[Oo]bj/
+backend/**/[Ll]ogs/
+backend/appsettings.Development.json
+backend/appsettings.Local.json

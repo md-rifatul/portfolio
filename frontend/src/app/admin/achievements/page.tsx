@@ -1,0 +1,317 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { portfolioService } from "@/services/portfolioService";
+import { Achievement } from "@/types/api";
+import { Plus, Edit2, Trash2, Award, ExternalLink, Calendar, Building2, Upload, Sparkles, X, Image as ImageIcon } from "lucide-react";
+
+export default function AdminAchievementsPage() {
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingAch, setEditingAch] = useState<Partial<Achievement> | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const loadAchievements = () => {
+    setLoading(true);
+    portfolioService
+      .getAchievements()
+      .then(setAchievements)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadAchievements();
+  }, []);
+
+  const handleOpenAdd = () => {
+    setEditingAch({
+      title: "",
+      organization: "",
+      date: new Date().toISOString().split("T")[0],
+      description: "",
+      certificateUrl: "",
+      imageUrl: "",
+      displayOrder: 0,
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (ach: Achievement) => {
+    setEditingAch({
+      ...ach,
+      date: ach.date ? new Date(ach.date).toISOString().split("T")[0] : "",
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this achievement record?")) return;
+    try {
+      await portfolioService.deleteAchievement(id);
+      loadAchievements();
+    } catch (err) {
+      console.error("Failed to delete achievement", err);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAch) return;
+
+    try {
+      if (editingAch.id) {
+        await portfolioService.updateAchievement(editingAch.id, editingAch);
+      } else {
+        await portfolioService.createAchievement(editingAch);
+      }
+      setIsModalOpen(false);
+      loadAchievements();
+    } catch (err) {
+      console.error("Failed to save achievement", err);
+    }
+  };
+
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingAch) return;
+
+    setUploadingImage(true);
+    try {
+      const res = await portfolioService.uploadImage(file);
+      if (res.url) {
+        setEditingAch((prev) => ({ ...prev, imageUrl: res.url }));
+      }
+    } catch (err) {
+      console.error("Image upload failed", err);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5">
+            <Sparkles className="h-3.5 w-3.5" /> Awards & Certifications
+          </div>
+          <h1 className="text-3xl font-black text-white tracking-tight">Honors & Achievements CMS</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Manage competitive championships, certifications, honors, organizations, and credential links.
+          </p>
+        </div>
+
+        <button
+          onClick={handleOpenAdd}
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20"
+        >
+          <Plus className="h-4 w-4" /> Add Achievement
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2].map((i) => (
+            <div key={i} className="h-16 w-full rounded-2xl bg-slate-900/40 border border-slate-800/80 skeleton-shimmer" />
+          ))}
+        </div>
+      ) : achievements.length === 0 ? (
+        <div className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-12 text-center text-slate-400 max-w-md mx-auto">
+          No achievements published yet. Click "Add Achievement" to showcase your awards.
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-900/40 shadow-xl backdrop-blur-md">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-300">
+              <thead className="border-b border-slate-800/80 bg-slate-950/60 text-[11px] font-bold uppercase text-slate-400 tracking-wider">
+                <tr>
+                  <th className="p-4 sm:px-6">Achievement & Organization</th>
+                  <th className="p-4">Date</th>
+                  <th className="p-4">Certificate</th>
+                  <th className="p-4 text-right sm:px-6">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 font-normal">
+                {achievements.map((ach) => (
+                  <tr key={ach.id} className="hover:bg-slate-800/30 transition-colors">
+                    <td className="p-4 sm:px-6">
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-11 w-14 rounded-xl bg-slate-950 border border-slate-800/80 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                          {ach.imageUrl ? (
+                            <img src={ach.imageUrl} alt={ach.title} className="h-full w-full object-cover" />
+                          ) : (
+                            <Award className="h-4 w-4 text-emerald-400" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-white text-sm">{ach.title}</div>
+                          <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                            <Building2 className="h-3 w-3 text-emerald-400" />
+                            <span>{ach.organization}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      <div className="text-xs text-slate-300 flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-slate-500" />
+                        <span>{new Date(ach.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}</span>
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      {ach.certificateUrl ? (
+                        <a
+                          href={ach.certificateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-semibold"
+                        >
+                          <span>Link</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span className="text-slate-600">—</span>
+                      )}
+                    </td>
+                    <td className="p-4 text-right sm:px-6">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => handleOpenEdit(ach)}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                          title="Edit"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(ach.id)}
+                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Form */}
+      {isModalOpen && editingAch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
+          <div className="w-full max-w-xl rounded-3xl border border-slate-800 bg-slate-900/95 p-6 sm:p-8 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
+              <h2 className="text-xl font-bold text-white">
+                {editingAch.id ? "Edit Achievement Record" : "Add Achievement Record"}
+              </h2>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Honor / Certification Title</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. National Hackathon Champion"
+                    value={editingAch.title || ""}
+                    onChange={(e) => setEditingAch({ ...editingAch, title: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Issuing Organization</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Microsoft / IEEE / BUET"
+                    value={editingAch.organization || ""}
+                    onChange={(e) => setEditingAch({ ...editingAch, organization: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Date Received</label>
+                  <input
+                    type="date"
+                    required
+                    value={editingAch.date || ""}
+                    onChange={(e) => setEditingAch({ ...editingAch, date: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Certificate URL / Verification Link</label>
+                  <input
+                    type="text"
+                    placeholder="https://..."
+                    value={editingAch.certificateUrl || ""}
+                    onChange={(e) => setEditingAch({ ...editingAch, certificateUrl: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Award Image Upload */}
+              <div className="rounded-2xl border border-slate-800/80 bg-slate-950/60 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-300">Award Certificate Image</span>
+                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
+                    <Upload className="h-3.5 w-3.5 text-emerald-400" />
+                    {uploadingImage ? "Uploading..." : "Upload Award Photo"}
+                    <input type="file" accept="image/*" onChange={handleUploadImage} className="hidden" />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  placeholder="https://... or upload photo above"
+                  value={editingAch.imageUrl || ""}
+                  onChange={(e) => setEditingAch({ ...editingAch, imageUrl: e.target.value })}
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Description & Key Highlights</label>
+                <textarea
+                  rows={3}
+                  value={editingAch.description || ""}
+                  onChange={(e) => setEditingAch({ ...editingAch, description: e.target.value })}
+                  className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none leading-relaxed"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="rounded-xl border border-slate-800 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                >
+                  Save Achievement
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
