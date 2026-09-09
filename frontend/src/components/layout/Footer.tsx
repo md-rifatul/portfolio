@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, ArrowUpRight, Heart, Code2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import { portfolioService } from "@/services/portfolioService";
 import { Profile } from "@/types/api";
@@ -21,141 +21,89 @@ export default function Footer() {
 
   if (pathname?.startsWith("/admin")) return null;
 
+  const name = profile?.name || "Md. Rifatul Islam";
+
   return (
-    <footer className="relative z-10 w-full border-t border-slate-800/80 bg-[#02050e] pt-16 pb-12 text-slate-400">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-12 pb-12 border-b border-slate-800/60">
-          {/* Col 1: Bio & Status */}
-          <div className="md:col-span-5 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950">
-                <Code2 className="h-4 w-4 font-bold" />
-              </div>
-              <span className="font-bold text-base text-white tracking-tight">{profile?.name || "Portfolio"}</span>
+    <footer className="relative z-10 w-full border-t border-slate-800/80 bg-[#040812] pt-14 pb-12 font-mono text-xs text-slate-400">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-12 pb-10 border-b border-slate-800/80">
+          {/* Col 1 */}
+          <div className="md:col-span-6 space-y-3">
+            <Link href="/" className="inline-flex items-center gap-2 text-white font-bold text-sm">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span>{name}</span>
             </Link>
-
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              {profile?.shortBio || profile?.title || "Professional Software Engineering & Full-Stack Portfolio."}
+            <p className="text-slate-400 text-xs font-sans max-w-sm leading-relaxed">
+              {profile?.shortBio || "Software Engineer specializing in scalable enterprise systems and modern web architecture."}
             </p>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span>Open for full-time & consulting roles</span>
-            </div>
-          </div>
-
-          {/* Col 2: Quick Links */}
-          <div className="md:col-span-4 grid grid-cols-2 gap-4">
-            <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigation</h4>
-              <ul className="space-y-2 text-xs">
-                <li>
-                  <Link href="/" className="hover:text-emerald-400 transition-colors">Home</Link>
-                </li>
-                <li>
-                  <Link href="/about" className="hover:text-emerald-400 transition-colors">About</Link>
-                </li>
-                <li>
-                  <Link href="/projects" className="hover:text-emerald-400 transition-colors">Projects</Link>
-                </li>
-                <li>
-                  <Link href="/skills" className="hover:text-emerald-400 transition-colors">Technical Skills</Link>
-                </li>
-                <li>
-                  <Link href="/experience" className="hover:text-emerald-400 transition-colors">Experience</Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Explore</h4>
-              <ul className="space-y-2 text-xs">
-                <li>
-                  <Link href="/education" className="hover:text-emerald-400 transition-colors">Education</Link>
-                </li>
-                <li>
-                  <Link href="/achievements" className="hover:text-emerald-400 transition-colors">Achievements</Link>
-                </li>
-                <li>
-                  <Link href="/blog" className="hover:text-emerald-400 transition-colors">Blog & Articles</Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-emerald-400 transition-colors">Contact</Link>
-                </li>
-                <li>
-                  <Link href="/admin/login" className="hover:text-emerald-400 transition-colors inline-flex items-center gap-1">
-                    Admin Portal <ArrowUpRight className="h-3 w-3" />
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Col 3: Direct Connect */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider">Connect & Inquiries</h4>
-            <p className="text-xs text-slate-400">Feel free to reach out directly for engineering collaborations.</p>
-            <div className="flex gap-2.5 pt-1">
+            <div className="pt-2 flex items-center gap-3">
               {profile?.githubUrl && (
                 <a
                   href={profile.githubUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 hover:bg-slate-800 transition-all"
-                  aria-label="GitHub Profile"
+                  rel="noreferrer"
+                  className="text-slate-400 hover:text-white transition"
                 >
-                  <GithubIcon className="h-4 w-4" />
+                  GitHub ↗
                 </a>
               )}
               {profile?.linkedinUrl && (
                 <a
                   href={profile.linkedinUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 hover:bg-slate-800 transition-all"
-                  aria-label="LinkedIn Profile"
+                  rel="noreferrer"
+                  className="text-slate-400 hover:text-white transition"
                 >
-                  <LinkedinIcon className="h-4 w-4" />
+                  LinkedIn ↗
                 </a>
               )}
-              <Link
-                href="/contact"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-300 hover:border-emerald-500/40 hover:bg-slate-800 transition-all"
-                aria-label="Send Message"
-              >
-                <Mail className="h-4 w-4" />
+              <Link href="/admin/login" className="text-slate-400 hover:text-emerald-400 transition">
+                CMS Portal ↗
               </Link>
+            </div>
+          </div>
+
+          {/* Col 2 */}
+          <div className="md:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-6 text-xs">
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-3">
+                Index
+              </div>
+              <ul className="space-y-2">
+                <li><Link href="/#about" className="hover:text-emerald-400 transition">01 About</Link></li>
+                <li><Link href="/#experience" className="hover:text-emerald-400 transition">02 Work</Link></li>
+                <li><Link href="/#education" className="hover:text-emerald-400 transition">03 Education</Link></li>
+                <li><Link href="/#projects" className="hover:text-emerald-400 transition">04 Projects</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-3">
+                Explore
+              </div>
+              <ul className="space-y-2">
+                <li><Link href="/#skills" className="hover:text-emerald-400 transition">05 Skills</Link></li>
+                <li><Link href="/#achievements" className="hover:text-emerald-400 transition">06 Awards</Link></li>
+                <li><Link href="/#writing" className="hover:text-emerald-400 transition">07 Writing</Link></li>
+                <li><Link href="/#contact" className="hover:text-emerald-400 transition">08 Contact</Link></li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-3">
+                Ecosystem
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed font-sans">
+                Built on ASP.NET Core Clean Architecture & Next.js.
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-slate-800/40 flex flex-col items-center justify-between gap-3 text-xs text-slate-400 sm:flex-row">
-          <p className="flex flex-wrap items-center justify-center gap-1.5 text-center sm:text-left">
-            <span>© {new Date().getFullYear()}</span>
-            <span className="text-slate-600">•</span>
-            <span>Developed by</span>
-            <Link
-              href="/about"
-              className="font-semibold text-white hover:text-emerald-300 transition-colors"
-            >
-              {profile?.name || "Md. Rifatul Islam"}
-            </Link>
-            <span className="text-slate-600 hidden sm:inline">•</span>
-            <span className="text-slate-500 hidden sm:inline">All rights reserved.</span>
-          </p>
-
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span>Engineered with</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-3 py-1 font-medium text-slate-300 shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-emerald-400 font-semibold">ASP.NET Core</span>
-              <span className="text-slate-600">&</span>
-              <span className="text-teal-300 font-semibold">Next.js</span>
-            </span>
-          </div>
+        {/* Bottom Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 text-center sm:text-left">
+          <span>© {new Date().getFullYear()} {name} — crafted with care in Dhaka.</span>
+          <span>Last updated 2026 · v2.0</span>
         </div>
       </div>
     </footer>
