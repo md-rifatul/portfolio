@@ -25,7 +25,7 @@ export default function SkillsPage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Page Title */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
@@ -68,8 +68,8 @@ export default function SkillsPage() {
         )}
 
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-8 space-y-4">
                 <div className="h-6 w-40 rounded-lg bg-slate-800 skeleton-shimmer" />
                 <div className="space-y-3 pt-2">
@@ -81,7 +81,7 @@ export default function SkillsPage() {
             ))}
           </div>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
             {filteredCategories.map((cat) => (
               <div
                 key={cat.id}

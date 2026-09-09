@@ -71,7 +71,7 @@ export default function AchievementsPage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
@@ -84,8 +84,8 @@ export default function AchievementsPage() {
         </div>
 
         {loading ? (
-          <div className="space-y-6">
-            {[1, 2].map((i) => (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            {[1, 2, 3, 4].map((i) => (
               <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-8 space-y-4">
                 <div className="h-6 w-48 rounded bg-slate-800 skeleton-shimmer" />
                 <div className="h-4 w-32 rounded bg-slate-800 skeleton-shimmer" />
@@ -98,14 +98,14 @@ export default function AchievementsPage() {
             No achievements published yet.
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             {achievements.map((ach) => {
               const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
               return (
                 <div
                   key={ach.id}
-                  className="group flex flex-col md:flex-row gap-6 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 md:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl"
+                  className="group flex flex-col sm:flex-row gap-6 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
                 >
                   {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
                   {ach.imageUrl && (

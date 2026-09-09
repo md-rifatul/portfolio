@@ -20,21 +20,21 @@ export default function BlogPage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
-            <Sparkles className="h-3.5 w-3.5" /> Technical Insights
+            <Sparkles className="h-3.5 w-3.5" /> Articles & Deep Dives
           </div>
-          <h1 className="text-4xl font-black text-white sm:text-5xl tracking-tight">Engineering Articles & Blog</h1>
+          <h1 className="text-4xl font-black text-white sm:text-5xl tracking-tight">Technical Writing</h1>
           <p className="mt-3 text-sm text-slate-400 max-w-xl mx-auto">
             Deep-dives on .NET Clean Architecture, performance benchmarking, distributed systems, EF Core optimization, and Next.js engineering.
           </p>
         </div>
 
         {loading ? (
-          <div className="grid gap-8 md:grid-cols-2">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 overflow-hidden space-y-4">
                 <div className="h-60 w-full bg-slate-800 skeleton-shimmer" />
                 <div className="p-8 space-y-3">
@@ -52,7 +52,7 @@ export default function BlogPage() {
             <p className="text-xs text-slate-400 mt-1">Check back soon for software architecture write-ups.</p>
           </div>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
             {posts.map((post) => (
               <article
                 key={post.id}

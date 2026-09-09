@@ -285,7 +285,7 @@ export default function HomePage() {
             "radial-gradient(ellipse at 20% -10%, color-mix(in oklch, #10b981 9%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in oklch, #14b8a6 6%, transparent), transparent 60%)",
         }}
       >
-        <div className="mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Top Tagline */}
           <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2.5 mb-6">
             <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -293,7 +293,7 @@ export default function HomePage() {
           </div>
 
           {/* Hero Grid: Terminal on left, Aside on right */}
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             {/* Terminal Window */}
             <div className="lg:col-span-7">
               <div className="terminal-window overflow-hidden border border-slate-800/80 bg-[#060a12] shadow-2xl">
@@ -468,7 +468,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showAbout && (
         <section id="about" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -490,7 +490,7 @@ export default function HomePage() {
             </div>
 
             {/* Grid: Narrative on Left, Spec Matrix on Right */}
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
               {/* Narrative text */}
               <div className="lg:col-span-7 space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
                 <p>
@@ -503,7 +503,7 @@ export default function HomePage() {
                 </p>
 
                 {/* Core Pillars */}
-                <div className="grid sm:grid-cols-2 gap-4 pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                   <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
                       <CheckCircle2 className="h-4 w-4" />
@@ -588,7 +588,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showExperience && experiences.length > 0 && (
         <section id="experience" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -673,7 +673,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showEducation && educations.length > 0 && (
         <section id="education" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -694,28 +694,30 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Highlighted Education Cards */}
-            <div className="grid gap-6 sm:grid-cols-2">
+            {/* Highlighted Education Cards: Responsive Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-7">
               {displayedEducations.map((edu) => (
                 <div
                   key={edu.id}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg space-y-3"
+                  className="rounded-2xl border border-slate-800/80 bg-slate-900/30 p-6 sm:p-7 hover:border-slate-700 transition shadow-lg flex flex-col justify-between space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-base font-bold text-white">{edu.degree}</h3>
-                      <p className="font-mono text-xs text-emerald-400 mt-1">{edu.fieldOfStudy}</p>
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold text-white">{edu.degree}</h3>
+                        <p className="font-mono text-xs text-emerald-400 mt-1">{edu.fieldOfStudy}</p>
+                      </div>
+                      <GraduationCap className="h-5 w-5 text-emerald-400/80 flex-shrink-0" />
                     </div>
-                    <GraduationCap className="h-5 w-5 text-emerald-400/80 flex-shrink-0" />
+
+                    <p className="text-xs text-slate-300 font-medium">{edu.institution}</p>
+
+                    {edu.description && (
+                      <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">{edu.description}</p>
+                    )}
                   </div>
 
-                  <p className="text-xs text-slate-300 font-medium">{edu.institution}</p>
-
-                  {edu.description && (
-                    <p className="text-xs text-slate-400 leading-relaxed">{edu.description}</p>
-                  )}
-
-                  <div className="flex items-center justify-between pt-2 text-[11px] font-mono text-slate-400 border-t border-slate-800/60">
+                  <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-slate-400 border-t border-slate-800/60">
                     <span>
                       {new Date(edu.startDate).getFullYear()} —{" "}
                       {edu.endDate ? new Date(edu.endDate).getFullYear() : "Present"}
@@ -747,7 +749,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showProjects && (
         <section id="projects" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -774,7 +776,7 @@ export default function HomePage() {
                 No featured projects available right now.
               </div>
             ) : (
-              <div className="grid gap-8 md:grid-cols-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
                 {displayedProjects.map((project) => (
                   <div
                     key={project.id}
@@ -880,7 +882,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showSkills && skillCategories.length > 0 && (
         <section id="skills" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -901,43 +903,45 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Skill Matrix Grid */}
-            <div className="grid gap-6 md:grid-cols-2">
+            {/* Skill Matrix Grid: Responsive scaling */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
               {displayedSkillCategories.map((category) => (
                 <div
                   key={category.id}
-                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl space-y-5"
+                  className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 shadow-xl flex flex-col justify-between space-y-5"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-xs font-bold">
-                        &lt;/&gt;
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-xs font-bold">
+                          &lt;/&gt;
+                        </div>
+                        <h3 className="font-bold text-white text-base">{category.name}</h3>
                       </div>
-                      <h3 className="font-bold text-white text-base">{category.name}</h3>
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {category.skills.length} skills
+                      </span>
                     </div>
-                    <span className="font-mono text-[11px] text-slate-500">
-                      {category.skills.length} skills
-                    </span>
-                  </div>
 
-                  {/* Skills list */}
-                  <div className="space-y-3.5">
-                    {category.skills.slice(0, 4).map((skill) => (
-                      <div key={skill.id} className="space-y-1.5">
-                        <div className="flex justify-between text-xs font-semibold">
-                          <span className="text-slate-200">{skill.name}</span>
-                          <span className="font-mono text-[11px] text-emerald-400 font-bold">
-                            {skill.proficiency}%
-                          </span>
+                    {/* Skills list */}
+                    <div className="space-y-3.5">
+                      {category.skills.slice(0, 4).map((skill) => (
+                        <div key={skill.id} className="space-y-1.5">
+                          <div className="flex justify-between text-xs font-semibold">
+                            <span className="text-slate-200">{skill.name}</span>
+                            <span className="font-mono text-[11px] text-emerald-400 font-bold">
+                              {skill.proficiency}%
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-950 overflow-hidden border border-slate-800/80">
+                            <div
+                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                              style={{ width: `${skill.proficiency}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-950 overflow-hidden border border-slate-800/80">
-                          <div
-                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
-                            style={{ width: `${skill.proficiency}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -963,7 +967,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showAchievements && achievements.length > 0 && (
         <section id="achievements" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>
@@ -984,7 +988,8 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Achievements Responsive Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-8">
               {displayedAchievements.map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
@@ -1103,7 +1108,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       {config.showBlog && blogPosts.length > 0 && (
         <section id="writing" className="py-24 border-b border-slate-800/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-14">
               <div>

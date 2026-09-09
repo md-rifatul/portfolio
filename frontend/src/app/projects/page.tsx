@@ -101,7 +101,7 @@ export default function ProjectsPage() {
 
         {/* Projects Grid */}
         {loading ? (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-8">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 overflow-hidden space-y-4">
                 <div className="h-56 w-full bg-slate-800 skeleton-shimmer" />
@@ -133,7 +133,7 @@ export default function ProjectsPage() {
             </button>
           </div>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-8">
             {filteredProjects.map((project) => (
               <div
                 key={project.id}

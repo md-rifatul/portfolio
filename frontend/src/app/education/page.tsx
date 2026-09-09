@@ -19,7 +19,7 @@ export default function EducationPage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
@@ -32,7 +32,7 @@ export default function EducationPage() {
         </div>
 
         {loading ? (
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {[1, 2].map((i) => (
               <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-8 space-y-4">
                 <div className="h-6 w-56 rounded bg-slate-800 skeleton-shimmer" />
@@ -46,11 +46,11 @@ export default function EducationPage() {
             No education entries added yet.
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {educationList.map((edu) => (
               <div
                 key={edu.id}
-                className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 md:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl"
+                className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-8 hover:border-emerald-500/40 transition-all duration-300 shadow-xl flex flex-col justify-between"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 pb-5 mb-5">
                   <div className="flex items-start gap-4">

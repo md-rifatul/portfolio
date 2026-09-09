@@ -38,7 +38,7 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
@@ -48,7 +48,7 @@ export default function AboutPage() {
           {title && <p className="mt-3 text-lg text-emerald-300 font-medium">{title}</p>}
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Avatar & Contact Badges */}
           <div className="lg:col-span-4 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-8 flex flex-col items-center text-center shadow-xl">
             <div className="relative mb-6">
