@@ -14,7 +14,7 @@ const serif = Newsreader({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rifatulism.vercel.app"),
+  metadataBase: new URL("https://rifatul.vercel.app"),
   title: {
     default: "Rifatul Islam — Software Engineer & Full-Stack Developer",
     template: "%s | Rifatul Islam",
@@ -30,12 +30,12 @@ export const metadata: Metadata = {
     "Next.js Portfolio",
     "Rifatul Islam",
   ],
-  authors: [{ name: "Rifatul Islam", url: "https://rifatulism.vercel.app" }],
+  authors: [{ name: "Rifatul Islam", url: "https://rifatul.vercel.app" }],
   creator: "Rifatul Islam",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://rifatulism.vercel.app",
+    url: "https://rifatul.vercel.app",
     siteName: "Rifatul Islam — Portfolio",
     title: "Rifatul Islam — Software Engineer & Full-Stack Developer",
     description:
