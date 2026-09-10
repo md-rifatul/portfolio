@@ -231,7 +231,7 @@ export default function AdminProfilePage() {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <span className="truncate font-medium">Developer Portfolio</span>
+                <span className="truncate font-medium">{profile.name || "Rifatul Islam"}</span>
               </div>
               <span className="text-slate-400 text-xs hover:text-white cursor-pointer ml-1">&times;</span>
             </div>

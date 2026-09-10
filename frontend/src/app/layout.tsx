@@ -15,11 +15,11 @@ const serif = Newsreader({
 
 export const metadata: Metadata = {
   title: {
-    default: "Developer Portfolio — Software Engineering & Full-Stack",
-    template: "%s | Portfolio",
+    default: "Rifatul Islam — Software Engineer & Full-Stack Developer",
+    template: "%s | Rifatul Islam",
   },
   description:
-    "Personal portfolio and technical blog featuring software architecture projects, skills, and engineering insights.",
+    "Personal portfolio and technical blog of Rifatul Islam featuring software architecture projects, skills, and engineering insights.",
   keywords: [
     "Software Engineer",
     ".NET Developer",
