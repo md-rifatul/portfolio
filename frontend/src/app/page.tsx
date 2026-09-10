@@ -291,7 +291,7 @@ export default function HomePage() {
       ───────────────────────────────────────────────────────────── */}
       <section
         id="top"
-        className="relative min-h-[92vh] flex flex-col justify-center pt-28 pb-16 border-b border-slate-800/80 overflow-hidden"
+        className="relative min-h-[88vh] flex flex-col justify-center pt-24 pb-12 sm:pb-14 border-b border-slate-800/80 overflow-hidden"
         style={{
           background:
             "radial-gradient(ellipse at 20% -10%, color-mix(in oklch, #10b981 10%, transparent), transparent 55%), radial-gradient(ellipse at 90% 90%, color-mix(in oklch, #14b8a6 8%, transparent), transparent 60%)",
@@ -401,7 +401,7 @@ export default function HomePage() {
           </div>
 
           {/* Hero Meta Status Bar */}
-          <div className="mt-14 pt-6 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs">
+          <div className="mt-10 pt-5 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 font-mono text-xs">
             <div className="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
               <span className="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">
                 Based in
@@ -445,10 +445,10 @@ export default function HomePage() {
           SECTION: ABOUT (Narrative + Spec Matrix)
       ───────────────────────────────────────────────────────────── */}
       {config.showAbout && (
-        <section id="about" className="py-24 border-b border-slate-800/80">
+        <section id="about" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -565,10 +565,10 @@ export default function HomePage() {
           SECTION: WORK EXPERIENCE
       ───────────────────────────────────────────────────────────── */}
       {config.showExperience && experiences.length > 0 && (
-        <section id="experience" className="py-24 border-b border-slate-800/80">
+        <section id="experience" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -698,7 +698,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Button */}
-            <div className="mt-12 text-center">
+            <div className="mt-8 sm:mt-10 text-center">
               <Link
                 href="/experience"
                 className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
@@ -716,10 +716,10 @@ export default function HomePage() {
           SECTION: EDUCATION
       ───────────────────────────────────────────────────────────── */}
       {config.showEducation && educations.length > 0 && (
-        <section id="education" className="py-24 border-b border-slate-800/80">
+        <section id="education" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -775,7 +775,7 @@ export default function HomePage() {
 
             {/* View All Education Button */}
             {educations.length > displayedEducations.length && (
-              <div className="mt-12 text-center">
+              <div className="mt-8 sm:mt-10 text-center">
                 <Link
                   href="/education"
                   className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
@@ -794,10 +794,10 @@ export default function HomePage() {
           SECTION: FEATURED PROJECTS
       ───────────────────────────────────────────────────────────── */}
       {config.showProjects && (
-        <section id="projects" className="py-24 border-b border-slate-800/80">
+        <section id="projects" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -912,7 +912,7 @@ export default function HomePage() {
             )}
 
             {/* View All Projects Button */}
-            <div className="mt-12 text-center">
+            <div className="mt-8 sm:mt-10 text-center">
               <Link
                 href="/projects"
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-7 py-3.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition hover:scale-[1.02]"
@@ -930,10 +930,10 @@ export default function HomePage() {
           SECTION: SKILLS MATRIX
       ───────────────────────────────────────────────────────────── */}
       {config.showSkills && skillCategories.length > 0 && (
-        <section id="skills" className="py-24 border-b border-slate-800/80">
+        <section id="skills" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -997,7 +997,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Skills Button */}
-            <div className="mt-12 text-center">
+            <div className="mt-8 sm:mt-10 text-center">
               <Link
                 href="/skills"
                 className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
@@ -1015,10 +1015,10 @@ export default function HomePage() {
           SECTION: ACHIEVEMENTS
       ───────────────────────────────────────────────────────────── */}
       {config.showAchievements && achievements.length > 0 && (
-        <section id="achievements" className="py-24 border-b border-slate-800/80">
+        <section id="achievements" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -1161,7 +1161,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Achievements Button */}
-            <div className="mt-12 text-center">
+            <div className="mt-8 sm:mt-10 text-center">
               <Link
                 href="/achievements"
                 className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
@@ -1179,10 +1179,10 @@ export default function HomePage() {
           SECTION: BLOG & WRITING
       ───────────────────────────────────────────────────────────── */}
       {config.showBlog && blogPosts.length > 0 && (
-        <section id="writing" className="py-24 border-b border-slate-800/80">
+        <section id="writing" className="py-16 sm:py-20 border-b border-slate-800/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-14">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
                   <span className="inline-block w-6 h-[1px] bg-slate-600" />
@@ -1320,7 +1320,7 @@ export default function HomePage() {
             </div>
 
             {/* View All Blog Button */}
-            <div className="mt-12 text-center">
+            <div className="mt-8 sm:mt-10 text-center">
               <Link
                 href="/blog"
                 className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-6 py-3.5 text-xs font-mono font-semibold text-slate-200 hover:text-white transition shadow-sm"
@@ -1338,7 +1338,7 @@ export default function HomePage() {
           SECTION: CONTACT
       ───────────────────────────────────────────────────────────── */}
       {config.showContact && (
-        <section id="contact" className="py-24">
+        <section id="contact" className="py-16 sm:py-20">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
             {/* Header */}
             <div className="font-mono text-xs tracking-widest uppercase text-slate-500 inline-flex items-center gap-2 mb-3">
@@ -1373,7 +1373,7 @@ export default function HomePage() {
             </div>
 
             {/* Social Quick Links */}
-            <div className="flex justify-center items-center gap-4 mb-12 font-mono text-xs text-slate-400 flex-wrap">
+            <div className="flex justify-center items-center gap-4 mb-8 font-mono text-xs text-slate-400 flex-wrap">
               {profile?.githubUrl && (
                 <a
                   href={profile.githubUrl}
