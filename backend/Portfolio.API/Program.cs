@@ -138,7 +138,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 // Health Check & Keep-Alive Endpoints (Supports UptimeRobot HEAD and GET requests)
-app.MapMethods("/", new[] { "GET", "HEAD" }, () => Results.Content("<h1>Portfolio API is Live</h1>", "text/html"));
 app.MapMethods("/health", new[] { "GET", "HEAD" }, () => Results.Content("<h1>API is Live</h1>", "text/html"));
 
 app.MapControllers();
