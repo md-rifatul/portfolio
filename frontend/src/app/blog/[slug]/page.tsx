@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
+import { resolveMediaUrl } from "@/lib/api-client";
 import { BlogPost } from "@/types/api";
 import {
   ArrowLeft,
@@ -17,10 +18,8 @@ import {
   Building2,
   ChevronRight,
   Layers,
-  BookmarkCheck,
-  Compass,
+  Image as ImageIcon,
 } from "lucide-react";
-import ProjectSlider from "@/components/ProjectSlider";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,6 +28,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   const [loading, setLoading] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     portfolioService
@@ -86,10 +86,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
     );
   }
 
-  const allImages = [
-    post.featuredImageUrl,
-    ...(post.imageUrls || []),
-  ].filter((img): img is string => !!img && img.trim() !== "");
+  const featuredUrl = post.featuredImageUrl ? resolveMediaUrl(post.featuredImageUrl) : "";
 
   return (
     <article className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24 relative">
@@ -188,11 +185,16 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
           </button>
         </div>
 
-        {/* Featured Image Frame: Contained & Balanced */}
-        {allImages.length > 0 && (
-          <div className="my-8 rounded-3xl overflow-hidden border border-slate-800/80 bg-[#050811] shadow-2xl p-2 sm:p-3 relative group">
-            <div className="rounded-2xl overflow-hidden bg-slate-950 max-h-[440px] flex items-center justify-center">
-              <ProjectSlider images={allImages} title={post.title} />
+        {/* Featured Article Image Showcase */}
+        {featuredUrl && !imageError && (
+          <div className="my-8 rounded-3xl overflow-hidden border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] shadow-2xl p-2 sm:p-3 relative group">
+            <div className="relative rounded-2xl overflow-hidden bg-slate-950 max-h-[480px] flex items-center justify-center">
+              <img
+                src={featuredUrl}
+                alt={post.title}
+                onError={() => setImageError(true)}
+                className="w-full h-auto max-h-[480px] object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.01]"
+              />
             </div>
           </div>
         )}
