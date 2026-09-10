@@ -22,6 +22,7 @@ import {
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import ProjectCardImage from "@/components/ProjectCardImage";
 import { ResumeModal } from "@/components/ResumeModal";
+import TerminalWidget from "@/components/TerminalWidget";
 import {
   ArrowRight,
   Download,
@@ -393,54 +394,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Terminal Column */}
+            {/* Right Terminal Column with Animation */}
             <div className="lg:col-span-5">
-              <div className="terminal-window overflow-hidden rounded-3xl border border-slate-800/90 bg-[#060a12] shadow-2xl">
-                {/* Terminal Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 bg-[#0a101d]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-                  </div>
-                  <span className="font-mono text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <TerminalIcon className="h-3 w-3 text-emerald-400" />
-                    <span>~/{username} &mdash; bash</span>
-                  </span>
-                  <div className="w-8" />
-                </div>
-
-                {/* Terminal Body */}
-                <div className="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed text-slate-300 space-y-3">
-                  <div>
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span> whoami
-                  </div>
-                  <div className="text-white font-semibold">{name}</div>
-
-                  <div className="pt-2">
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span> cat developer.json
-                  </div>
-
-                  <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 text-xs text-slate-300 font-mono space-y-1">
-                    <p><span className="text-slate-500">&#123;</span></p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;role&quot;</span>: <span className="text-emerald-300">&quot;{title}&quot;</span>,</p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;architecture&quot;</span>: <span className="text-emerald-300">&quot;Clean Architecture · DDD&quot;</span>,</p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;backend&quot;</span>: <span className="text-teal-300">&quot;ASP.NET Core · EF Core · C#&quot;</span>,</p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;frontend&quot;</span>: <span className="text-teal-300">&quot;Next.js · TypeScript · Tailwind&quot;</span>,</p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;database&quot;</span>: <span className="text-teal-300">&quot;PostgreSQL · SQL Server&quot;</span>,</p>
-                    <p className="pl-4"><span className="text-pink-400">&quot;status&quot;</span>: <span className="text-emerald-400 font-bold">&quot;open_to_work&quot;</span></p>
-                    <p><span className="text-slate-500">&#125;</span></p>
-                  </div>
-
-                  <div className="pt-1 flex items-center gap-1">
-                    <span className="text-emerald-400 font-bold">➜</span>{" "}
-                    <span className="text-slate-500">~</span>
-                    <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse align-middle ml-1" />
-                  </div>
-                </div>
-              </div>
+              <TerminalWidget username={username} name={name} title={title} />
             </div>
           </div>
 
