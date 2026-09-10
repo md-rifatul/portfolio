@@ -13,59 +13,89 @@ const serif = Newsreader({
   variable: "--font-serif",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://rifatul.vercel.app"),
-  title: {
-    default: "Rifatul Islam — Software Engineer & Full-Stack Developer",
-    template: "%s | Rifatul Islam",
-  },
-  description:
-    "Personal portfolio and technical blog of Rifatul Islam featuring software architecture projects, skills, and engineering insights.",
-  keywords: [
-    "Software Engineer",
-    ".NET Developer",
-    "ASP.NET Core",
-    "Clean Architecture",
-    "Full Stack Developer",
-    "Next.js Portfolio",
-    "Rifatul Islam",
-  ],
-  authors: [{ name: "Rifatul Islam", url: "https://rifatul.vercel.app" }],
-  creator: "Rifatul Islam",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://rifatul.vercel.app",
-    siteName: "Rifatul Islam — Portfolio",
-    title: "Rifatul Islam — Software Engineer & Full-Stack Developer",
-    description:
-      "Explore software architecture projects, clean code systems, and engineering insights by Rifatul Islam.",
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 800,
-        alt: "Rifatul Islam",
-      },
+export async function generateMetadata(): Promise<Metadata> {
+  const defaultAvatar = "https://rifatul.vercel.app/avatar.jpg";
+  let avatarUrl = defaultAvatar;
+  let fullName = "Rifatul Islam";
+  let title = "Software Engineer & Full-Stack Developer";
+  let bio =
+    "Explore the portfolio, projects, software engineering insights, and tech stack of Rifatul Islam (.NET & Full-Stack Developer).";
+
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    const res = await fetch(`${apiUrl}/profile`, { next: { revalidate: 60 } });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.fullName) fullName = data.fullName;
+      if (data?.title) title = data.title;
+      if (data?.bio) bio = data.bio;
+      if (data?.profileImageUrl && data.profileImageUrl.trim() !== "") {
+        avatarUrl = data.profileImageUrl.trim();
+      }
+    }
+  } catch {
+    // Graceful fallback to default values if API is temporarily unavailable
+  }
+
+  const metaTitle = `${fullName} — ${title}`;
+
+  return {
+    metadataBase: new URL("https://rifatul.vercel.app"),
+    title: {
+      default: metaTitle,
+      template: `%s | ${fullName}`,
+    },
+    description: bio,
+    keywords: [
+      fullName,
+      "Software Engineer",
+      ".NET Developer",
+      "ASP.NET Core",
+      "Clean Architecture",
+      "Full Stack Developer",
+      "Next.js Portfolio",
+      "React",
+      "TypeScript",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Rifatul Islam — Software Engineer & Full-Stack Developer",
-    description:
-      "Explore software architecture projects, clean code systems, and engineering insights by Rifatul Islam.",
-    images: ["/avatar.jpg"],
-    creator: "@mdrifatulislam",
-  },
-  icons: {
-    icon: [
-      { url: "/avatar.jpg" },
-      { url: "/avatar.jpg", type: "image/jpeg" },
-    ],
-    apple: "/avatar.jpg",
-    shortcut: "/avatar.jpg",
-  },
-};
+    authors: [{ name: fullName, url: "https://rifatul.vercel.app" }],
+    creator: fullName,
+    publisher: fullName,
+    alternates: {
+      canonical: "https://rifatul.vercel.app",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: "https://rifatul.vercel.app",
+      siteName: `${fullName} Portfolio`,
+      title: metaTitle,
+      description: bio,
+      images: [
+        {
+          url: avatarUrl,
+          secureUrl: avatarUrl,
+          width: 800,
+          height: 800,
+          alt: `${fullName} - ${title}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: metaTitle,
+      description: bio,
+      images: [avatarUrl],
+      creator: "@mdrifatulislam",
+    },
+    icons: {
+      icon: [
+        { url: avatarUrl },
+      ],
+      apple: avatarUrl,
+      shortcut: avatarUrl,
+    },
+  };
+}
 
 export default function RootLayout({
   children,

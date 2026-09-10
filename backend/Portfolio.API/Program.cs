@@ -137,9 +137,9 @@ app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Health Check & Root info endpoints
-app.MapGet("/", () => Results.Ok(new { status = "healthy", service = "Portfolio API (.NET 9)", timestamp = DateTime.UtcNow }));
-app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+// Health Check & Keep-Alive Endpoints (Supports UptimeRobot HEAD and GET requests)
+app.MapMethods("/", new[] { "GET", "HEAD" }, () => Results.Content("<h1>Portfolio API is Live</h1>", "text/html"));
+app.MapMethods("/health", new[] { "GET", "HEAD" }, () => Results.Content("<h1>API is Live</h1>", "text/html"));
 
 app.MapControllers();
 
