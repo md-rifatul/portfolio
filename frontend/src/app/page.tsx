@@ -1075,22 +1075,22 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Achievements Responsive Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {/* Achievements Responsive Grid: Exact Equal Uniform Heights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
               {displayedAchievements.map((ach) => {
                 const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
                 return (
                   <div
                     key={ach.id}
-                    className="group flex flex-col justify-between rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] overflow-hidden hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-950/30 transition-all duration-300 relative"
+                    className="group flex flex-col justify-between h-full rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] overflow-hidden hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-950/30 transition-all duration-300 relative"
                   >
-                    <div>
-                      {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
+                    <div className="flex flex-col flex-1">
+                      {/* Certificate Image Thumbnail: Uniform 16:10 Aspect Ratio */}
                       {ach.imageUrl ? (
                         <div
                           onClick={() => openCertificate(ach)}
-                          className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950/80 border-b border-slate-800/80 cursor-pointer group/thumb"
+                          className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950/80 border-b border-slate-800/80 cursor-pointer group/thumb shrink-0"
                           title="Click to view full certificate"
                         >
                           <img
@@ -1111,53 +1111,58 @@ export default function HomePage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="relative aspect-[16/8] w-full bg-gradient-to-br from-slate-900 via-slate-900/60 to-slate-950 border-b border-slate-800/80 flex items-center justify-center p-6">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-inner">
-                            <Award className="h-6 w-6" />
+                        <div className="relative aspect-[16/10] w-full bg-gradient-to-br from-slate-900 via-slate-900/60 to-slate-950 border-b border-slate-800/80 flex items-center justify-center p-6 shrink-0">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-inner">
+                            <Award className="h-7 w-7" />
                           </div>
                         </div>
                       )}
 
-                      <div className="p-6 space-y-3">
-                        <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 truncate max-w-[65%]">
+                      {/* Card Body with Reserved Heights */}
+                      <div className="p-6 flex flex-col flex-1 justify-between gap-3">
+                        <div className="flex items-center justify-between gap-2 text-xs font-mono h-6 shrink-0">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20 truncate max-w-[65%]">
                             <Building2 className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{ach.organization}</span>
                           </span>
                           {ach.date && (
-                            <span className="text-slate-400 flex items-center gap-1 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-[11px] shrink-0">
+                            <span className="text-slate-400 flex items-center gap-1 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-slate-800 text-[11px] shrink-0">
                               <Calendar className="h-3 w-3 text-slate-500" />
                               {new Date(ach.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                             </span>
                           )}
                         </div>
 
-                        <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors leading-snug">
-                          {ach.title}
-                        </h3>
+                        {/* Title with Uniform Height (2 lines) */}
+                        <div className="h-14 flex items-center shrink-0">
+                          <h3 className="font-bold text-white text-base group-hover:text-emerald-300 transition-colors leading-snug line-clamp-2">
+                            {ach.title}
+                          </h3>
+                        </div>
 
-                        {ach.description && (
-                          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
-                            {ach.description}
+                        {/* Description with Uniform Height (3 lines) */}
+                        <div className="h-16 flex-1">
+                          <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+                            {ach.description || "Milestone and recognition awarded for technical proficiency and excellence."}
                           </p>
-                        )}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Footer Actions */}
-                    <div className="p-6 pt-0">
+                    {/* Footer Actions: Pinned to bottom */}
+                    <div className="p-6 pt-0 shrink-0">
                       <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between gap-2">
                         {hasCertificate ? (
                           <button
                             type="button"
                             onClick={() => openCertificate(ach)}
-                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 border border-slate-700/70 hover:border-emerald-500/50 hover:bg-emerald-500/10 py-2.5 px-3 text-xs font-mono font-semibold text-slate-200 hover:text-emerald-300 transition shadow-sm"
+                            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 border border-slate-700/70 hover:border-emerald-500/50 hover:bg-emerald-500/10 py-2.5 px-3 text-xs font-mono font-semibold text-slate-200 hover:text-emerald-300 transition shadow-sm cursor-pointer"
                           >
                             <Maximize2 className="h-3.5 w-3.5 text-emerald-400" />
                             <span>View Certificate</span>
                           </button>
                         ) : (
-                          <span className="text-[11px] font-mono text-slate-500 inline-flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono text-slate-500 inline-flex items-center gap-1.5 py-1">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500/60" />
                             <span>Verified Honor</span>
                           </span>
