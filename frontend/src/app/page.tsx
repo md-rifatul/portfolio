@@ -1152,15 +1152,11 @@ export default function HomePage() {
                           </h3>
                         </div>
 
-                        {/* Description with Uniform Height (3 lines) + tap prompt */}
-                        <div className="h-16 flex-1 flex flex-col justify-between">
+                        {/* Description with Uniform Height (3 lines) */}
+                        <div className="h-16 flex-1">
                           <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
                             {ach.description || "Milestone and recognition awarded for technical proficiency and excellence."}
                           </p>
-                          <span className="text-[10px] font-mono text-emerald-400/80 hover:text-emerald-300 inline-flex items-center gap-1 pt-1 opacity-80 group-hover:opacity-100 transition">
-                            <BookOpen className="h-3 w-3" />
-                            <span>Tap text to read full</span>
-                          </span>
                         </div>
                       </div>
                     </div>
