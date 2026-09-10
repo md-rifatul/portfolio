@@ -19,6 +19,7 @@ export interface HomepageConfig {
   highlightedAchievementIds: string[];
   highlightedBlogIds: string[];
   highlightedSkillCategoryIds: string[];
+  customFaviconUrl?: string;
 }
 
 export const defaultHomepageConfig: HomepageConfig = {
@@ -59,6 +60,7 @@ export const getHomepageConfig = (): HomepageConfig => {
       highlightedAchievementIds: parsed.highlightedAchievementIds || [],
       highlightedBlogIds: parsed.highlightedBlogIds || [],
       highlightedSkillCategoryIds: parsed.highlightedSkillCategoryIds || [],
+      customFaviconUrl: parsed.customFaviconUrl || "",
     };
   } catch {
     return defaultHomepageConfig;

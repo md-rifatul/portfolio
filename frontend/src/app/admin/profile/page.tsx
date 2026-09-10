@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
-import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Image as ImageIcon, ExternalLink, Loader2 } from "lucide-react";
+import { getHomepageConfig, saveHomepageConfig } from "@/lib/homepageConfig";
+import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Image as ImageIcon, ExternalLink, Loader2, Globe } from "lucide-react";
 
 export default function AdminProfilePage() {
   const [profile, setProfile] = useState<Partial<Profile>>({});
@@ -12,6 +13,8 @@ export default function AdminProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
+  const [uploadingFavicon, setUploadingFavicon] = useState(false);
+  const [customFaviconUrl, setCustomFaviconUrl] = useState("");
   const [msg, setMsg] = useState({ type: "", text: "" });
 
   useEffect(() => {
@@ -20,6 +23,11 @@ export default function AdminProfilePage() {
       .then((data) => setProfile(data))
       .catch(console.error)
       .finally(() => setLoading(false));
+
+    const cfg = getHomepageConfig();
+    if (cfg.customFaviconUrl) {
+      setCustomFaviconUrl(cfg.customFaviconUrl);
+    }
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -30,11 +38,39 @@ export default function AdminProfilePage() {
     try {
       const updated = await portfolioService.updateProfile(profile);
       setProfile(updated);
-      setMsg({ type: "success", text: "Profile updated and persisted successfully to database!" });
+
+      // Save custom favicon if changed
+      const cfg = getHomepageConfig();
+      const updatedCfg = { ...cfg, customFaviconUrl: customFaviconUrl.trim() };
+      saveHomepageConfig(updatedCfg);
+
+      setMsg({ type: "success", text: "Profile and Browser Tab Icon updated successfully!" });
     } catch (err: any) {
       setMsg({ type: "error", text: err.message || "Failed to update profile." });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleFaviconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingFavicon(true);
+    setMsg({ type: "", text: "" });
+    try {
+      const res = await portfolioService.uploadImage(file);
+      if (res.url) {
+        setCustomFaviconUrl(res.url);
+        const cfg = getHomepageConfig();
+        const updatedCfg = { ...cfg, customFaviconUrl: res.url };
+        saveHomepageConfig(updatedCfg);
+        setMsg({ type: "success", text: "New Browser Tab Favicon uploaded and updated live across the entire website!" });
+      }
+    } catch (err: any) {
+      setMsg({ type: "error", text: err.message || "Favicon upload failed." });
+    } finally {
+      setUploadingFavicon(false);
     }
   };
 
@@ -179,6 +215,73 @@ export default function AdminProfilePage() {
             <p className="text-[11px] text-slate-500 leading-relaxed">
               Whatever image you upload or link here will be immediately displayed as your profile picture on the homepage and about page!
             </p>
+          </div>
+        </div>
+
+        {/* Dedicated Browser Tab Icon (Favicon) Upload Box */}
+        <div className="flex flex-col sm:flex-row items-center gap-6 pb-8 border-b border-slate-800/80 bg-slate-950/40 p-5 rounded-2xl border border-slate-800/60">
+          <div className="flex flex-col items-center gap-2">
+            {/* Live Browser Tab Mockup Preview */}
+            <div className="w-52 rounded-t-xl bg-[#1e293b]/90 border border-slate-700/80 px-3 py-1.5 flex items-center justify-between shadow-lg text-[11px] font-sans text-slate-200">
+              <div className="flex items-center gap-2 truncate">
+                <div className="h-4 w-4 rounded-full overflow-hidden bg-slate-900 border border-emerald-400/50 shrink-0 flex items-center justify-center">
+                  <img
+                    src={customFaviconUrl ? resolveMediaUrl(customFaviconUrl) : avatarDisplayUrl}
+                    alt="Favicon Tab Icon"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span className="truncate font-medium">Developer Portfolio</span>
+              </div>
+              <span className="text-slate-400 text-xs hover:text-white cursor-pointer ml-1">&times;</span>
+            </div>
+            <span className="text-[10px] font-mono text-emerald-400 font-semibold tracking-wider uppercase">Live Tab Preview</span>
+          </div>
+
+          <div className="text-center sm:text-left space-y-3 flex-1">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Browser Tab Favicon / Site Icon</span>
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Upload any custom picture or logo to display as the browser tab icon across all pages.
+                </p>
+              </div>
+
+              <label className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer transition shadow-sm">
+                <Upload className="h-3.5 w-3.5 text-emerald-400" />
+                {uploadingFavicon ? "Uploading Favicon..." : "Upload Custom Tab Icon"}
+                <input type="file" accept="image/*" onChange={handleFaviconUpload} className="hidden" />
+              </label>
+            </div>
+
+            <div className="space-y-1">
+              <input
+                type="text"
+                value={customFaviconUrl}
+                onChange={(e) => setCustomFaviconUrl(e.target.value)}
+                placeholder="Custom Favicon URL (Leave blank to use Profile Photo automatically)"
+                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none font-mono"
+              />
+            </div>
+
+            {customFaviconUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomFaviconUrl("");
+                  const cfg = getHomepageConfig();
+                  const updatedCfg = { ...cfg, customFaviconUrl: "" };
+                  saveHomepageConfig(updatedCfg);
+                  setMsg({ type: "success", text: "Reset to automatically use your Profile Avatar as tab favicon!" });
+                }}
+                className="text-[11px] text-slate-400 hover:text-emerald-400 transition underline cursor-pointer"
+              >
+                &larr; Reset to use Profile Picture as Tab Icon
+              </button>
+            )}
           </div>
         </div>
 
