@@ -153,7 +153,7 @@ export default function TerminalWidget({
               <span className="text-emerald-400 font-bold">➜</span>
               <span className="text-slate-500">~</span>
               <span className="text-slate-100">{text1}</span>
-              {step === 1 && <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse" />}
+              {step === 1 && <span className="inline-block w-2.5 h-4.5 bg-emerald-400 animate-cursor-fast shadow-sm shadow-emerald-400/50" />}
             </div>
             {step >= 2 && (
               <div className="text-white font-semibold pt-1 text-sm tracking-wide animate-in fade-in slide-in-from-top-1 duration-200">
@@ -169,7 +169,7 @@ export default function TerminalWidget({
                 <span className="text-emerald-400 font-bold">➜</span>
                 <span className="text-slate-500">~</span>
                 <span className="text-slate-100">{text2}</span>
-                {step === 3 && <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse" />}
+                {step === 3 && <span className="inline-block w-2.5 h-4.5 bg-emerald-400 animate-cursor-fast shadow-sm shadow-emerald-400/50" />}
               </div>
 
               {step >= 4 && (
@@ -199,12 +199,12 @@ export default function TerminalWidget({
             </div>
           )}
 
-          {/* Final Prompt with Active Cursor */}
+          {/* Final Prompt with Active Fast-Blinking Cursor */}
           {step >= 5 && (
             <div className="pt-2 flex items-center gap-1.5 animate-in fade-in duration-200">
               <span className="text-emerald-400 font-bold">➜</span>
               <span className="text-slate-500">~</span>
-              <span className="inline-block w-2 h-4 bg-emerald-400 animate-pulse align-middle ml-0.5" />
+              <span className="inline-block w-2.5 h-4.5 bg-emerald-400 animate-cursor-fast align-middle ml-0.5 shadow-sm shadow-emerald-400/50" />
             </div>
           )}
         </div>
