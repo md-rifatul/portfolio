@@ -14,6 +14,7 @@ const serif = Newsreader({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rifatulism.vercel.app"),
   title: {
     default: "Rifatul Islam — Software Engineer & Full-Stack Developer",
     template: "%s | Rifatul Islam",
@@ -27,7 +28,35 @@ export const metadata: Metadata = {
     "Clean Architecture",
     "Full Stack Developer",
     "Next.js Portfolio",
+    "Rifatul Islam",
   ],
+  authors: [{ name: "Rifatul Islam", url: "https://rifatulism.vercel.app" }],
+  creator: "Rifatul Islam",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://rifatulism.vercel.app",
+    siteName: "Rifatul Islam — Portfolio",
+    title: "Rifatul Islam — Software Engineer & Full-Stack Developer",
+    description:
+      "Explore software architecture projects, clean code systems, and engineering insights by Rifatul Islam.",
+    images: [
+      {
+        url: "/avatar.jpg",
+        width: 800,
+        height: 800,
+        alt: "Rifatul Islam",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rifatul Islam — Software Engineer & Full-Stack Developer",
+    description:
+      "Explore software architecture projects, clean code systems, and engineering insights by Rifatul Islam.",
+    images: ["/avatar.jpg"],
+    creator: "@mdrifatulislam",
+  },
   icons: {
     icon: [
       { url: "/avatar.jpg" },
