@@ -44,6 +44,7 @@ import {
   MapPin,
   Calendar,
   Building2,
+  Clock,
   FolderGit2,
   Terminal as TerminalIcon,
   ChevronRight,
@@ -1271,44 +1272,100 @@ export default function HomePage() {
               ))}
             </div>
 
-            {/* Articles Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {/* Articles Grid: Modern Balanced Magazine Layout */}
+            <div
+              className={
+                displayedBlogPosts.length === 1
+                  ? "grid grid-cols-1 max-w-2xl mx-auto gap-6 sm:gap-8"
+                  : displayedBlogPosts.length === 2
+                  ? "grid grid-cols-1 md:grid-cols-2 max-w-5xl mx-auto gap-6 sm:gap-8"
+                  : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
+              }
+            >
               {displayedBlogPosts.map((post) => (
-                <Link
+                <article
                   key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="portfolio-post-item group block rounded-3xl border border-slate-800/80 bg-slate-900/30 p-6 hover:border-emerald-500/40 hover:bg-slate-900/60 transition shadow-xl flex flex-col justify-between"
+                  className="group flex flex-col justify-between h-full rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] overflow-hidden hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-950/30 transition-all duration-300 relative"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      {post.categoryName && (
-                        <span className="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 font-semibold">
-                          {post.categoryName}
-                        </span>
+                  <Link href={`/blog/${post.slug}`} className="flex flex-col flex-1">
+                    {/* Image Frame */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-slate-800/80 shrink-0">
+                      {post.featuredImageUrl ? (
+                        <img
+                          src={post.featuredImageUrl}
+                          alt={post.title}
+                          className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="h-full w-full bg-gradient-to-br from-slate-900 via-slate-900/80 to-slate-950 flex flex-col items-center justify-center gap-2 p-6">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <BookOpen className="h-6 w-6" />
+                          </div>
+                          <span className="font-mono text-xs text-slate-500">Technical Article</span>
+                        </div>
                       )}
-                      <span className="font-mono text-[11px] text-slate-500">
-                        {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+
+                      {/* Floating Badges */}
+                      <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+                        {post.categoryName ? (
+                          <span className="font-mono text-[11px] font-bold text-emerald-300 bg-slate-950/85 px-3 py-1 rounded-full border border-emerald-500/30 backdrop-blur-md shadow-lg">
+                            {post.categoryName}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[11px] font-bold text-slate-300 bg-slate-950/85 px-3 py-1 rounded-full border border-slate-700 backdrop-blur-md">
+                            Software
+                          </span>
+                        )}
+
+                        <span className="font-mono text-[11px] text-slate-300 bg-slate-950/85 px-2.5 py-1 rounded-full border border-slate-700 backdrop-blur-md flex items-center gap-1 shadow-lg">
+                          <Clock className="h-3 w-3 text-emerald-400" />
+                          <span>5 min read</span>
+                        </span>
+                      </div>
                     </div>
 
-                    <h3 className="text-base font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-2">
-                      {post.title}
-                    </h3>
+                    {/* Card Content with Uniform Heights */}
+                    <div className="p-6 flex flex-col flex-1 justify-between gap-3">
+                      <div className="flex items-center gap-2 text-xs font-mono text-slate-500 h-5 shrink-0">
+                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        <span>
+                          {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
 
-                    {post.excerpt && (
-                      <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">{post.excerpt}</p>
-                    )}
-                  </div>
+                      <div className="h-14 flex items-center shrink-0">
+                        <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug line-clamp-2">
+                          {post.title}
+                        </h3>
+                      </div>
 
-                  <div className="pt-4 mt-4 border-t border-slate-800/60 flex items-center justify-between font-mono text-xs text-slate-400 group-hover:text-emerald-400">
-                    <span>Read Article</span>
-                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                      <div className="h-16 flex-1">
+                        <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+                          {post.excerpt || "Detailed deep-dive and software engineering walkthrough covering architecture and practical implementation."}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+
+                  {/* Footer */}
+                  <div className="p-6 pt-0 shrink-0">
+                    <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between font-mono text-xs">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="text-emerald-400 hover:text-emerald-300 font-semibold inline-flex items-center gap-1.5 group-hover:underline"
+                      >
+                        <span>Read Full Article</span>
+                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1.5 transition-transform" />
+                      </Link>
+                      <span className="text-[11px] text-slate-500 font-mono">Deep Dive</span>
+                    </div>
                   </div>
-                </Link>
+                </article>
               ))}
             </div>
 
