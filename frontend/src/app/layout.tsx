@@ -27,6 +27,14 @@ export const metadata: Metadata = {
     "Full Stack Developer",
     "Next.js Portfolio",
   ],
+  icons: {
+    icon: [
+      { url: "/avatar.jpg" },
+      { url: "/avatar.jpg", type: "image/jpeg" },
+    ],
+    apple: "/avatar.jpg",
+    shortcut: "/avatar.jpg",
+  },
 };
 
 export default function RootLayout({
