@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, Terminal, ExternalLink, Info, AlertTriangle, Lightbulb } from "lucide-react";
+import { Check, Copy, Terminal, ExternalLink, Info, AlertTriangle, Lightbulb, CheckCircle2, ChevronRight, Bookmark } from "lucide-react";
 
 interface MarkdownRendererProps {
   content: string;
@@ -10,9 +10,7 @@ interface MarkdownRendererProps {
 export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
   if (!content) return null;
 
-  // Split by code blocks first
   const renderFormattedText = (text: string) => {
-    // Process markdown line by line and in blocks
     const lines = text.split("\n");
     const elements: React.ReactNode[] = [];
     let inList: { type: "ul" | "ol"; items: string[] } | null = null;
@@ -23,27 +21,29 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       if (!inList) return;
       if (inList.type === "ul") {
         elements.push(
-          <ul key={`ul-${elements.length}`} className="my-4 space-y-2 pl-2">
+          <div key={`ul-${elements.length}`} className="my-6 space-y-2.5 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 shadow-sm">
             {inList.items.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
-                <span>{renderInlineStyles(item)}</span>
-              </li>
+              <div key={idx} className="flex items-start gap-3 text-slate-200 text-sm sm:text-base leading-relaxed">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 mt-0.5 shadow-sm">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                </span>
+                <span className="pt-0.5">{renderInlineStyles(item)}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         );
       } else {
         elements.push(
-          <ol key={`ol-${elements.length}`} className="my-4 space-y-2 pl-2 counter-reset-list">
+          <div key={`ol-${elements.length}`} className="my-6 space-y-2.5 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 shadow-sm">
             {inList.items.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold text-emerald-400 mt-0.5">
+              <div key={idx} className="flex items-start gap-3 text-slate-200 text-sm sm:text-base leading-relaxed">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 text-[11px] font-mono font-black mt-0.5 shadow-sm">
                   {idx + 1}
                 </span>
                 <span className="pt-0.5">{renderInlineStyles(item)}</span>
-              </li>
+              </div>
             ))}
-          </ol>
+          </div>
         );
       }
       inList = null;
@@ -67,12 +67,12 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         const bodyRows = rows.slice(1);
 
         elements.push(
-          <div key={`table-${elements.length}`} className="my-6 overflow-x-auto rounded-2xl border border-slate-800 bg-[#070b14] shadow-xl">
+          <div key={`table-${elements.length}`} className="my-8 overflow-x-auto rounded-2xl border border-slate-800 bg-[#070b14] shadow-2xl">
             <table className="w-full text-left text-xs sm:text-sm text-slate-300 divide-y divide-slate-800">
-              <thead className="bg-slate-900/80 font-mono text-emerald-400 uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-900/90 font-mono text-emerald-400 uppercase tracking-wider text-[11px]">
                 <tr>
                   {header.map((col, cIdx) => (
-                    <th key={cIdx} className="px-4 py-3.5 font-bold">
+                    <th key={cIdx} className="px-5 py-3.5 font-bold">
                       {renderInlineStyles(col)}
                     </th>
                   ))}
@@ -80,9 +80,9 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
               </thead>
               <tbody className="divide-y divide-slate-800/60 font-normal">
                 {bodyRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-slate-900/40 transition-colors">
+                  <tr key={rIdx} className="hover:bg-slate-900/50 transition-colors">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-4 py-3">
+                      <td key={cIdx} className="px-5 py-3.5">
                         {renderInlineStyles(cell)}
                       </td>
                     ))}
@@ -107,12 +107,12 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       elements.push(
         <div
           key={`quote-${elements.length}`}
-          className={`my-6 rounded-2xl p-5 border text-sm sm:text-base leading-relaxed flex items-start gap-3.5 shadow-lg ${
+          className={`my-7 rounded-2xl p-5 sm:p-6 border text-sm sm:text-base leading-relaxed flex items-start gap-4 shadow-xl ${
             isTip
-              ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-200"
+              ? "bg-emerald-950/25 border-emerald-500/40 text-emerald-200"
               : isImportant
-              ? "bg-amber-950/20 border-amber-500/30 text-amber-200"
-              : "bg-slate-900/60 border-slate-700/70 text-slate-300"
+              ? "bg-amber-950/25 border-amber-500/40 text-amber-200"
+              : "bg-slate-900/70 border-slate-700/80 text-slate-200"
           }`}
         >
           {isTip ? (
@@ -122,7 +122,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           ) : (
             <Info className="h-5 w-5 text-teal-400 shrink-0 mt-0.5" />
           )}
-          <div className="flex-1 whitespace-pre-line">{renderInlineStyles(cleanedText)}</div>
+          <div className="flex-1 whitespace-pre-line leading-relaxed font-normal">{renderInlineStyles(cleanedText)}</div>
         </div>
       );
       inBlockquote = null;
@@ -138,14 +138,14 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         flushTable();
         flushBlockquote();
         elements.push(
-          <div key={`hr-${i}`} className="my-8 flex items-center justify-center">
+          <div key={`hr-${i}`} className="my-10 flex items-center justify-center">
             <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-slate-700 to-transparent" />
           </div>
         );
         continue;
       }
 
-      // Headings
+      // Explicit Headings (#, ##, ###)
       if (trimmed.startsWith("#")) {
         flushList();
         flushTable();
@@ -153,20 +153,21 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         if (trimmed.startsWith("#### ")) {
           elements.push(
             <h4 key={`h4-${i}`} className="text-base sm:text-lg font-bold text-white mt-8 mb-3 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <span>{renderInlineStyles(trimmed.replace(/^####\s+/, ""))}</span>
             </h4>
           );
         } else if (trimmed.startsWith("### ")) {
           elements.push(
-            <h3 key={`h3-${i}`} className="text-lg sm:text-xl font-bold text-white mt-9 mb-3.5 tracking-tight border-b border-slate-800/80 pb-2">
-              {renderInlineStyles(trimmed.replace(/^###\s+/, ""))}
+            <h3 key={`h3-${i}`} className="text-lg sm:text-xl font-bold text-white mt-10 mb-3 tracking-tight border-b border-slate-800/80 pb-2.5 flex items-center gap-2">
+              <span className="h-2.5 w-1 bg-emerald-500 rounded-full" />
+              <span>{renderInlineStyles(trimmed.replace(/^###\s+/, ""))}</span>
             </h3>
           );
         } else if (trimmed.startsWith("## ")) {
           elements.push(
             <h2 key={`h2-${i}`} className="text-xl sm:text-2xl lg:text-3xl font-black text-white mt-12 mb-4 tracking-tight flex items-center gap-3">
-              <span className="inline-block w-2.5 h-6 bg-emerald-500 rounded-full" />
+              <span className="inline-block w-3 h-7 bg-gradient-to-b from-emerald-400 to-teal-500 rounded-full" />
               <span>{renderInlineStyles(trimmed.replace(/^##\s+/, ""))}</span>
             </h2>
           );
@@ -177,6 +178,27 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             </h1>
           );
         }
+        continue;
+      }
+
+      // Implicit Headings: Questions or Short Section Titles (e.g. "What is Clean Architecture?", "Core Principles:")
+      const isQuestionOrSectionTitle =
+        (trimmed.endsWith("?") || (trimmed.endsWith(":") && trimmed.length < 50)) &&
+        trimmed.length < 80 &&
+        !trimmed.startsWith("-") &&
+        !trimmed.startsWith("1.") &&
+        !trimmed.startsWith("http");
+
+      if (isQuestionOrSectionTitle) {
+        flushList();
+        flushTable();
+        flushBlockquote();
+        elements.push(
+          <h3 key={`auto-h3-${i}`} className="text-lg sm:text-xl font-bold text-white mt-10 mb-3 tracking-tight border-b border-slate-800/80 pb-2.5 flex items-center gap-2.5">
+            <span className="h-2.5 w-1 bg-emerald-400 rounded-full shrink-0" />
+            <span>{renderInlineStyles(trimmed)}</span>
+          </h3>
+        );
         continue;
       }
 
@@ -233,7 +255,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
       if (trimmed.length > 0) {
         elements.push(
-          <p key={`p-${i}`} className="text-slate-300 text-sm sm:text-base leading-relaxed my-3 font-normal">
+          <p key={`p-${i}`} className="text-slate-300 text-sm sm:text-base leading-relaxed sm:leading-8 my-4 font-normal">
             {renderInlineStyles(line)}
           </p>
         );
@@ -249,7 +271,6 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   // Helper for inline bold, italic, inline code, and links
   const renderInlineStyles = (text: string): React.ReactNode => {
-    // Handle inline code `code`
     const parts = text.split(/(`[^`]+`)/g);
 
     return parts.map((part, pIdx) => {
@@ -257,34 +278,17 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         return (
           <code
             key={pIdx}
-            className="rounded-md bg-slate-900 border border-emerald-500/20 px-1.5 py-0.5 font-mono text-xs text-emerald-300 font-semibold"
+            className="rounded-md bg-slate-900 border border-emerald-500/30 px-2 py-0.5 font-mono text-xs text-emerald-300 font-semibold"
           >
             {part.slice(1, -1)}
           </code>
         );
       }
 
-      // Handle Bold **bold** and *italic* and links [text](url)
-      // Format markdown links [text](url)
-      const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-      const boldRegex = /\*\*([^*]+)\*\*/g;
-      const italicRegex = /(?<!\*)\*([^*]+)\*(?!\*)/g;
-
-      // Replace bold and italic
-      const styledElements: React.ReactNode[] = [];
-      let lastIdx = 0;
-
-      // Match links first
-      let match;
-      const subParts = [];
-      let tempText = part;
-
-      // Simple tokenizer for bold and link
       const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g;
-      const tokens = tempText.split(tokenRegex);
+      const tokens = part.split(tokenRegex);
 
       return tokens.map((token, tIdx) => {
-        // Check link
         const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (linkMatch) {
           return (
@@ -301,7 +305,6 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           );
         }
 
-        // Check bold
         const boldMatch = token.match(/^\*\*([^*]+)\*\*$/);
         if (boldMatch) {
           return (
@@ -311,7 +314,6 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
           );
         }
 
-        // Check italic
         const italicMatch = token.match(/^\*([^*]+)\*$/);
         if (italicMatch) {
           return (
@@ -326,9 +328,8 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
     });
   };
 
-  // Main Parser for code blocks ```lang ... ```
+  // Parser for code blocks ```lang ... ```
   const renderBlocks = () => {
-    // Split by code blocks ```lang ... ```
     const codeBlockRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
     const blocks: React.ReactNode[] = [];
     let lastIndex = 0;
@@ -379,9 +380,9 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-slate-800 bg-[#050811] shadow-2xl overflow-hidden font-mono text-xs">
+    <div className="my-8 rounded-2xl border border-slate-800 bg-[#050811] shadow-2xl overflow-hidden font-mono text-xs">
       {/* Code Header Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-2.5">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
             <div className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
@@ -397,12 +398,12 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-400 hover:text-white hover:border-slate-700 transition"
+          className="flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-3 py-1 text-[11px] font-medium text-slate-400 hover:text-white hover:border-slate-700 transition cursor-pointer"
         >
           {copied ? (
             <>
               <Check className="h-3 w-3 text-emerald-400" />
-              <span className="text-emerald-400">Copied!</span>
+              <span className="text-emerald-400 font-semibold">Copied!</span>
             </>
           ) : (
             <>
@@ -414,7 +415,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
       </div>
 
       {/* Code Content */}
-      <div className="p-4 sm:p-5 overflow-x-auto leading-relaxed text-slate-200">
+      <div className="p-4 sm:p-6 overflow-x-auto leading-relaxed text-slate-200 bg-[#040711]">
         <pre className="font-mono text-xs sm:text-sm">
           <code>{code}</code>
         </pre>

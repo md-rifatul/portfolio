@@ -17,6 +17,8 @@ import {
   Building2,
   ChevronRight,
   Layers,
+  BookmarkCheck,
+  Compass,
 } from "lucide-react";
 import ProjectSlider from "@/components/ProjectSlider";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
@@ -26,6 +28,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     portfolioService
@@ -34,6 +37,20 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [slug]);
+
+  // Track scroll progress for article reading bar
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll = document.documentElement.scrollTop;
+      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      if (windowHeight > 0) {
+        const scroll = `${(totalScroll / windowHeight) * 100}`;
+        setScrollProgress(Number(scroll));
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -75,7 +92,15 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   ].filter((img): img is string => !!img && img.trim() !== "");
 
   return (
-    <article className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24">
+    <article className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24 relative">
+      {/* Top Reading Progress Bar */}
+      <div className="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-900/50">
+        <div
+          className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-8 overflow-hidden">
@@ -96,11 +121,11 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
               {post.categoryName}
             </span>
           )}
-          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
+          <span className="rounded-full bg-slate-900/90 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-emerald-400" />
             <span>5 min read</span>
           </span>
-          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
+          <span className="rounded-full bg-slate-900/90 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5 text-teal-400" />
             <span>Technical Deep Dive</span>
           </span>
@@ -113,16 +138,16 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
 
         {/* Excerpt / Lead Summary */}
         {post.excerpt && (
-          <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed font-normal border-l-2 border-emerald-500/60 pl-4 italic">
+          <div className="mt-5 rounded-2xl border-l-4 border-emerald-400 bg-slate-900/40 p-4 sm:p-5 text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
             {post.excerpt}
-          </p>
+          </div>
         )}
 
         {/* Author & Publication Metadata Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mt-8 py-4 border-y border-slate-800/80 text-xs font-mono text-slate-400">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs shadow-sm">
                 RI
               </div>
               <div>
@@ -163,10 +188,12 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
           </button>
         </div>
 
-        {/* Featured Slider / Banner (If multiple or single image) */}
+        {/* Featured Image Frame: Contained & Balanced */}
         {allImages.length > 0 && (
-          <div className="my-8 rounded-3xl overflow-hidden border border-slate-800/80 bg-slate-950 shadow-2xl">
-            <ProjectSlider images={allImages} title={post.title} />
+          <div className="my-8 rounded-3xl overflow-hidden border border-slate-800/80 bg-[#050811] shadow-2xl p-2 sm:p-3 relative group">
+            <div className="rounded-2xl overflow-hidden bg-slate-950 max-h-[440px] flex items-center justify-center">
+              <ProjectSlider images={allImages} title={post.title} />
+            </div>
           </div>
         )}
 
@@ -184,7 +211,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
             <div>
               <h3 className="text-sm sm:text-base font-bold text-white">Written by Md. Rifatul Islam</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Software Engineer specializing in .NET Core, Clean Architecture, and high-throughput web apps.
+                Software Engineer specializing in .NET Core, Clean Architecture, and modern full-stack web applications.
               </p>
             </div>
           </div>
