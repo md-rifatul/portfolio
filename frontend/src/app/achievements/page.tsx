@@ -11,8 +11,9 @@ import {
   Sparkles,
   Maximize2,
   X,
-  FileText,
   Eye,
+  CheckCircle2,
+  Trophy,
 } from "lucide-react";
 
 interface CertificatePreview {
@@ -49,7 +50,6 @@ export default function AchievementsPage() {
     const previewUrl = ach.imageUrl || ach.certificateUrl;
     if (!previewUrl) return;
 
-    // If certificateUrl is a PDF or external non-image link and no imageUrl exists
     const isPdfOrExternal =
       ach.certificateUrl &&
       (ach.certificateUrl.toLowerCase().endsWith(".pdf") ||
@@ -70,113 +70,146 @@ export default function AchievementsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
+    <div className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
-            <Sparkles className="h-3.5 w-3.5" /> Recognitions & Milestones
+        {/* Header Section */}
+        <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-mono font-semibold text-emerald-400 mb-4 shadow-sm">
+            <Trophy className="h-3.5 w-3.5" />
+            <span>Recognitions &amp; Milestones</span>
           </div>
-          <h1 className="text-4xl font-black text-white sm:text-5xl tracking-tight">Honors & Achievements</h1>
-          <p className="mt-3 text-sm text-slate-400">
-            Hackathon awards, industry certifications, competitive programming championships, and technical recognitions.
+          <h1 className="text-4xl font-black text-white sm:text-5xl lg:text-6xl tracking-tight">
+            Honors &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Achievements</span>
+          </h1>
+          <p className="mt-4 text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
+            Hackathon awards, competitive programming championships, professional industry certifications, and technical milestones.
           </p>
         </div>
 
+        {/* Loading State */}
         {loading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-8 space-y-4">
-                <div className="h-6 w-48 rounded bg-slate-800 skeleton-shimmer" />
-                <div className="h-4 w-32 rounded bg-slate-800 skeleton-shimmer" />
-                <div className="h-12 w-full rounded bg-slate-800 skeleton-shimmer" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-6 space-y-4">
+                <div className="h-48 w-full rounded-2xl bg-slate-800/60 skeleton-shimmer" />
+                <div className="h-5 w-3/4 rounded bg-slate-800/60 skeleton-shimmer" />
+                <div className="h-4 w-1/2 rounded bg-slate-800/60 skeleton-shimmer" />
+                <div className="h-12 w-full rounded bg-slate-800/60 skeleton-shimmer" />
               </div>
             ))}
           </div>
         ) : achievements.length === 0 ? (
-          <div className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-12 text-center text-slate-400">
-            No achievements published yet.
+          <div className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-16 text-center text-slate-400 max-w-lg mx-auto">
+            <Award className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+            <p className="font-semibold text-slate-300">No achievements published yet.</p>
+            <p className="text-xs text-slate-500 mt-1">Credentials and milestones will be listed here once added.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+          /* Achievements Responsive 3-Column Card Grid */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {achievements.map((ach) => {
               const hasCertificate = !!(ach.imageUrl || ach.certificateUrl);
 
               return (
                 <div
                   key={ach.id}
-                  className="group flex flex-col sm:flex-row gap-6 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-7 hover:border-emerald-500/40 transition-all duration-300 shadow-xl justify-between"
+                  className="group flex flex-col justify-between rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] overflow-hidden hover:border-emerald-500/50 hover:shadow-2xl hover:shadow-emerald-950/30 transition-all duration-300 relative"
                 >
-                  {/* Certificate Image Thumbnail with Interactive Zoom Trigger */}
-                  {ach.imageUrl && (
-                    <div
-                      onClick={() => openCertificate(ach)}
-                      className="relative h-48 w-full md:w-64 flex-shrink-0 overflow-hidden rounded-2xl bg-slate-950 border border-slate-800/80 cursor-pointer group/thumb shadow-lg"
-                      title="Click to view full certificate"
-                    >
-                      <img
-                        src={ach.imageUrl}
-                        alt={ach.title}
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/thumb:scale-105"
-                      />
-                      {/* Gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-black/20 to-transparent opacity-60 group-hover/thumb:opacity-90 transition-opacity" />
+                  <div>
+                    {/* Certificate Thumbnail Area */}
+                    {ach.imageUrl ? (
+                      <div
+                        onClick={() => openCertificate(ach)}
+                        className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950/80 border-b border-slate-800/80 cursor-pointer group/thumb"
+                        title="Click to view full certificate"
+                      >
+                        <img
+                          src={ach.imageUrl}
+                          alt={ach.title}
+                          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover/thumb:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-60 group-hover/thumb:opacity-85 transition-opacity" />
 
-                      {/* Hover eye badge */}
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 opacity-0 group-hover/thumb:opacity-100 transition-all duration-200">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-lg scale-90 group-hover/thumb:scale-100 transition-transform">
-                          <Eye className="h-5 w-5" />
-                        </span>
-                        <span className="text-[11px] font-bold text-white bg-slate-950/90 px-3 py-1 rounded-full border border-slate-700/80 backdrop-blur-md">
-                          View Certificate
-                        </span>
+                        {/* Interactive Zoom Overlay */}
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 opacity-0 group-hover/thumb:opacity-100 transition-all duration-200">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-400 text-slate-950 shadow-xl scale-90 group-hover/thumb:scale-100 transition-transform">
+                            <Eye className="h-5 w-5" />
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-white bg-slate-950/90 px-3.5 py-1 rounded-full border border-slate-700/80 backdrop-blur-md shadow-lg">
+                            Click to Expand
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      /* Fallback banner when no image */
+                      <div className="relative aspect-[16/8] w-full bg-gradient-to-br from-slate-900 via-slate-900/60 to-slate-950 border-b border-slate-800/80 flex items-center justify-center p-6">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-inner">
+                          <Award className="h-7 w-7" />
+                        </div>
+                      </div>
+                    )}
 
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-                          <Building2 className="h-3.5 w-3.5" /> {ach.organization}
+                    {/* Card Content */}
+                    <div className="p-6 space-y-4">
+                      {/* Organization & Date Badges */}
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 truncate max-w-[65%]">
+                          <Building2 className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{ach.organization}</span>
                         </span>
-                        <span className="text-xs text-slate-400 flex items-center gap-1 bg-slate-950/80 px-3 py-1 rounded-xl border border-slate-800">
-                          <Calendar className="h-3.5 w-3.5 text-emerald-400" />
-                          {new Date(ach.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-                        </span>
+                        {ach.date && (
+                          <span className="text-slate-400 flex items-center gap-1 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800 text-[11px] shrink-0">
+                            <Calendar className="h-3 w-3 text-slate-500" />
+                            {new Date(ach.date).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                          </span>
+                        )}
                       </div>
 
-                      <h2 className="text-2xl font-bold text-white mt-3 tracking-tight">{ach.title}</h2>
-                      <p className="mt-2 text-sm text-slate-300 leading-relaxed whitespace-pre-line">
-                        {ach.description}
-                      </p>
-                    </div>
+                      {/* Title */}
+                      <h2 className="text-lg font-bold text-white tracking-tight leading-snug group-hover:text-emerald-300 transition-colors">
+                        {ach.title}
+                      </h2>
 
-                    {/* Certificate View & Verification Buttons */}
-                    {hasCertificate && (
-                      <div className="mt-6 pt-4 border-t border-slate-800/80 flex flex-wrap items-center gap-3">
+                      {/* Description */}
+                      {ach.description && (
+                        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
+                          {ach.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Bottom Footer / Action Buttons */}
+                  <div className="p-6 pt-0">
+                    <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between gap-2">
+                      {hasCertificate ? (
                         <button
                           type="button"
                           onClick={() => openCertificate(ach)}
-                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+                          className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 border border-slate-700/70 hover:border-emerald-500/50 hover:bg-emerald-500/10 py-2.5 px-3 text-xs font-mono font-semibold text-slate-200 hover:text-emerald-300 transition shadow-sm"
                         >
-                          <Maximize2 className="h-3.5 w-3.5" />
+                          <Maximize2 className="h-3.5 w-3.5 text-emerald-400" />
                           <span>View Certificate</span>
                         </button>
+                      ) : (
+                        <span className="text-[11px] font-mono text-slate-500 inline-flex items-center gap-1.5">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500/60" />
+                          <span>Verified Honor</span>
+                        </span>
+                      )}
 
-                        {ach.certificateUrl && (
-                          <a
-                            href={ach.certificateUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:border-emerald-500/40 hover:text-white transition-all"
-                          >
-                            <span>Official Link</span>
-                            <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
-                          </a>
-                        )}
-                      </div>
-                    )}
+                      {ach.certificateUrl && (
+                        <a
+                          href={ach.certificateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/40 p-2.5 text-xs font-mono font-medium text-slate-400 hover:text-white transition shadow-sm"
+                          title="Open External Verification Link"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -185,21 +218,21 @@ export default function AchievementsPage() {
         )}
       </div>
 
-      {/* FULLSCREEN CERTIFICATE VIEWER LIGHTBOX MODAL */}
+      {/* FULLSCREEN CERTIFICATE LIGHTBOX MODAL */}
       {activePreview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 sm:p-8 backdrop-blur-xl animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 sm:p-6 backdrop-blur-2xl animate-fadeIn"
           onClick={() => setActivePreview(null)}
         >
           <div
-            className="relative max-h-[90vh] max-w-[92vw] md:max-w-4xl w-full flex flex-col items-center"
+            className="relative max-h-[92vh] max-w-[95vw] md:max-w-4xl w-full flex flex-col items-center bg-[#070b14] border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header Bar */}
-            <div className="w-full flex items-center justify-between pb-3 px-1">
-              <div>
-                <h3 className="text-base font-bold text-white truncate max-w-md">{activePreview.title}</h3>
-                <p className="text-xs text-emerald-400 font-medium">
+            <div className="w-full flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="space-y-0.5 max-w-[75%]">
+                <h3 className="text-base sm:text-lg font-bold text-white truncate">{activePreview.title}</h3>
+                <p className="text-xs font-mono text-emerald-400">
                   {activePreview.organization} {activePreview.date ? `• ${activePreview.date}` : ""}
                 </p>
               </div>
@@ -210,16 +243,17 @@ export default function AchievementsPage() {
                     href={activePreview.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-xl bg-slate-900/90 p-2 text-slate-300 hover:text-white border border-slate-800 transition"
-                    title="Open Official Link"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-300 hover:text-white border border-slate-800 hover:border-emerald-500/40 transition"
+                    title="Open Official Verification Link"
                   >
-                    <ExternalLink className="h-4 w-4 text-emerald-400" />
+                    <span>Verify</span>
+                    <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => setActivePreview(null)}
-                  className="rounded-xl bg-slate-900/90 p-2 text-slate-300 hover:text-white border border-slate-800 hover:bg-rose-500/20 hover:text-rose-400 transition"
+                  className="rounded-xl bg-slate-900 p-2 text-slate-400 hover:text-white border border-slate-800 hover:bg-rose-500/20 hover:border-rose-500/30 hover:text-rose-400 transition"
                   aria-label="Close Preview"
                 >
                   <X className="h-5 w-5" />
@@ -227,12 +261,12 @@ export default function AchievementsPage() {
               </div>
             </div>
 
-            {/* Certificate Display Area */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 shadow-2xl max-h-[78vh] flex items-center justify-center p-1.5">
+            {/* Certificate Display Image */}
+            <div className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950 max-h-[72vh] w-full flex items-center justify-center p-2 shadow-inner">
               <img
                 src={activePreview.url}
                 alt={activePreview.title}
-                className="max-h-[74vh] max-w-full object-contain rounded-xl"
+                className="max-h-[68vh] max-w-full object-contain rounded-xl"
               />
             </div>
           </div>
