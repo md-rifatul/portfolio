@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { SkillCategory, Skill } from "@/types/api";
-import { Plus, Edit2, Trash2, Code2, Sparkles, X, FolderPlus } from "lucide-react";
+import { Plus, Edit2, Trash2, Code2, Sparkles, X, FolderPlus, Loader2 } from "lucide-react";
 
 export default function AdminSkillsPage() {
   const [categories, setCategories] = useState<SkillCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [savingSkill, setSavingSkill] = useState(false);
 
   // Category Modal
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
@@ -48,6 +50,7 @@ export default function AdminSkillsPage() {
     e.preventDefault();
     if (!categoryName.trim()) return;
     try {
+      setSavingCategory(true);
       if (editingCategory) {
         await portfolioService.updateSkillCategory(editingCategory.id, {
           name: categoryName.trim(),
@@ -63,6 +66,8 @@ export default function AdminSkillsPage() {
       loadSkills();
     } catch (err) {
       console.error("Failed to save category", err);
+    } finally {
+      setSavingCategory(false);
     }
   };
 
@@ -97,6 +102,7 @@ export default function AdminSkillsPage() {
     if (!editingSkill || !editingSkill.name) return;
 
     try {
+      setSavingSkill(true);
       if (editingSkill.id) {
         await portfolioService.updateSkill(editingSkill.id, {
           categoryId: selectedCategoryId,
@@ -116,6 +122,8 @@ export default function AdminSkillsPage() {
       loadSkills();
     } catch (err) {
       console.error("Failed to save skill", err);
+    } finally {
+      setSavingSkill(false);
     }
   };
 
@@ -282,9 +290,11 @@ export default function AdminSkillsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                  disabled={savingCategory}
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save Category
+                  {savingCategory && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{savingCategory ? "Saving Category..." : "Save Category"}</span>
                 </button>
               </div>
             </form>
@@ -341,9 +351,11 @@ export default function AdminSkillsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                  disabled={savingSkill}
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save Skill
+                  {savingSkill && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{savingSkill ? "Saving Skill..." : "Save Skill"}</span>
                 </button>
               </div>
             </form>

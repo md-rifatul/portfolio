@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { Education } from "@/types/api";
-import { Plus, Edit2, Trash2, GraduationCap, School, Calendar, Sparkles, X } from "lucide-react";
+import { Plus, Edit2, Trash2, GraduationCap, School, Calendar, Sparkles, X, Loader2 } from "lucide-react";
 
 export default function AdminEducationPage() {
   const [educationList, setEducationList] = useState<Education[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEdu, setEditingEdu] = useState<Partial<Education> | null>(null);
 
@@ -60,6 +61,7 @@ export default function AdminEducationPage() {
     if (!editingEdu) return;
 
     try {
+      setSaving(true);
       if (editingEdu.id) {
         await portfolioService.updateEducation(editingEdu.id, editingEdu);
       } else {
@@ -69,6 +71,8 @@ export default function AdminEducationPage() {
       loadEducation();
     } catch (err) {
       console.error("Failed to save education", err);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -256,9 +260,11 @@ export default function AdminEducationPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                  disabled={saving}
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save Education
+                  {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{saving ? "Saving Education..." : "Save Education"}</span>
                 </button>
               </div>
             </form>

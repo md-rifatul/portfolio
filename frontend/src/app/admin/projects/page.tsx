@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { Project } from "@/types/api";
-import { Plus, Edit2, Trash2, Image as ImageIcon, X, Sparkles, Search } from "lucide-react";
+import { Plus, Edit2, Trash2, Image as ImageIcon, X, Sparkles, Search, Loader2 } from "lucide-react";
 
 export default function AdminProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editingProject, setEditingProject] = useState<Partial<Project> | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [techInput, setTechInput] = useState("");
@@ -76,6 +77,7 @@ export default function AdminProjectsPage() {
     };
 
     try {
+      setSaving(true);
       if (editingProject.id) {
         await portfolioService.updateProject(editingProject.id, payload);
       } else {
@@ -85,6 +87,8 @@ export default function AdminProjectsPage() {
       loadProjects();
     } catch (err) {
       console.error("Failed to save project", err);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -428,9 +432,11 @@ export default function AdminProjectsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 shadow-md shadow-emerald-500/20"
+                  disabled={saving}
+                  className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 shadow-md shadow-emerald-500/20 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save Project
+                  {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{saving ? "Saving Project..." : "Save Project"}</span>
                 </button>
               </div>
             </form>

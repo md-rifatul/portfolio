@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { Experience } from "@/types/api";
-import { Plus, Edit2, Trash2, Building2, Calendar, Sparkles, X, Briefcase } from "lucide-react";
+import { Plus, Edit2, Trash2, Building2, Calendar, Sparkles, X, Briefcase, Loader2 } from "lucide-react";
 
 export default function AdminExperiencePage() {
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExp, setEditingExp] = useState<Partial<Experience> | null>(null);
   const [techInput, setTechInput] = useState("");
@@ -76,6 +77,7 @@ export default function AdminExperiencePage() {
     };
 
     try {
+      setSaving(true);
       if (editingExp.id) {
         await portfolioService.updateExperience(editingExp.id, payload as any);
       } else {
@@ -85,6 +87,8 @@ export default function AdminExperiencePage() {
       loadExperiences();
     } catch (err) {
       console.error("Failed to save experience", err);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -309,9 +313,11 @@ export default function AdminExperiencePage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                  disabled={saving}
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save Experience
+                  {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{saving ? "Saving Experience..." : "Save Experience"}</span>
                 </button>
               </div>
             </form>

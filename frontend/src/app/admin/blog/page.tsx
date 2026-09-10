@@ -26,6 +26,7 @@ import {
   Minus,
   Link as LinkIcon,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
@@ -33,6 +34,7 @@ export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<Partial<BlogPost> | null>(null);
   const [tagInput, setTagInput] = useState("");
@@ -164,6 +166,7 @@ export default function AdminBlogPage() {
     };
 
     try {
+      setSaving(true);
       if (editingPost.id) {
         await portfolioService.updateBlogPost(editingPost.id, payload as any);
       } else {
@@ -173,6 +176,8 @@ export default function AdminBlogPage() {
       loadData();
     } catch (err) {
       console.error("Failed to save post", err);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -605,9 +610,11 @@ export default function AdminBlogPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition cursor-pointer"
+                  disabled={saving}
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
-                  Save &amp; Publish Article
+                  {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
+                  <span>{saving ? "Publishing..." : "Save & Publish Article"}</span>
                 </button>
               </div>
             </form>

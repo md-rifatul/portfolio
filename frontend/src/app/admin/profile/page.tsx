@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
-import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Image as ImageIcon, ExternalLink } from "lucide-react";
+import { Save, Upload, CheckCircle2, AlertCircle, User, FileText, Sparkles, Image as ImageIcon, ExternalLink, Loader2 } from "lucide-react";
 
 export default function AdminProfilePage() {
   const [profile, setProfile] = useState<Partial<Profile>>({});
@@ -298,9 +298,10 @@ export default function AdminProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20 disabled:opacity-50 hover:scale-[1.01]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20 disabled:opacity-75 disabled:cursor-not-allowed hover:scale-[1.01]"
           >
-            <Save className="h-4 w-4" /> {saving ? "Saving Changes to Database..." : "Save Profile Changes"}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin text-slate-950" /> : <Save className="h-4 w-4" />}
+            <span>{saving ? "Saving Changes to Database..." : "Save Profile Changes"}</span>
           </button>
         </div>
       </form>
