@@ -4,13 +4,28 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
 import { BlogPost } from "@/types/api";
-import { ArrowLeft, Calendar, User, BookOpen, Sparkles, Tag, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  User,
+  BookOpen,
+  Sparkles,
+  Tag,
+  Clock,
+  Share2,
+  Check,
+  Building2,
+  ChevronRight,
+  Layers,
+} from "lucide-react";
 import ProjectSlider from "@/components/ProjectSlider";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     portfolioService
@@ -20,11 +35,19 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
       .finally(() => setLoading(false));
   }, [slug]);
 
+  const handleShare = () => {
+    if (typeof window !== "undefined") {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-12">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400 mb-3" />
-        <p className="text-xs font-semibold text-slate-400">Loading article content...</p>
+        <p className="text-xs font-mono font-semibold text-slate-400">Loading engineering article...</p>
       </div>
     );
   }
@@ -32,13 +55,13 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   if (!post) {
     return (
       <div className="min-h-screen bg-[#030712] text-slate-100 p-12 text-center flex flex-col items-center justify-center">
-        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 mb-4">
-          <h1 className="text-lg font-bold text-red-400">Article Not Found</h1>
-          <p className="text-xs text-slate-400 mt-1">The requested article slug does not exist or has been moved.</p>
+        <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 mb-6 max-w-md">
+          <h1 className="text-xl font-bold text-red-400">Article Not Found</h1>
+          <p className="text-xs text-slate-400 mt-2">The requested article slug does not exist or has been modified.</p>
         </div>
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-800 px-4 py-2 text-xs font-semibold text-emerald-400 hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 px-5 py-2.5 text-xs font-mono font-semibold text-emerald-400 hover:bg-slate-800 transition"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Blog Directory
         </Link>
@@ -52,64 +75,140 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   ].filter((img): img is string => !!img && img.trim() !== "");
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
+    <article className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-8">
-          <Link href="/blog" className="hover:text-emerald-400 transition-colors inline-flex items-center gap-1.5 font-medium">
-            <ArrowLeft className="h-3.5 w-3.5" /> Blog
+        {/* Breadcrumb Navigation */}
+        <nav className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-8 overflow-hidden">
+          <Link
+            href="/blog"
+            className="hover:text-emerald-400 transition-colors inline-flex items-center gap-1.5 font-medium shrink-0"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Blog Directory
           </Link>
-          <span>/</span>
-          <span className="text-slate-200 font-semibold truncate max-w-xs">{post.title}</span>
-        </div>
+          <span className="text-slate-600">/</span>
+          <span className="text-slate-300 font-semibold truncate">{post.title}</span>
+        </nav>
 
-        {/* Title */}
-        <h1 className="text-3xl font-black text-white sm:text-5xl leading-tight tracking-tight">
-          {post.title}
-        </h1>
-
-        {/* Meta Pills */}
-        <div className="flex flex-wrap items-center gap-3 mt-6 text-xs text-slate-400 border-b border-slate-800/80 pb-6">
-          <span className="flex items-center gap-1.5 rounded-full bg-slate-900/80 border border-slate-800 px-3 py-1 font-medium text-slate-300">
-            <User className="h-3.5 w-3.5 text-emerald-400" /> Md. Rifatul Islam
-          </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-slate-900/80 border border-slate-800 px-3 py-1 font-medium">
-            <Calendar className="h-3.5 w-3.5 text-emerald-400" />
-            {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </span>
+        {/* Category & Reading Metrics Pill */}
+        <div className="flex flex-wrap items-center gap-2.5 mb-5">
           {post.categoryName && (
-            <span className="rounded-full bg-emerald-500/10 px-3 py-1 font-semibold text-emerald-300 border border-emerald-500/20">
+            <span className="rounded-full bg-emerald-500/10 px-3.5 py-1 text-xs font-mono font-bold text-emerald-400 border border-emerald-500/20 shadow-sm">
               {post.categoryName}
             </span>
           )}
+          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 text-emerald-400" />
+            <span>5 min read</span>
+          </span>
+          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-teal-400" />
+            <span>Technical Deep Dive</span>
+          </span>
         </div>
 
-        {/* Auto Sliding Article Banner & Screenshots */}
+        {/* Article Headline */}
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
+          {post.title}
+        </h1>
+
+        {/* Excerpt / Lead Summary */}
+        {post.excerpt && (
+          <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed font-normal border-l-2 border-emerald-500/60 pl-4 italic">
+            {post.excerpt}
+          </p>
+        )}
+
+        {/* Author & Publication Metadata Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mt-8 py-4 border-y border-slate-800/80 text-xs font-mono text-slate-400">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs">
+                RI
+              </div>
+              <div>
+                <span className="font-bold text-slate-200 block">Md. Rifatul Islam</span>
+                <span className="text-[11px] text-slate-500">Software Engineer</span>
+              </div>
+            </div>
+
+            <span className="hidden sm:inline text-slate-700">&bull;</span>
+
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 text-emerald-400" />
+              {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+
+          {/* Share Article Link */}
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-3.5 py-1.5 text-xs text-slate-300 hover:text-white transition cursor-pointer"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="text-emerald-400 font-semibold">Link Copied!</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5 text-slate-400" />
+                <span>Share Article</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Featured Slider / Banner (If multiple or single image) */}
         {allImages.length > 0 && (
-          <div className="my-8">
+          <div className="my-8 rounded-3xl overflow-hidden border border-slate-800/80 bg-slate-950 shadow-2xl">
             <ProjectSlider images={allImages} title={post.title} />
           </div>
         )}
 
-        {/* Article Body */}
-        <div className="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-8 sm:p-12 leading-relaxed text-slate-300 whitespace-pre-line text-base sm:text-lg shadow-xl font-normal space-y-4">
-          {post.content}
+        {/* Article Body with High-Fidelity Markdown Rendering */}
+        <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0a0f1d] to-[#040711] p-6 sm:p-10 lg:p-12 shadow-2xl mt-8">
+          <MarkdownRenderer content={post.content} />
+        </div>
+
+        {/* Article Footer & Author Card */}
+        <div className="mt-12 rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-black text-sm shadow-md">
+              RI
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-white">Written by Md. Rifatul Islam</h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Software Engineer specializing in .NET Core, Clean Architecture, and high-throughput web apps.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/contact"
+            className="shrink-0 inline-flex items-center gap-2 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 px-5 py-2.5 text-xs font-mono font-semibold text-emerald-400 hover:text-white transition"
+          >
+            <span>Get in touch</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
         {/* Back Navigation */}
         <div className="mt-12 text-center">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to all articles
+            <ArrowLeft className="h-4 w-4" />
+            <span>Explore All Technical Articles</span>
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

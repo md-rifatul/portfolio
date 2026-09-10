@@ -1,9 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { portfolioService } from "@/services/portfolioService";
 import { BlogPost, Category } from "@/types/api";
-import { Plus, Edit2, Trash2, BookOpen, Calendar, Upload, Sparkles, X, Image as ImageIcon } from "lucide-react";
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  BookOpen,
+  Calendar,
+  Upload,
+  Sparkles,
+  X,
+  Eye,
+  Code2,
+  Heading1,
+  Heading2,
+  Heading3,
+  Bold,
+  Italic,
+  List,
+  ListOrdered,
+  Quote,
+  Table as TableIcon,
+  Minus,
+  Link as LinkIcon,
+  CheckCircle2,
+} from "lucide-react";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -15,6 +39,9 @@ export default function AdminBlogPage() {
   const [customCategoryName, setCustomCategoryName] = useState("");
   const [isNewCategoryMode, setIsNewCategoryMode] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [editorTab, setEditorTab] = useState<"write" | "preview">("write");
+
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -41,7 +68,7 @@ export default function AdminBlogPage() {
       title: "",
       slug: "",
       excerpt: "",
-      content: "",
+      content: `## Introduction\n\nWrite your introduction here...\n\n### Key Principles\n\n- Principle 1: Maintainable & Scalable\n- Principle 2: Decoupled Architecture\n- Principle 3: Testable Interfaces\n\n\`\`\`csharp\npublic class ExampleService {\n    public void Execute() {\n        Console.WriteLine("Clean Architecture in .NET");\n    }\n}\n\`\`\`\n\n> [!TIP]\n> Always keep business logic isolated from external frameworks.\n\n## Conclusion\n\nSummarize the key takeaways here.`,
       featuredImageUrl: "",
       tags: [],
       isPublished: true,
@@ -51,6 +78,7 @@ export default function AdminBlogPage() {
     setTagInput("");
     setCustomCategoryName("");
     setIsNewCategoryMode(categories.length === 0);
+    setEditorTab("write");
     setIsModalOpen(true);
   };
 
@@ -59,6 +87,7 @@ export default function AdminBlogPage() {
     setTagInput((post.tags || []).join(", "));
     setCustomCategoryName("");
     setIsNewCategoryMode(false);
+    setEditorTab("write");
     setIsModalOpen(true);
   };
 
@@ -72,6 +101,33 @@ export default function AdminBlogPage() {
     }
   };
 
+  // Helper to insert markdown template at cursor
+  const insertMarkdown = (prefix: string, suffix: string = "", defaultText: string = "") => {
+    if (!textareaRef.current || !editingPost) return;
+    const textarea = textareaRef.current;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const currentText = editingPost.content || "";
+    const selectedText = currentText.substring(start, end) || defaultText;
+
+    const newContent =
+      currentText.substring(0, start) +
+      prefix +
+      selectedText +
+      suffix +
+      currentText.substring(end);
+
+    setEditingPost({ ...editingPost, content: newContent });
+
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(
+        start + prefix.length,
+        start + prefix.length + selectedText.length
+      );
+    }, 50);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPost) return;
@@ -83,7 +139,6 @@ export default function AdminBlogPage() {
 
     let finalCategoryId = editingPost.categoryId || undefined;
 
-    // If user typed a custom category
     if (isNewCategoryMode && customCategoryName.trim()) {
       const trimmed = customCategoryName.trim();
       const existing = categories.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
@@ -153,15 +208,15 @@ export default function AdminBlogPage() {
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1.5">
             <Sparkles className="h-3.5 w-3.5" /> Technical Publications
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Engineering Articles & Blog CMS</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">Engineering Articles &amp; Blog CMS</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Publish software architecture insights, technical tutorials, and engineering deep dives.
+            Write software architecture insights, code tutorials, and technical deep-dives with rich Markdown formatting and live preview.
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20"
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2.5 text-xs font-mono font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20 cursor-pointer"
         >
           <Plus className="h-4 w-4" /> Write Article
         </button>
@@ -175,7 +230,7 @@ export default function AdminBlogPage() {
         </div>
       ) : posts.length === 0 ? (
         <div className="rounded-3xl border border-slate-800/80 bg-slate-900/30 p-12 text-center text-slate-400 max-w-md mx-auto">
-          No articles written yet. Click "Write Article" to publish your first insight.
+          No articles written yet. Click &quot;Write Article&quot; to publish your first insight.
         </div>
       ) : (
         <div className="overflow-hidden rounded-3xl border border-slate-800/80 bg-slate-900/40 shadow-xl backdrop-blur-md">
@@ -221,14 +276,14 @@ export default function AdminBlogPage() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleOpenEdit(post)}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(post.id)}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition"
+                          className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -243,44 +298,58 @@ export default function AdminBlogPage() {
         </div>
       )}
 
-      {/* Modal Form */}
+      {/* ARTICLE EDITOR MODAL WITH RICH MARKDOWN TOOLBAR & LIVE PREVIEW */}
       {isModalOpen && editingPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-3xl border border-slate-800 bg-slate-900/95 p-6 sm:p-8 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
-              <h2 className="text-xl font-bold text-white">
-                {editingPost.id ? "Edit Engineering Article" : "Write New Article"}
-              </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-4xl rounded-3xl border border-slate-800 bg-[#070b14] p-5 sm:p-8 shadow-2xl space-y-6 my-6 max-h-[92vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <BookOpen className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-white">
+                    {editingPost.id ? "Edit Engineering Article" : "Write New Engineering Article"}
+                  </h2>
+                  <p className="text-xs text-slate-400">Use Markdown syntax for headers, code blocks, callouts, and lists.</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="rounded-xl bg-slate-900 p-2 text-slate-400 hover:text-white border border-slate-800 hover:bg-rose-500/20 hover:border-rose-500/30 hover:text-rose-400 transition cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4">
+            <form onSubmit={handleSave} className="space-y-5">
+              {/* Title & Category Row */}
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Article Title</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5 font-mono">Article Title</label>
                   <input
                     type="text"
                     required
+                    placeholder="e.g. Clean Architecture: Building Maintainable & Scalable Software"
                     value={editingPost.title || ""}
                     onChange={(e) => setEditingPost({ ...editingPost, title: e.target.value })}
-                    className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
+
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-semibold text-slate-300">Category</label>
+                    <label className="text-xs font-semibold text-slate-300 font-mono">Category</label>
                     {categories.length > 0 && (
                       <button
                         type="button"
                         onClick={() => {
                           setIsNewCategoryMode(!isNewCategoryMode);
-                          if (!isNewCategoryMode) {
-                            setCustomCategoryName("");
-                          }
+                          if (!isNewCategoryMode) setCustomCategoryName("");
                         }}
-                        className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition"
+                        className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
                       >
                         {isNewCategoryMode ? "← Choose Existing" : "+ Type New Category"}
                       </button>
@@ -288,18 +357,13 @@ export default function AdminBlogPage() {
                   </div>
 
                   {isNewCategoryMode || categories.length === 0 ? (
-                    <div className="space-y-1">
-                      <input
-                        type="text"
-                        placeholder="e.g. .NET Architecture, DevOps, Database"
-                        value={customCategoryName}
-                        onChange={(e) => setCustomCategoryName(e.target.value)}
-                        className="w-full rounded-2xl border border-emerald-500/50 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition"
-                      />
-                      <p className="text-[10px] text-slate-500">
-                        Type any category name. It will be created and assigned automatically.
-                      </p>
-                    </div>
+                    <input
+                      type="text"
+                      placeholder="e.g. Clean Architecture, ASP.NET Core, DevOps"
+                      value={customCategoryName}
+                      onChange={(e) => setCustomCategoryName(e.target.value)}
+                      className="w-full rounded-xl border border-emerald-500/50 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                    />
                   ) : (
                     <select
                       value={editingPost.categoryId || ""}
@@ -311,7 +375,7 @@ export default function AdminBlogPage() {
                           setEditingPost({ ...editingPost, categoryId: e.target.value || undefined });
                         }
                       }}
-                      className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                     >
                       <option value="">Select Category (Optional)</option>
                       {categories.map((c) => (
@@ -327,71 +391,223 @@ export default function AdminBlogPage() {
                 </div>
               </div>
 
+              {/* Short Excerpt */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Short Excerpt (Summary for Cards)</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5 font-mono">
+                  Short Excerpt (Lead Summary for Cards)
+                </label>
                 <textarea
                   rows={2}
                   required
+                  placeholder="Brief summary of the article that appears on blog cards..."
                   value={editingPost.excerpt || ""}
                   onChange={(e) => setEditingPost({ ...editingPost, excerpt: e.target.value })}
-                  className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2 text-xs text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Article Body (Markdown Formatted)</label>
-                <textarea
-                  rows={8}
-                  required
-                  value={editingPost.content || ""}
-                  onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
-                  className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none font-mono leading-relaxed"
-                />
-              </div>
-
-              {/* Featured Cover Image Upload */}
+              {/* Cover Image Upload */}
               <div className="rounded-2xl border border-slate-800/80 bg-slate-950/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-300">Featured Article Cover Photo</span>
+                  <span className="text-xs font-semibold text-slate-300 font-mono">Article Cover Image</span>
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 cursor-pointer">
                     <Upload className="h-3.5 w-3.5 text-emerald-400" />
-                    {uploadingImage ? "Uploading..." : "Upload Cover"}
+                    {uploadingImage ? "Uploading..." : "Upload Image"}
                     <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, true)} className="hidden" />
                   </label>
                 </div>
                 <input
                   type="text"
-                  placeholder="https://... or upload photo above"
+                  placeholder="Image URL (e.g. https://... or click Upload above)"
                   value={editingPost.featuredImageUrl || ""}
                   onChange={(e) => setEditingPost({ ...editingPost, featuredImageUrl: e.target.value })}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white font-mono"
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white font-mono placeholder-slate-600"
                 />
               </div>
 
+              {/* RICH MARKDOWN EDITOR & LIVE PREVIEW CONTAINER */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/80 overflow-hidden">
+                {/* Editor Header: Tabs & Formatting Toolbar */}
+                <div className="flex flex-wrap items-center justify-between border-b border-slate-800 bg-slate-900/90 p-2.5 gap-2">
+                  {/* Write vs Preview Tabs */}
+                  <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => setEditorTab("write")}
+                      className={`px-3 py-1 text-xs font-mono rounded-lg font-semibold transition cursor-pointer ${
+                        editorTab === "write" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      Markdown Editor
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditorTab("preview")}
+                      className={`px-3 py-1 text-xs font-mono rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer ${
+                        editorTab === "preview" ? "bg-emerald-500 text-slate-950" : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>Live Preview</span>
+                    </button>
+                  </div>
+
+                  {/* Formatting Quick Action Buttons */}
+                  {editorTab === "write" && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("## ", "\n", "Heading 2")}
+                        title="Heading 2 (##)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition text-xs font-mono font-bold"
+                      >
+                        <Heading2 className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("### ", "\n", "Heading 3")}
+                        title="Heading 3 (###)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition text-xs font-mono font-bold"
+                      >
+                        <Heading3 className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("**", "**", "bold text")}
+                        title="Bold (**text**)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <Bold className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("*", "*", "italic text")}
+                        title="Italic (*text*)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <Italic className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("```csharp\n", "\n```", '// Write C# / .NET code here\npublic void Sample() {\n    // Implementation\n}')}
+                        title="C# Code Block"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 px-2 py-1 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition text-xs font-mono font-semibold flex items-center gap-1"
+                      >
+                        <Code2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <span>Code</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("- ", "\n", "Bullet point item")}
+                        title="Bullet List (- item)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <List className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("1. ", "\n", "Numbered list item")}
+                        title="Numbered List (1. item)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <ListOrdered className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("> [!TIP]\n> ", "\n", "Insert important tip or architectural best practice here.")}
+                        title="Callout Box (> [!TIP])"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <Quote className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("\n| Feature | Description | Status |\n|---|---|---|\n| Clean Architecture | Decoupled domain models | Active |\n| PostgreSQL Indexing | High throughput queries | Active |\n")}
+                        title="Table Template"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <TableIcon className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("\n---\n")}
+                        title="Horizontal Divider (---)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => insertMarkdown("[", "](https://example.com)", "Link Title")}
+                        title="Link [title](url)"
+                        className="rounded-lg bg-slate-800/80 hover:bg-slate-700 p-1.5 text-slate-300 hover:text-emerald-400 border border-slate-700/60 transition"
+                      >
+                        <LinkIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Editor or Live Preview Area */}
+                {editorTab === "write" ? (
+                  <textarea
+                    ref={textareaRef}
+                    rows={12}
+                    required
+                    placeholder="Write article content in Markdown format..."
+                    value={editingPost.content || ""}
+                    onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
+                    className="w-full bg-slate-950 p-4 text-xs sm:text-sm text-slate-200 focus:outline-none font-mono leading-relaxed resize-y border-none"
+                  />
+                ) : (
+                  <div className="p-6 sm:p-8 bg-[#070b14] min-h-[300px] max-h-[500px] overflow-y-auto">
+                    {editingPost.content ? (
+                      <MarkdownRenderer content={editingPost.content} />
+                    ) : (
+                      <p className="text-xs text-slate-500 italic">No content to preview yet.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Tags */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Tags (comma separated)</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5 font-mono">
+                  Tags (comma separated)
+                </label>
                 <input
                   type="text"
-                  placeholder="Architecture, CleanCode, ASP.NET Core, EF Core"
+                  placeholder="Clean Architecture, .NET Core, C#, EF Core, System Design"
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
+              {/* Save / Cancel Bar */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-slate-800 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300"
+                  className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-2.5 text-xs font-mono font-semibold text-slate-300 hover:text-white transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-2 text-xs font-bold text-slate-950"
+                  className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 transition cursor-pointer"
                 >
-                  Save & Publish Article
+                  Save &amp; Publish Article
                 </button>
               </div>
             </form>
