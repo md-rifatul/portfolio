@@ -134,8 +134,8 @@ export default function BlogPage() {
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
 
-                    {/* Floating Badges on Image */}
-                    <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+                    {/* Floating Category Badge on Image */}
+                    <div className="absolute top-3.5 left-3.5 flex items-center pointer-events-none">
                       {post.categoryName ? (
                         <span className="font-mono text-[11px] font-bold text-emerald-300 bg-slate-950/85 px-3 py-1 rounded-full border border-emerald-500/30 backdrop-blur-md shadow-lg">
                           {post.categoryName}
@@ -145,11 +145,6 @@ export default function BlogPage() {
                           Software
                         </span>
                       )}
-
-                      <span className="font-mono text-[11px] text-slate-300 bg-slate-950/85 px-2.5 py-1 rounded-full border border-slate-700 backdrop-blur-md flex items-center gap-1 shadow-lg">
-                        <Clock className="h-3 w-3 text-emerald-400" />
-                        <span>5 min read</span>
-                      </span>
                     </div>
                   </div>
 
@@ -177,7 +172,7 @@ export default function BlogPage() {
                     {/* Excerpt (3 lines uniform height) */}
                     <div className="h-16 flex-1">
                       <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
-                        {post.excerpt || "Detailed deep-dive and software engineering walkthrough covering architecture and practical implementation."}
+                        {post.excerpt || "Detailed software engineering walkthrough covering architecture and practical implementation."}
                       </p>
                     </div>
                   </div>
@@ -193,10 +188,6 @@ export default function BlogPage() {
                       <span>Read Full Article</span>
                       <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1.5 transition-transform" />
                     </Link>
-
-                    <span className="text-[11px] text-slate-500 font-mono">
-                      Deep Dive
-                    </span>
                   </div>
                 </div>
               </article>

@@ -111,22 +111,14 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
           <span className="text-slate-300 font-semibold truncate">{post.title}</span>
         </nav>
 
-        {/* Category & Reading Metrics Pill */}
-        <div className="flex flex-wrap items-center gap-2.5 mb-5">
-          {post.categoryName && (
+        {/* Category Pill */}
+        {post.categoryName && (
+          <div className="mb-5">
             <span className="rounded-full bg-emerald-500/10 px-3.5 py-1 text-xs font-mono font-bold text-emerald-400 border border-emerald-500/20 shadow-sm">
               {post.categoryName}
             </span>
-          )}
-          <span className="rounded-full bg-slate-900/90 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-emerald-400" />
-            <span>5 min read</span>
-          </span>
-          <span className="rounded-full bg-slate-900/90 px-3 py-1 text-xs font-mono text-slate-400 border border-slate-800 flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-teal-400" />
-            <span>Technical Deep Dive</span>
-          </span>
-        </div>
+          </div>
+        )}
 
         {/* Article Headline */}
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
