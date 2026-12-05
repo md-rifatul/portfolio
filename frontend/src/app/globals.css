@@ -13,9 +13,9 @@
   --accent: #b7e36e;
   --accent-dark: #8ab63c;
   --forest: #20322b;
-  --type-sans: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --type-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --type-serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --type-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --type-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --type-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --page-width: 1184px;
   color-scheme: light;
 }

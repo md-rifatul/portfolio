@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -60,6 +60,33 @@ function period(start?: string, end?: string, current?: boolean) {
   return [from, to].filter(Boolean).join(" — ");
 }
 
+let lastConfigStorageValue: string | null | undefined;
+let lastConfigSnapshot: HomepageConfig = defaultHomepageConfig;
+
+function getHomepageConfigSnapshot() {
+  if (typeof window === "undefined") return defaultHomepageConfig;
+  let storageValue: string | null = null;
+  try {
+    storageValue = window.localStorage.getItem("portfolio_homepage_config");
+  } catch {
+    return defaultHomepageConfig;
+  }
+  if (storageValue === lastConfigStorageValue) return lastConfigSnapshot;
+  lastConfigStorageValue = storageValue;
+  lastConfigSnapshot = getHomepageConfig();
+  return lastConfigSnapshot;
+}
+
+function subscribeToHomepageConfig(onChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("portfolio_homepage_config_changed", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("portfolio_homepage_config_changed", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
 function SectionHeading({
   eyebrow,
   title,
@@ -92,7 +119,11 @@ function SectionHeading({
 }
 
 export default function HomePage() {
-  const [config, setConfig] = useState<HomepageConfig>(defaultHomepageConfig);
+  const config = useSyncExternalStore(
+    subscribeToHomepageConfig,
+    getHomepageConfigSnapshot,
+    () => defaultHomepageConfig,
+  );
   const [profile, setProfile] = useState<Profile | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [skillCategories, setSkillCategories] = useState<SkillCategory[]>([]);
@@ -112,17 +143,6 @@ export default function HomePage() {
   const [activePreview, setActivePreview] = useState<CertificatePreview | null>(null);
   const [activeAchievementDetail, setActiveAchievementDetail] = useState<Achievement | null>(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
-
-  useEffect(() => {
-    setConfig(getHomepageConfig());
-    const syncConfig = () => setConfig(getHomepageConfig());
-    window.addEventListener("portfolio_homepage_config_changed", syncConfig);
-    window.addEventListener("storage", syncConfig);
-    return () => {
-      window.removeEventListener("portfolio_homepage_config_changed", syncConfig);
-      window.removeEventListener("storage", syncConfig);
-    };
-  }, []);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>(".reveal");

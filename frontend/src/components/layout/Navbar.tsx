@@ -21,7 +21,8 @@ const navItems = [
 export default function Navbar() {
   const pathname = usePathname();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpenAtPath, setMobileOpenAtPath] = useState<string | null>(null);
+  const mobileOpen = mobileOpenAtPath === pathname;
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
@@ -32,10 +33,6 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!mobileOpen) return;
 
     const previousOverflow = document.body.style.overflow;
@@ -44,7 +41,7 @@ export default function Navbar() {
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMobileOpen(false);
+        setMobileOpenAtPath(null);
         menuButtonRef.current?.focus();
         return;
       }
@@ -145,7 +142,7 @@ export default function Navbar() {
             <button
               ref={menuButtonRef}
               type="button"
-              onClick={() => setMobileOpen((open) => !open)}
+              onClick={() => setMobileOpenAtPath((openPath) => openPath === pathname ? null : pathname)}
               className="grid h-11 w-11 place-items-center rounded-full border border-[#dedccf] bg-white/60 text-[#30352a] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] lg:hidden"
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
@@ -178,7 +175,7 @@ export default function Navbar() {
                     key={item.href}
                     ref={index === 0 ? firstMenuLinkRef : undefined}
                     href={homeHref(item.href, item.hash)}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => setMobileOpenAtPath(null)}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex min-h-12 items-center justify-between rounded-xl px-3 text-base font-medium tracking-[-0.03em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] ${
                       isActive ? "bg-[#e6e9d7] text-[#364424]" : "text-[#51564a] hover:bg-[#ebe9df] hover:text-[#20241d]"
@@ -197,7 +194,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => {
-                  setMobileOpen(false);
+                  setMobileOpenAtPath(null);
                   setIsCommandOpen(true);
                 }}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#d9d7ca] px-4 text-xs font-medium text-[#4d5345] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844]"
@@ -206,7 +203,7 @@ export default function Navbar() {
               </button>
               <Link
                 href={pathname === "/" ? "/#contact" : "/contact"}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => setMobileOpenAtPath(null)}
                 className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[#cce879] px-4 text-xs font-semibold text-[#20241d] transition-colors hover:bg-[#d8f18f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d8736]"
               >
                 Contact <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

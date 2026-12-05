@@ -1,17 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DynamicFavicon from "@/components/DynamicFavicon";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
-const serif = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const defaultAvatar = "https://rifatul.vercel.app/avatar.jpg";
@@ -103,7 +94,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark scroll-smooth ${inter.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" className="dark scroll-smooth">
       <body className="font-sans bg-[#f4f2eb] text-[#18221f] antialiased min-h-screen flex flex-col relative">
         <DynamicFavicon />
         <Navbar />
