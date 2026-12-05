@@ -104,14 +104,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark scroll-smooth ${inter.variable} ${mono.variable} ${serif.variable}`}>
-      <body className="font-sans bg-[#030712] text-slate-100 antialiased min-h-screen flex flex-col selection:bg-emerald-500/20 selection:text-emerald-300 relative">
+      <body className="font-sans bg-[#f4f2eb] text-[#18221f] antialiased min-h-screen flex flex-col relative">
         <DynamicFavicon />
-        {/* Subtle global ambient background gradients */}
-        <div className="fixed inset-0 pointer-events-none z-0">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent blur-3xl opacity-70" />
-          <div className="absolute top-1/3 -right-60 w-96 h-96 bg-emerald-600/5 blur-3xl rounded-full" />
-          <div className="absolute bottom-1/4 -left-60 w-96 h-96 bg-teal-600/5 blur-3xl rounded-full" />
-        </div>
         <Navbar />
         <main className="flex-1 relative z-10">{children}</main>
         <Footer />

@@ -23,7 +23,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ slug:
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-12">
+      <div className="inner-page min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-12">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400 mb-3" />
         <p className="text-xs font-semibold text-slate-400">Loading project architecture & details...</p>
       </div>
@@ -32,7 +32,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ slug:
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[#030712] text-slate-100 p-12 text-center flex flex-col items-center justify-center">
+      <div className="inner-page min-h-screen bg-[#030712] text-slate-100 p-12 text-center flex flex-col items-center justify-center">
         <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 mb-4">
           <h1 className="text-lg font-bold text-red-400">Project Not Found</h1>
           <p className="text-xs text-slate-400 mt-1">The requested project slug does not exist or has been unpublished.</p>
@@ -53,7 +53,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ slug:
   ].filter((img): img is string => !!img && img.trim() !== "");
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
+    <div className="inner-page min-h-screen bg-[#030712] text-slate-100 py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs text-slate-400 mb-8">

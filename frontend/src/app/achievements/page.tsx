@@ -82,7 +82,7 @@ export default function AchievementsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24">
+    <div className="inner-page min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">

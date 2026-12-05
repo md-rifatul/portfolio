@@ -21,6 +21,15 @@ export default function ProjectCardImage({
   );
   const [index, setIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(preference.matches);
+    updatePreference();
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
 
   const nextSlide = useCallback((e?: React.MouseEvent) => {
     if (e) {
@@ -48,22 +57,22 @@ export default function ProjectCardImage({
 
   // Automatic slide animation even when not hovered; pauses briefly when user hovers or interacts
   useEffect(() => {
-    if (images.length <= 1 || isPaused) return;
+    if (images.length <= 1 || isPaused || reducedMotion) return;
 
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
     }, autoPlayInterval);
 
     return () => clearInterval(interval);
-  }, [images.length, isPaused, autoPlayInterval]);
+  }, [images.length, isPaused, reducedMotion, autoPlayInterval]);
 
   if (images.length === 0) {
     return (
-      <div className="relative h-60 sm:h-64 w-full bg-gradient-to-br from-slate-900 via-[#0a101f] to-slate-950 flex flex-col items-center justify-center border-b border-slate-800/80">
-        <div className="rounded-2xl bg-slate-900/80 p-3.5 border border-slate-800 text-slate-600">
+      <div className="project-preview-empty">
+        <div className="project-preview-icon">
           <Code2 className="h-8 w-8 text-slate-500" />
         </div>
-        <span className="text-[11px] font-medium text-slate-500 mt-2">Architecture Preview</span>
+        <span>Project preview unavailable</span>
       </div>
     );
   }
@@ -113,7 +122,7 @@ export default function ProjectCardImage({
             type="button"
             onClick={prevSlide}
             aria-label="Previous screenshot"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-1.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-0 group-hover/slider:opacity-100 hover:scale-110 shadow-lg"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-3.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 sm:focus-visible:opacity-100 hover:scale-110 shadow-lg"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -121,7 +130,7 @@ export default function ProjectCardImage({
             type="button"
             onClick={nextSlide}
             aria-label="Next screenshot"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-1.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-0 group-hover/slider:opacity-100 hover:scale-110 shadow-lg"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-3.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 sm:focus-visible:opacity-100 hover:scale-110 shadow-lg"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

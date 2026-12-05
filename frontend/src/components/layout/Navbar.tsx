@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { Menu, X, Sparkles, Command } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Command, Menu, X } from "lucide-react";
 import { portfolioService } from "@/services/portfolioService";
 import { Profile } from "@/types/api";
 import CommandPalette from "@/components/CommandPalette";
@@ -15,8 +15,7 @@ const navItems = [
   { label: "Projects", href: "/projects", hash: "/#projects" },
   { label: "Skills", href: "/skills", hash: "/#skills" },
   { label: "Achievements", href: "/achievements", hash: "/#achievements" },
-  { label: "Blog", href: "/blog", hash: "/#writing" },
-  { label: "Contact", href: "/contact", hash: "/#contact" },
+  { label: "Writing", href: "/blog", hash: "/#writing" },
 ];
 
 export default function Navbar() {
@@ -24,142 +23,199 @@ export default function Navbar() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const mobileDialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    portfolioService
-      .getProfile()
-      .then(setProfile)
-      .catch(() => {});
+    portfolioService.getProfile().then(setProfile).catch(() => {});
   }, []);
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Hide public navbar on admin pages
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    firstMenuLinkRef.current?.focus();
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const focusableItems = mobileDialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])',
+        );
+        if (!focusableItems?.length) return;
+
+        const firstItem = focusableItems[0];
+        const lastItem = focusableItems[focusableItems.length - 1];
+        if (event.shiftKey && document.activeElement === firstItem) {
+          event.preventDefault();
+          lastItem.focus();
+        } else if (!event.shiftKey && document.activeElement === lastItem) {
+          event.preventDefault();
+          firstItem.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileOpen]);
+
   if (pathname?.startsWith("/admin")) return null;
 
-  // Derive initials from profile name
-  const initials = profile?.name
-    ? profile.name
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((n) => n[0].toUpperCase())
-        .join("")
-    : "RI";
+  const name = profile?.name || "Md. Rifatul Islam";
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+  const homeHref = (href: string, hash: string) => (pathname === "/" ? hash : href);
 
   return (
     <>
-      <header className="fixed top-4 left-0 right-0 z-50 flex justify-center pointer-events-none px-3 sm:px-4">
-        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 rounded-full border border-slate-800/80 bg-[#070b14]/85 backdrop-blur-xl px-2.5 py-1.5 shadow-2xl shadow-black/80">
-          {/* Logo / Initials */}
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-5 lg:px-8">
+        <div className="pointer-events-auto mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-3 rounded-full border border-[#dcd9cc] bg-[#f4f2e9]/95 px-3 shadow-[0_12px_40px_-22px_rgba(28,33,22,0.45)] backdrop-blur-xl sm:h-16 sm:px-5">
           <Link
             href="/"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-xs font-bold hover:scale-105 hover:bg-emerald-500 hover:text-slate-950 transition-all duration-200"
-            title={profile?.name || "Portfolio"}
+            className="group flex min-w-0 items-center gap-2.5 rounded-full text-[#20241d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#97b94d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f2e9]"
+            title={name}
+            aria-label={`${name}, home`}
           >
-            {initials}
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#20241d] text-[11px] font-semibold tracking-[0.08em] text-[#eff5d2] transition-colors duration-200 group-hover:bg-[#78983c]">
+              {initials || "RI"}
+            </span>
+            <span className="hidden max-w-[11rem] truncate text-sm font-semibold tracking-[-0.035em] sm:block">
+              {name}
+            </span>
           </Link>
 
-          <div className="hidden md:block w-[1px] h-4 bg-slate-800 mx-1" />
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
-                  href={pathname === "/" ? item.hash : item.href}
-                  className={`inline-flex items-center px-3 py-1.5 text-xs font-mono rounded-full transition-all duration-200 ${
+                  href={homeHref(item.href, item.hash)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`rounded-full px-2.5 py-2 text-[11px] font-medium transition-colors duration-200 xl:px-3 xl:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] ${
                     isActive
-                      ? "bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/80"
+                      ? "bg-[#e6e9d7] text-[#364424]"
+                      : "text-[#686d5e] hover:bg-[#eae9df] hover:text-[#20241d]"
                   }`}
                 >
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="w-[1px] h-4 bg-slate-800 mx-1" />
-
-          {/* Command Palette Trigger */}
-          <button
-            onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-1.5 rounded-full bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-xs font-mono text-slate-300 hover:text-white hover:border-emerald-500/40 hover:bg-slate-800 transition shadow-sm cursor-pointer"
-            title="Search & Quick Actions (⌘K)"
-          >
-            <Command className="h-3 w-3 text-emerald-400" />
-            <span className="hidden sm:inline text-[10px] text-slate-400">⌘K</span>
-          </button>
-
-          {/* Mobile hamburger trigger */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition cursor-pointer"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Menu Overlay */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-2xl pt-24 px-6 pb-8 flex flex-col justify-between md:hidden animate-in fade-in duration-200">
-          <div className="space-y-2">
-            <div className="text-[11px] font-mono text-emerald-400 uppercase tracking-widest px-3 mb-3">
-              Navigation Menu
-            </div>
-            {navItems.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={pathname === "/" ? item.hash : item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-mono transition ${
-                    isActive
-                      ? "bg-emerald-500 text-slate-950 font-bold"
-                      : "text-slate-300 hover:bg-slate-900 hover:text-white border border-slate-900"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <span className="text-xs">→</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="space-y-3 pt-6 border-t border-slate-800/80">
+          <div className="flex shrink-0 items-center gap-2">
             <button
-              onClick={() => {
-                setMobileOpen(false);
-                setIsCommandOpen(true);
-              }}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900 py-3 text-xs font-mono text-slate-200"
+              type="button"
+              onClick={() => setIsCommandOpen(true)}
+              className="hidden h-11 items-center gap-2 rounded-full border border-[#dedccf] bg-white/60 px-3 text-[#53584c] transition-colors hover:border-[#bbc69c] hover:bg-white hover:text-[#20241d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] sm:flex"
+              title="Search and quick actions (⌘K)"
+              aria-label="Open search and quick actions"
             >
-              <Command className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Search & Quick Jump (⌘K)</span>
+              <Command className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="text-[10px] font-medium">⌘K</span>
             </button>
 
             <Link
-              href="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-emerald-500/20"
+              href={pathname === "/" ? "/#contact" : "/contact"}
+              className="hidden h-11 items-center gap-1.5 rounded-full bg-[#cce879] px-4 text-xs font-semibold text-[#20241d] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#d8f18f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d8736] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4f2e9] sm:inline-flex"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Get in Touch</span>
+              Let&apos;s talk <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#dedccf] bg-white/60 text-[#30352a] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] lg:hidden"
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
+            >
+              {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {mobileOpen && (
+        <div
+          id="mobile-navigation"
+          ref={mobileDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          className="fixed inset-0 z-40 flex flex-col justify-between bg-[#f4f2e9] px-5 pb-7 pt-24 text-[#20241d] lg:hidden sm:px-8 sm:pt-28"
+        >
+          <nav aria-label="Mobile navigation" className="mx-auto w-full max-w-lg">
+            <p className="mb-4 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#858a78]">
+              Navigate
+            </p>
+            <div className="grid gap-1">
+              {navItems.map((item, index) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    ref={index === 0 ? firstMenuLinkRef : undefined}
+                    href={homeHref(item.href, item.hash)}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex min-h-12 items-center justify-between rounded-xl px-3 text-base font-medium tracking-[-0.03em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844] ${
+                      isActive ? "bg-[#e6e9d7] text-[#364424]" : "text-[#51564a] hover:bg-[#ebe9df] hover:text-[#20241d]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="h-4 w-4 text-[#858a78]" aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+
+          <div className="mx-auto w-full max-w-lg border-t border-[#dfddcf] pt-5">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setIsCommandOpen(true);
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#d9d7ca] px-4 text-xs font-medium text-[#4d5345] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#88a844]"
+              >
+                <Command className="h-3.5 w-3.5" aria-hidden="true" /> Search
+              </button>
+              <Link
+                href={pathname === "/" ? "/#contact" : "/contact"}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[#cce879] px-4 text-xs font-semibold text-[#20241d] transition-colors hover:bg-[#d8f18f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6d8736]"
+              >
+                Contact <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Command Palette Modal */}
       <CommandPalette
         isOpen={isCommandOpen}
         onClose={() => setIsCommandOpen(false)}

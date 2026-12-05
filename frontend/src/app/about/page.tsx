@@ -24,7 +24,7 @@ export default function AboutPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-8">
+      <div className="inner-page min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-8">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400" />
           <p className="text-xs font-semibold text-slate-400">Loading professional profile...</p>
@@ -37,7 +37,7 @@ export default function AboutPage() {
   const title = profile?.title || "";
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 py-16">
+    <div className="inner-page min-h-screen bg-[#030712] text-slate-100 py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">

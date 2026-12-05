@@ -62,7 +62,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-12">
+      <div className="inner-page min-h-screen bg-[#030712] text-slate-400 flex flex-col items-center justify-center p-12">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-400 mb-3" />
         <p className="text-xs font-mono font-semibold text-slate-400">Loading engineering article...</p>
       </div>
@@ -71,7 +71,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
 
   if (!post) {
     return (
-      <div className="min-h-screen bg-[#030712] text-slate-100 p-12 text-center flex flex-col items-center justify-center">
+      <div className="inner-page min-h-screen bg-[#030712] text-slate-100 p-12 text-center flex flex-col items-center justify-center">
         <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 mb-6 max-w-md">
           <h1 className="text-xl font-bold text-red-400">Article Not Found</h1>
           <p className="text-xs text-slate-400 mt-2">The requested article slug does not exist or has been modified.</p>
@@ -89,7 +89,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   const featuredUrl = post.featuredImageUrl ? resolveMediaUrl(post.featuredImageUrl) : "";
 
   return (
-    <article className="min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24 relative">
+    <article className="inner-page min-h-screen bg-[#030712] text-slate-100 py-16 sm:py-24 relative">
       {/* Top Reading Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-900/50">
         <div
