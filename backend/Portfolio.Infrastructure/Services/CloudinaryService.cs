@@ -19,7 +19,8 @@ namespace Portfolio.Infrastructure.Services
             var apiKey = configuration["Cloudinary:ApiKey"];
             var apiSecret = configuration["Cloudinary:ApiSecret"];
 
-            if (!string.IsNullOrEmpty(cloudName) && !string.IsNullOrEmpty(apiKey) && !string.IsNullOrEmpty(apiSecret))
+            if (!string.Equals(configuration["Storage:Provider"], "Local", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrEmpty(cloudName) && !string.IsNullOrEmpty(apiKey) && !string.IsNullOrEmpty(apiSecret))
             {
                 var account = new Account(cloudName, apiKey, apiSecret);
                 _cloudinary = new Cloudinary(account);
@@ -49,7 +50,7 @@ namespace Portfolio.Infrastructure.Services
                         await fileStream.CopyToAsync(localStream);
                     }
 
-                    var localUrl = $"http://localhost:5000/uploads/{uniqueName}";
+                    var localUrl = $"/uploads/{uniqueName}";
 
                     return new UploadImageResponse
                     {

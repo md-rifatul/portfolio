@@ -1,106 +1,41 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./redesign.css";
+import "./public-pages.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DynamicFavicon from "@/components/DynamicFavicon";
+import PortfolioEffects from "@/components/PortfolioEffects";
+import { getPublicHomepageConfig, getPublicHomepageVisibility, getPublicProfile } from "@/lib/public-data";
+import { resolveMediaUrl } from "@/lib/api-client";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const defaultAvatar = "https://rifatul.vercel.app/avatar.jpg";
-  let avatarUrl = defaultAvatar;
-  let fullName = "Rifatul Islam";
-  let title = "Software Engineer & Full-Stack Developer";
-  let bio =
-    "Explore the portfolio, projects, software engineering insights, and tech stack of Rifatul Islam (.NET & Full-Stack Developer).";
-
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-    const res = await fetch(`${apiUrl}/profile`, { next: { revalidate: 60 } });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.fullName) fullName = data.fullName;
-      if (data?.title) title = data.title;
-      if (data?.bio) bio = data.bio;
-      if (data?.profileImageUrl && data.profileImageUrl.trim() !== "") {
-        avatarUrl = data.profileImageUrl.trim();
-      }
-    }
-  } catch {
-    // Graceful fallback to default values if API is temporarily unavailable
-  }
-
-  const metaTitle = `${fullName} — ${title}`;
-
+  const [profile, config] = await Promise.all([getPublicProfile(), getPublicHomepageConfig()]);
+  const name = profile?.name?.trim() || "Portfolio";
+  const title = [name, profile?.title?.trim()].filter(Boolean).join(" — ");
+  const description = profile?.shortBio?.trim() || undefined;
+  const image = profile?.profileImageUrl ? resolveMediaUrl(profile.profileImageUrl) : undefined;
+  const icon = config.customFaviconUrl ? resolveMediaUrl(config.customFaviconUrl) : image;
+  let siteUrl: URL;
+  try { siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || profile?.websiteUrl || "http://localhost:3000"); }
+  catch { siteUrl = new URL("http://localhost:3000"); }
   return {
-    metadataBase: new URL("https://rifatul.vercel.app"),
-    title: {
-      default: metaTitle,
-      template: `%s | ${fullName}`,
-    },
-    description: bio,
-    keywords: [
-      fullName,
-      "Software Engineer",
-      ".NET Developer",
-      "ASP.NET Core",
-      "Clean Architecture",
-      "Full Stack Developer",
-      "Next.js Portfolio",
-      "React",
-      "TypeScript",
-    ],
-    authors: [{ name: fullName, url: "https://rifatul.vercel.app" }],
-    creator: fullName,
-    publisher: fullName,
-    alternates: {
-      canonical: "https://rifatul.vercel.app",
-    },
-    openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: "https://rifatul.vercel.app",
-      siteName: `${fullName} Portfolio`,
-      title: metaTitle,
-      description: bio,
-      images: [
-        {
-          url: avatarUrl,
-          secureUrl: avatarUrl,
-          width: 800,
-          height: 800,
-          alt: `${fullName} - ${title}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: metaTitle,
-      description: bio,
-      images: [avatarUrl],
-      creator: "@mdrifatulislam",
-    },
-    icons: {
-      icon: [
-        { url: avatarUrl },
-      ],
-      apple: avatarUrl,
-      shortcut: avatarUrl,
-    },
+    metadataBase: siteUrl, title: { default: title, template: `%s | ${name}` }, description,
+    authors: profile?.name ? [{ name }] : undefined,
+    openGraph: { type: "website", siteName: name, title, description, ...(image ? { images: [{ url: image, alt: name }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
+    ...(icon ? { icons: { icon, apple: icon } } : {}),
   };
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="font-sans bg-[#f4f2eb] text-[#18221f] antialiased min-h-screen flex flex-col relative">
-        <DynamicFavicon />
-        <Navbar />
-        <main className="flex-1 relative z-10">{children}</main>
-        <Footer />
-      </body>
-    </html>
-  );
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [profile, config] = await Promise.all([getPublicProfile(), getPublicHomepageConfig()]);
+  const navigationConfig = await getPublicHomepageVisibility(config, profile);
+  return <html lang="en" data-scroll-behavior="smooth"><body className="min-h-screen flex flex-col antialiased">
+    <DynamicFavicon profile={profile} initialConfig={config} />
+    <PortfolioEffects />
+    <Navbar profile={profile} config={navigationConfig} />
+    <main id="main-content" className="flex-1 min-w-0">{children}</main>
+    <Footer profile={profile} config={navigationConfig} />
+  </body></html>;
 }

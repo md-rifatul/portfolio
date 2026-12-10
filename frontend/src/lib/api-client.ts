@@ -1,30 +1,51 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function responseError(response: Response, fallback: string): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => null);
+  if (!body || typeof body !== "object") return new ApiError(fallback, response.status);
+  const error = body as Record<string, unknown>;
+  const validation = error.errors && typeof error.errors === "object"
+    ? Object.values(error.errors).flatMap((messages) => Array.isArray(messages) ? messages.filter((message): message is string => typeof message === "string") : [])
+    : [];
+  const message = validation.length ? [...new Set(validation)].join(" ")
+    : typeof error.message === "string" ? error.message
+    : typeof error.title === "string" ? error.title : fallback;
+  return new ApiError(message, response.status);
+}
+
 export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
   const token = typeof window !== "undefined" ? localStorage.getItem("admin_token") : null;
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(options.headers as Record<string, string>),
-  };
+  const headers = new Headers(options.headers);
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   try {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
       ...options,
       headers,
     });
 
     if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.message || `Request failed with status ${res.status}`);
+      throw await responseError(res, `Request failed with status ${res.status}`);
     }
 
     if (res.status === 204) {
@@ -32,13 +53,12 @@ export async function fetchApi<T>(
     }
 
     return (await res.json()) as T;
-  } catch (err: any) {
-    if (err.name === "TypeError" || err.message === "Failed to fetch") {
-      throw new Error(
-        "Unable to connect to ASP.NET Core API server at " +
-          API_BASE_URL +
-          ". Please ensure the backend is running (dotnet run --project backend/Portfolio.API)."
-      );
+  } catch (err: unknown) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      throw new Error("The request took too long. Please try again.");
+    }
+    if (err instanceof TypeError) {
+      throw new Error("Unable to connect right now. Please try again shortly.");
     }
     console.error(`API Error on [${endpoint}]:`, err);
     throw err;
@@ -53,6 +73,7 @@ export async function uploadFileApi(file: File): Promise<{ success: boolean; url
   try {
     const res = await fetch(`${API_BASE_URL}/upload`, {
       method: "POST",
+      signal: AbortSignal.timeout(60000),
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
@@ -60,14 +81,16 @@ export async function uploadFileApi(file: File): Promise<{ success: boolean; url
     });
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || "Image upload failed");
+      throw await responseError(res, "File upload failed. Please try again.");
     }
 
     return await res.json();
-  } catch (err: any) {
-    if (err.name === "TypeError" || err.message === "Failed to fetch") {
-      throw new Error("Unable to connect to ASP.NET Core API server. Please ensure the backend server is running.");
+  } catch (err: unknown) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      throw new Error("The upload took too long. Please try again.");
+    }
+    if (err instanceof TypeError) {
+      throw new Error("Unable to upload right now. Please try again shortly.");
     }
     throw err;
   }

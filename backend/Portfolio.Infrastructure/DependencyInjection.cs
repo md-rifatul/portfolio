@@ -17,14 +17,22 @@ namespace Portfolio.Infrastructure
     {
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure PostgreSQL Database (Supports Neon postgresql:// URI format & ADO.NET format)
-            var rawConnectionString = configuration.GetConnectionString("DefaultConnection") 
-                ?? "Host=localhost;Database=portfoliodb;Username=postgres;Password=postgres";
-
-            var connectionString = FormatConnectionString(rawConnectionString);
-
-            services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseNpgsql(connectionString));
+            // SQLite is opt-in for a persistent local CMS; deployments keep PostgreSQL.
+            var provider = configuration["Database:Provider"] ?? "PostgreSQL";
+            var rawConnectionString = configuration.GetConnectionString("DefaultConnection");
+            if (provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(rawConnectionString))
+                    throw new InvalidOperationException("A SQLite database file must be configured in ConnectionStrings:DefaultConnection.");
+                services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(rawConnectionString));
+            }
+            else if (provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = FormatConnectionString(rawConnectionString
+                    ?? "Host=localhost;Database=portfoliodb;Username=postgres;Password=postgres");
+                services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
+            }
+            else throw new InvalidOperationException("Database:Provider must be PostgreSQL or Sqlite.");
 
             // Configure Identity
             services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -76,6 +84,7 @@ namespace Portfolio.Infrastructure
             services.AddScoped<IBlogService, BlogService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IHomepageSettingsService, HomepageSettingsService>();
 
             return services;
         }

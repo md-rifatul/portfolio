@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Code2, Images, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, type MouseEvent } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { resolveMediaUrl } from "@/lib/api-client";
 
 interface ProjectCardImageProps {
   thumbnailUrl?: string;
@@ -10,149 +11,32 @@ interface ProjectCardImageProps {
   autoPlayInterval?: number;
 }
 
-export default function ProjectCardImage({
-  thumbnailUrl,
-  imageUrls = [],
-  title,
-  autoPlayInterval = 3200,
-}: ProjectCardImageProps) {
-  const images = [thumbnailUrl, ...imageUrls].filter(
-    (img): img is string => !!img && img.trim() !== ""
-  );
+export default function ProjectCardImage({ thumbnailUrl, imageUrls = [], title }: ProjectCardImageProps) {
+  const images = [...new Set([thumbnailUrl, ...imageUrls].filter((url): url is string => Boolean(url?.trim())))];
   const [index, setIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setReducedMotion(preference.matches);
-    updatePreference();
-    preference.addEventListener("change", updatePreference);
-    return () => preference.removeEventListener("change", updatePreference);
-  }, []);
-
-  const nextSlide = useCallback((e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    setIndex((prev) => (prev + 1) % images.length);
-  }, [images.length]);
-
-  const prevSlide = useCallback((e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    setIndex((prev) => (prev - 1 + images.length) % images.length);
-  }, [images.length]);
-
-  const goToSlide = (slideIndex: number, e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-      e.preventDefault();
-    }
-    setIndex(slideIndex);
+  const [failedUrl, setFailedUrl] = useState("");
+  const currentImage = images[index % Math.max(images.length, 1)];
+  if (!currentImage) return null;
+  const changeImage = (direction: number, event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setIndex((current) => (current + direction + images.length) % images.length);
   };
 
-  // Automatic slide animation even when not hovered; pauses briefly when user hovers or interacts
-  useEffect(() => {
-    if (images.length <= 1 || isPaused || reducedMotion) return;
-
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % images.length);
-    }, autoPlayInterval);
-
-    return () => clearInterval(interval);
-  }, [images.length, isPaused, reducedMotion, autoPlayInterval]);
-
-  if (images.length === 0) {
-    return (
-      <div className="project-preview-empty">
-        <div className="project-preview-icon">
-          <Code2 className="h-8 w-8 text-slate-500" />
-        </div>
-        <span>Project preview unavailable</span>
-      </div>
-    );
-  }
-
   return (
-    <div
-      className="relative h-60 sm:h-64 w-full overflow-hidden bg-slate-950 select-none group/slider"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      {/* Stacked Images for Smooth Crossfade & Subtle Zoom Animation */}
-      {images.map((img, i) => (
-        <div
-          key={img + i}
-          className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-            i === index
-              ? "opacity-100 scale-100 z-10"
-              : "opacity-0 scale-105 pointer-events-none z-0"
-          }`}
-        >
-          <img
-            src={img}
-            alt={`${title} - preview ${i + 1}`}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            loading={i === 0 ? "eager" : "lazy"}
-          />
-        </div>
-      ))}
-
-      {/* Ambient gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-transparent to-black/30 pointer-events-none z-10" />
-
-      {/* Counter Badge */}
-      {images.length > 1 && (
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full bg-slate-950/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 border border-slate-800/80 backdrop-blur-md shadow-md">
-          <Images className="h-3 w-3" />
-          <span>
-            {index + 1}/{images.length}
-          </span>
-        </div>
+    <div className={currentImage !== failedUrl ? "project-card-preview relative aspect-[16/10] w-full overflow-hidden bg-[#f0eee9]" : "relative w-full border-b border-stone-200 bg-stone-50 px-5 py-7 text-center text-sm text-stone-600"}>
+      {currentImage && currentImage !== failedUrl ? (
+        // CMS images can come from arbitrary storage providers; reserve space and load only the selected screenshot.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={currentImage} src={resolveMediaUrl(currentImage)} alt={title + " — screenshot " + (index + 1)} width={960} height={600} loading="lazy" decoding="async" onError={() => setFailedUrl(currentImage)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
+      ) : (
+        <p role="status">This screenshot could not be loaded.</p>
       )}
-
-      {/* Prev / Next controls on hover */}
       {images.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prevSlide}
-            aria-label="Previous screenshot"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-3.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 sm:focus-visible:opacity-100 hover:scale-110 shadow-lg"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            aria-label="Next screenshot"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 rounded-full bg-slate-950/80 p-3.5 text-slate-300 hover:text-white hover:bg-emerald-500 hover:text-slate-950 border border-slate-800/80 backdrop-blur-md transition-all duration-200 opacity-100 sm:opacity-0 sm:group-hover/slider:opacity-100 sm:focus-visible:opacity-100 hover:scale-110 shadow-lg"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </>
-      )}
-
-      {/* Bottom Animated Pagination Indicator Pills */}
-      {images.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-1.5 backdrop-blur-md border border-slate-800/80 shadow-md">
-          {images.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={(e) => goToSlide(i, e)}
-              aria-label={`Go to slide ${i + 1}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === index
-                  ? "w-5 bg-gradient-to-r from-emerald-400 to-teal-300 shadow-sm shadow-emerald-500/50"
-                  : "w-1.5 bg-slate-600 hover:bg-slate-400"
-              }`}
-            />
-          ))}
+        <div className={`${currentImage !== failedUrl ? "absolute bottom-3 right-3" : "relative mx-auto mt-3 w-fit"} flex items-center gap-1 rounded-full border border-black/5 bg-white/95 p-1 text-[#202522] shadow-sm`}>
+          <button type="button" onClick={(event) => changeImage(-1, event)} aria-label={"Previous screenshot of " + title} className="grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-[#f3eee8]"><ChevronLeft size={16} /></button>
+          <span className="min-w-9 text-center font-mono text-[10px]" aria-live="polite">{index + 1} / {images.length}</span>
+          <button type="button" onClick={(event) => changeImage(1, event)} aria-label={"Next screenshot of " + title} className="grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-[#f3eee8]"><ChevronRight size={16} /></button>
         </div>
       )}
     </div>

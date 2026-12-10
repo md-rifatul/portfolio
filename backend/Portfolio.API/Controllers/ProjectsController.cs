@@ -37,7 +37,7 @@ namespace Portfolio.API.Controllers
         public async Task<IActionResult> GetBySlug(string slug)
         {
             var project = await _projectService.GetProjectBySlugAsync(slug);
-            if (project == null) return NotFound();
+            if (project == null || !project.IsPublished) return NotFound();
             return Ok(project);
         }
 

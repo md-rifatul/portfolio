@@ -27,10 +27,18 @@ namespace Portfolio.Infrastructure.Persistence
         public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
         public DbSet<BlogPostTag> BlogPostTags => Set<BlogPostTag>();
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+        public DbSet<HomepageSettings> HomepageSettings => Set<HomepageSettings>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<HomepageSettings>(settings =>
+            {
+                settings.Property(s => s.Id).ValueGeneratedNever();
+                settings.Property(s => s.ConfigurationJson).IsRequired();
+                settings.ToTable("HomepageSettings", table => table.HasCheckConstraint("CK_HomepageSettings_Singleton", "\"Id\" = 1"));
+            });
 
             // Project ImageUrls JSON serialization
             builder.Entity<Project>()

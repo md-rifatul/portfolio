@@ -57,7 +57,7 @@ namespace Portfolio.API.Controllers
                         await file.CopyToAsync(fileStream);
                     }
 
-                    var pdfUrl = $"{Request.Scheme}://{Request.Host.Value}/uploads/resumes/{uniqueFileName}";
+                    var pdfUrl = $"/uploads/resumes/{uniqueFileName}";
 
                     return Ok(new UploadImageResponse
                     {

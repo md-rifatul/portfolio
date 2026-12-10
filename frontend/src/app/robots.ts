@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin/", "/api/"],
     },
-    sitemap: "https://rifatul.vercel.app/sitemap.xml",
+    ...(process.env.NEXT_PUBLIC_SITE_URL ? { sitemap: `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/sitemap.xml` } : {}),
   };
 }

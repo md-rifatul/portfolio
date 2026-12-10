@@ -49,12 +49,12 @@ export const portfolioService = {
       method: "DELETE",
     }),
   createSkill: (data: { categoryId: string; name: string; proficiency: number; displayOrder: number }) =>
-    fetchApi<any>("/skills", {
+    fetchApi<unknown>("/skills", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateSkill: (id: string, data: any) =>
-    fetchApi<any>(`/skills/${id}`, {
+  updateSkill: (id: string, data: unknown) =>
+    fetchApi<unknown>(`/skills/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
     }),
@@ -67,12 +67,12 @@ export const portfolioService = {
   getProjects: (featured = false) => fetchApi<Project[]>(`/projects${featured ? "?featured=true" : ""}`),
   getAdminProjects: () => fetchApi<Project[]>("/projects/admin"),
   getProjectBySlug: (slug: string) => fetchApi<Project>(`/projects/${slug}`),
-  createProject: (data: any) =>
+  createProject: (data: unknown) =>
     fetchApi<Project>("/projects", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateProject: (id: string, data: any) =>
+  updateProject: (id: string, data: unknown) =>
     fetchApi<Project>(`/projects/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -84,12 +84,12 @@ export const portfolioService = {
 
   // Achievements
   getAchievements: () => fetchApi<Achievement[]>("/achievements"),
-  createAchievement: (data: any) =>
+  createAchievement: (data: unknown) =>
     fetchApi<Achievement>("/achievements", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateAchievement: (id: string, data: any) =>
+  updateAchievement: (id: string, data: unknown) =>
     fetchApi<Achievement>(`/achievements/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -101,12 +101,12 @@ export const portfolioService = {
 
   // Experiences
   getExperiences: () => fetchApi<Experience[]>("/experiences"),
-  createExperience: (data: any) =>
+  createExperience: (data: unknown) =>
     fetchApi<Experience>("/experiences", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateExperience: (id: string, data: any) =>
+  updateExperience: (id: string, data: unknown) =>
     fetchApi<Experience>(`/experiences/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -118,12 +118,12 @@ export const portfolioService = {
 
   // Education
   getEducation: () => fetchApi<Education[]>("/education"),
-  createEducation: (data: any) =>
+  createEducation: (data: unknown) =>
     fetchApi<Education>("/education", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateEducation: (id: string, data: any) =>
+  updateEducation: (id: string, data: unknown) =>
     fetchApi<Education>(`/education/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -143,12 +143,12 @@ export const portfolioService = {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  createBlogPost: (data: any) =>
+  createBlogPost: (data: unknown) =>
     fetchApi<BlogPost>("/blog", {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateBlogPost: (id: string, data: any) =>
+  updateBlogPost: (id: string, data: unknown) =>
     fetchApi<BlogPost>(`/blog/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),
@@ -166,7 +166,7 @@ export const portfolioService = {
     }),
   getMessages: () => fetchApi<ContactMessage[]>("/contact"),
   markMessageRead: (id: string) =>
-    fetchApi<any>(`/contact/${id}/read`, {
+    fetchApi<unknown>(`/contact/${id}/read`, {
       method: "PATCH",
     }),
   deleteMessage: (id: string) =>

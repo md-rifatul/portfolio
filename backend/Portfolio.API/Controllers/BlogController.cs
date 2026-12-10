@@ -37,7 +37,7 @@ namespace Portfolio.API.Controllers
         public async Task<IActionResult> GetPostBySlug(string slug)
         {
             var post = await _blogService.GetPostBySlugAsync(slug);
-            if (post == null) return NotFound();
+            if (post == null || !post.IsPublished) return NotFound();
             return Ok(post);
         }
 

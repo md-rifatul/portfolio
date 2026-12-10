@@ -13,12 +13,15 @@ namespace Portfolio.Infrastructure.Persistence
     {
         public static async Task SeedAsync(ApplicationDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
         {
-            try
+            if (context.Database.IsNpgsql())
             {
+                try
+                {
                 await context.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Projects"" ADD COLUMN IF NOT EXISTS ""ImageUrls"" text NOT NULL DEFAULT '[]';");
                 await context.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""BlogPosts"" ADD COLUMN IF NOT EXISTS ""ImageUrls"" text NOT NULL DEFAULT '[]';");
+                }
+                catch { }
             }
-            catch { }
 
             // Seed Admin Role & User
             if (!await roleManager.RoleExistsAsync("Admin"))
@@ -35,20 +38,10 @@ namespace Portfolio.Infrastructure.Persistence
                     UserName = adminEmail,
                     Email = adminEmail,
                     EmailConfirmed = true,
-                    FullName = "Md. Rifatul Islam"
+                    FullName = "Administrator"
                 };
                 var createResult = await userManager.CreateAsync(adminUser, "Admin@12345!");
                 if (createResult.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(adminUser, "Admin");
-                }
-            }
-            else
-            {
-                // Reset password if user already exists
-                var token = await userManager.GeneratePasswordResetTokenAsync(adminUser);
-                await userManager.ResetPasswordAsync(adminUser, token, "Admin@12345!");
-                if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
                 {
                     await userManager.AddToRoleAsync(adminUser, "Admin");
                 }

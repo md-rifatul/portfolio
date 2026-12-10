@@ -3,107 +3,26 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Layers3, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { portfolioService } from "@/services/portfolioService";
-import { ShieldCheck, Lock, Mail, AlertCircle, ArrowLeft } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (loading) return;
+    setLoading(true); setError("");
     try {
-      const res = await portfolioService.login({ email, password });
-      if (res.token) {
-        localStorage.setItem("admin_token", res.token);
-        router.push("/admin");
-      } else {
-        setError(res.message || "Invalid credentials.");
-      }
-    } catch (err: any) {
-      setError(err.message || "Authentication failed. Please verify API backend is running.");
-    } finally {
-      setLoading(false);
-    }
+      const result = await portfolioService.login({ email:email.trim(), password });
+      if (result.token) { localStorage.setItem("admin_token", result.token); router.replace("/admin"); }
+      else setError(result.message || "That email and password don’t match. Please try again.");
+    } catch (error) { setError(error instanceof Error ? error.message : "We couldn’t sign you in. Please try again."); }
+    finally { setLoading(false); }
   };
-
-  return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col items-center justify-center p-4 relative">
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md rounded-3xl border border-slate-800/80 bg-slate-900/60 p-8 sm:p-10 shadow-2xl backdrop-blur-2xl relative z-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-400 mb-6 transition"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Public Portfolio
-        </Link>
-
-        <div className="text-center mb-8">
-          <div className="inline-flex rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 p-3 text-slate-950 shadow-lg shadow-emerald-500/20 mb-3">
-            <ShieldCheck className="h-7 w-7" />
-          </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Admin CMS Portal</h1>
-          <p className="text-xs text-slate-400 mt-1">Authenticate to manage portfolio database & content</p>
-        </div>
-
-        {error && (
-          <div className="mb-6 flex items-center gap-2.5 rounded-2xl bg-red-500/10 border border-red-500/20 p-3.5 text-xs text-red-400 font-medium">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Administrator Email</label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                required
-                className="w-full rounded-2xl border border-slate-800 bg-slate-950/80 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                required
-                className="w-full rounded-2xl border border-slate-800 bg-slate-950/80 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 transition shadow-lg shadow-emerald-500/20 disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99] mt-2"
-          >
-            {loading ? "Authenticating session..." : "Sign In to Management Dashboard"}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+  return <div className="admin-login"><section className="admin-login-story"><Link href="/" className="admin-login-wordmark">Portfolio<span>.</span></Link><div className="admin-login-story-content"><p className="admin-eyebrow">A WORKSPACE FOR YOUR NEXT CHAPTER</p><h2>Good work<br />deserves a<br /><span>great story.</span></h2><p>Your ideas, your projects, your perspective. Bring it all together in a portfolio that feels like you.</p></div><span className="admin-login-story-footer">MADE WITH PURPOSE. MANAGED BY YOU.</span><span className="admin-login-decoration" aria-hidden="true"><Layers3 size={180} strokeWidth={.7} /></span></section><section className="admin-login-form-area"><div className="admin-login-form-card"><Link href="/" className="admin-login-back"><ArrowLeft size={13} />Back to portfolio</Link><span className="admin-login-icon"><ShieldCheck size={22} strokeWidth={1.5} /></span><h1>Welcome back<span className="admin-orange">.</span></h1><p className="admin-login-intro">Sign in to your workspace.<br />Your portfolio’s next chapter starts here.</p>{error && <div role="alert" id="login-error" className="admin-alert admin-alert-error">{error}</div>}<form onSubmit={handleLogin}><div><label htmlFor="admin-email">Email address</label><div className="admin-login-input"><Mail size={15} /><input id="admin-email" name="email" type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required disabled={loading} aria-describedby={error ? "login-error" : undefined} /></div></div><div><label htmlFor="admin-password">Password</label><div className="admin-login-input"><LockKeyhole size={15} /><input id="admin-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Your password" required disabled={loading} aria-describedby={error ? "login-error" : undefined} /><button type="button" onClick={() => setShowPassword(!showPassword)} className="admin-login-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={15} /> : <Eye size={15} />}</button></div></div><button type="submit" disabled={loading} className="admin-button admin-button-dark">{loading ? <><span className="admin-spinner" style={{width:14,height:14,borderTopColor:"#fff"}} />Signing in…</> : <>Sign in to workspace <ArrowRight size={16} /></>}</button></form><p className="admin-login-footnote"><LockKeyhole size={11} />A private space for your creative work.</p></div></section></div>;
 }
-

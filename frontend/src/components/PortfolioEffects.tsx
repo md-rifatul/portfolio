@@ -1,0 +1,61 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+
+export default function PortfolioEffects() {
+  const pathname = usePathname();
+  const progress = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (pathname.startsWith("/admin")) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const updateProgress = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const distance = document.documentElement.scrollHeight - window.innerHeight;
+        if (progress.current) progress.current.style.transform = `scaleX(${distance > 0 ? Math.min(1, window.scrollY / distance) : 0})`;
+        frame = 0;
+      });
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    const seen = new WeakSet<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (!reducedMotion.matches) {
+          const index = Array.from(entry.target.parentElement?.children || []).indexOf(entry.target);
+          entry.target.animate(
+            [{ opacity: 0, transform: "translateY(22px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 700, delay: Math.min(index * 65, 195), easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" },
+          );
+        }
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.08 });
+    const observeContent = () => {
+      document.querySelectorAll(".reveal").forEach(element => {
+        if (seen.has(element)) return;
+        seen.add(element);
+        observer.observe(element);
+      });
+      updateProgress();
+    };
+    observeContent();
+    const mutations = new MutationObserver(observeContent);
+    mutations.observe(document.getElementById("main-content") || document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, [pathname]);
+
+  return pathname.startsWith("/admin") ? null : <div className="reading-progress" ref={progress} aria-hidden="true" />;
+}

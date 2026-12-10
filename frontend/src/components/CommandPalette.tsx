@@ -15,7 +15,6 @@ import {
   ExternalLink,
   Download,
   X,
-  Sparkles,
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import { Profile } from "@/types/api";
@@ -50,13 +49,13 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
   if (!isOpen) return null;
 
   const navigationItems = [
-    { label: "About Biography", icon: User, href: "/about", description: "Personal background & architecture focus" },
-    { label: "Work Experience", icon: Briefcase, href: "/experience", description: "Career timeline & shipped software" },
+    { label: "About Biography", icon: User, href: "/about", description: "Profile and biography" },
+    { label: "Work Experience", icon: Briefcase, href: "/experience", description: "Professional timeline" },
     { label: "Education & Qualifications", icon: GraduationCap, href: "/education", description: "Academic qualifications & degrees" },
-    { label: "Featured Projects", icon: FolderGit2, href: "/projects", description: "Architected systems & code repos" },
-    { label: "Skills & Tech Stack", icon: Cpu, href: "/skills", description: "Technical competencies & proficiency" },
-    { label: "Achievements & Honors", icon: Award, href: "/achievements", description: "Competitive programming & awards" },
-    { label: "Blog & Articles", icon: BookOpen, href: "/blog", description: "Engineering articles & technical notes" },
+    { label: "Featured Projects", icon: FolderGit2, href: "/projects", description: "Published projects and repositories" },
+    { label: "Skills & Tech Stack", icon: Cpu, href: "/skills", description: "Tools and technologies by category" },
+    { label: "Achievements & Honors", icon: Award, href: "/achievements", description: "Published credentials and recognition" },
+    { label: "Blog & Articles", icon: BookOpen, href: "/blog", description: "Published articles" },
     { label: "Get in Touch / Contact", icon: Mail, href: "/contact", description: "Direct message & inquiry form" },
   ];
 
@@ -67,19 +66,19 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
             label: `Send Email (${profile.email})`,
             icon: Mail,
             action: () => {
-              window.location.href = `mailto:${profile.email}`;
+              window.location.assign(`mailto:${profile.email}`);
             },
             description: "Open default mail client",
           },
         ]
       : []),
-    {
+    ...(profile?.resumeUrl?.trim() ? [{
       label: "Download Resume / CV",
       icon: Download,
       action: () => {
         const link = document.createElement("a");
-        link.href = profile?.resumeUrl ? resolveMediaUrl(profile.resumeUrl) : "/cv.pdf";
-        link.download = "Md_Rifatul_Islam_CV.pdf";
+        link.href = resolveMediaUrl(profile.resumeUrl);
+        link.download = profile.name?.trim() ? `${profile.name.trim().replace(/\s+/g, "_")}_CV.pdf` : "CV.pdf";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         document.body.appendChild(link);
@@ -87,7 +86,7 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
         document.body.removeChild(link);
       },
       description: "Download or view latest PDF resume",
-    },
+    }] : []),
     ...(profile?.githubUrl
       ? [
           {
@@ -231,7 +230,7 @@ export default function CommandPalette({ isOpen, onClose, profile }: CommandPale
 
           {filteredNav.length === 0 && filteredActions.length === 0 && (
             <div className="p-8 text-center text-xs text-slate-500 font-mono">
-              No matching commands found for "{query}"
+              No matching commands found for &quot;{query}&quot;
             </div>
           )}
         </div>

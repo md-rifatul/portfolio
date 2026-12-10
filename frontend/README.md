@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio frontend
 
-## Getting Started
+Next.js 16 / React 19 portfolio with a matching responsive content dashboard.
 
-First, run the development server:
+## Run locally
 
-```bash
+Copy `.env.example` to `.env.local`, set your API URL, then run:
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the ASP.NET API separately from `backend/Portfolio.API`. Its configured database must be reachable. Use an isolated database for development tests.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Manage the homepage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sign in at `/admin/login` and open **Homepage** (`/admin/homepage`).
 
-## Learn More
+- In **Sections & content**, use the arrows to arrange all nine sections in the order you want visitors to read them.
+- Expand a section to edit its small heading, main heading, highlighted words and supporting text. New lines in the introduction headline are preserved. Empty introduction/about supporting text uses your profile biography.
+- Switch each homepage section on or off.
+- Set the display count for projects, experience, education, achievements, articles and skill categories from 0–24. Zero hides that collection.
+- Expand **Choose featured items**, select published content, and use the arrows to choose its order.
+- Leave the selection empty for automatic ordering. Projects prioritize featured status, then display order; other collections use the API's ordering.
+- **Publish changes** saves settings for all visitors. **Discard changes** restores the last save; **Reset** stages defaults until you publish.
+- Edit profile, portrait, CV and browser icon under **Profile**. Manage individual content in the relevant sidebar page.
+- In **Finishing touches**, set your availability indicator, availability message and the labels for the project and résumé buttons. The résumé button appears when your profile has a CV.
 
-To learn more about Next.js, take a look at the following resources:
+Settings use public `GET /api/settings/homepage` and Admin-authorized `PUT /api/settings/homepage`. PostgreSQL stores settings. Browser storage broadcasts updates between tabs; the API supplies settings for each fresh visitor. Deleted or unpublished selections never fall back to other, unselected content.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Loading and responsive behavior
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The homepage renders with server-fetched content, requests independent collections in parallel, and skips hidden collections. Request-scoped memoization shares profile/settings between metadata and layout. Only selected homepage items are serialized; full article/project bodies stay on detail pages.
 
-## Deploy on Vercel
+The local hero image uses Next.js image optimization with a responsive size and preload. CMS images load lazily with stable dimensions; galleries mount one screenshot at a time and have manual controls. The CV preview loads on demand. System fonts avoid external font requests. Navigation, cards, forms, galleries and the dashboard adapt to phones, tablets and desktops, with reduced-motion support and keyboard focus handling. Scroll reveals run once per element, floating details use lightweight CSS animation, and a reading indicator tracks page progress. Public content remains visible when JavaScript or animation support is unavailable.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Public project and article detail endpoints return 404 for unpublished content, including when a draft slug is known. Network failures have retry states, and contact/API validation errors preserve useful messages.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Verify
+
+```sh
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+The Node-native selection tests require Node.js 22.18 or newer (Node.js 24 is recommended). Backend tests include independent visitor reads and Admin JWT authorization. From the repository root:
+
+```sh
+dotnet test backend/Portfolio.Tests
+```
+
+## Deploy
+
+Deploy the backend and its `AddHomepageSettings` EF migration before the frontend. The API normally applies migrations on startup; follow your deployment's database migration process when startup migration privileges are restricted. No existing portfolio content is deleted by this migration.
+
+Set `NEXT_PUBLIC_API_URL` to the public API URL and `NEXT_PUBLIC_SITE_URL` to your portfolio domain before building. Set optional server-only `API_URL` when Next.js needs an internal API address. Save a homepage change and verify it in another browser after deployment.
