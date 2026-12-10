@@ -102,7 +102,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
         />
       </div>
 
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="site-wrap">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs font-mono text-stone-600 mb-8 overflow-hidden">
           <Link
@@ -198,7 +198,7 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
 
         {/* Article Body with High-Fidelity Markdown Rendering */}
         <div className="rounded-3xl border border-stone-200 bg-gradient-to-b from-white to-white p-6 sm:p-10 lg:p-12 shadow-sm mt-8">
-          <MarkdownRenderer content={post.content} />
+          <div className="detail-reading-body"><MarkdownRenderer content={post.content} /></div>
         </div>
 
         {/* Article Footer & Author Card */}

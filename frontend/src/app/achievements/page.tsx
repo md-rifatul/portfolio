@@ -74,7 +74,7 @@ export default function AchievementsPage() {
 
   return (
     <div className="inner-page min-h-screen bg-[#faf8f5] text-stone-900 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="site-wrap">
         {/* Header Section */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-1.5 text-xs font-mono font-semibold text-[#b75a2b] mb-4 shadow-sm">

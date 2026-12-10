@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./redesign.css";
 import "./public-pages.css";
+import "./collection-pages.css";
+import "./writing-page.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DynamicFavicon from "@/components/DynamicFavicon";

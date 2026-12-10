@@ -62,7 +62,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="inner-page min-h-screen bg-[#faf8f5] text-stone-900 py-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="site-wrap">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs text-stone-600 mb-8">
           <Link href="/projects" className="hover:text-[#b75a2b] transition-colors inline-flex items-center gap-1.5 font-medium">
@@ -140,7 +140,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ slug:
         )}
 
         {/* Project Description & Highlights */}
-        <div className="mt-8 rounded-3xl border border-stone-200 bg-white p-8 sm:p-10 space-y-8 shadow-sm">
+        <div className="project-detail-copy mt-8 rounded-3xl border border-stone-200 bg-white p-8 sm:p-10 space-y-8 shadow-sm">
           <div>
             <h2 className="text-xl font-bold text-[#202522] mb-3 flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-[#b75a2b]" /> Overview & Purpose

@@ -22,7 +22,7 @@ export default function SkillsPage() {
 
   const filtered = activeCategory === "all" ? categories : categories.filter(category => category.id === activeCategory);
   return <div className="inner-page"><div className="site-wrap">
-    <div className="secondary-page-heading"><p className="section-eyebrow"><span />Toolkit</p><h1>Skills & technologies</h1></div>
+    <div className="secondary-page-heading"><p className="section-eyebrow"><span />Toolkit</p><h1>Skills & technologies</h1><p className="secondary-page-description">The languages, frameworks, and tools I work with.</p></div>
     {categories.length > 0 && <div className="secondary-skill-filters" aria-label="Filter skills by category">
       <button type="button" aria-pressed={activeCategory === "all"} onClick={() => setActiveCategory("all")}>All categories</button>
       {categories.map(category => <button type="button" key={category.id} aria-pressed={activeCategory === category.id} onClick={() => setActiveCategory(category.id)}>{category.name}</button>)}
