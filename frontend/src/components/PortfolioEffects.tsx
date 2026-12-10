@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ArrowUp } from "lucide-react";
 
 export default function PortfolioEffects() {
   const pathname = usePathname();
   const progress = useRef<HTMLDivElement>(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     if (pathname.startsWith("/admin")) return;
@@ -16,6 +18,7 @@ export default function PortfolioEffects() {
       frame = window.requestAnimationFrame(() => {
         const distance = document.documentElement.scrollHeight - window.innerHeight;
         if (progress.current) progress.current.style.transform = `scaleX(${distance > 0 ? Math.min(1, window.scrollY / distance) : 0})`;
+        setShowBackToTop(window.scrollY > 240);
         frame = 0;
       });
     };
@@ -57,5 +60,25 @@ export default function PortfolioEffects() {
     };
   }, [pathname]);
 
-  return pathname.startsWith("/admin") ? null : <div className="reading-progress" ref={progress} aria-hidden="true" />;
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+
+  return pathname.startsWith("/admin") ? null : <>
+    <div className="reading-progress" ref={progress} aria-hidden="true" />
+    <button
+      type="button"
+      className={`back-to-top${showBackToTop ? " is-visible" : ""}`}
+      onClick={scrollToTop}
+      disabled={!showBackToTop}
+      aria-hidden={!showBackToTop}
+      aria-label="Back to top"
+      title="Back to top"
+    >
+      <ArrowUp size={21} strokeWidth={2} aria-hidden="true" />
+    </button>
+  </>;
 }

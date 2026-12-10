@@ -73,6 +73,7 @@ namespace Portfolio.Infrastructure
 
             // Register Services
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddSingleton<WebpImageOptimizer>();
             services.AddScoped<ICloudinaryService, CloudinaryService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IProfileService, ProfileService>();

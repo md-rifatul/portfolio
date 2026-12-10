@@ -1,3 +1,5 @@
+import { prepareImageUpload } from "./image-upload.ts";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export class ApiError extends Error {
@@ -68,7 +70,7 @@ export async function fetchApi<T>(
 export async function uploadFileApi(file: File): Promise<{ success: boolean; url: string; publicId: string }> {
   const token = typeof window !== "undefined" ? localStorage.getItem("admin_token") : null;
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", await prepareImageUpload(file));
 
   try {
     const res = await fetch(`${API_BASE_URL}/upload`, {

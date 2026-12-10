@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Portfolio.Application.DTOs;
 using Portfolio.Application.Interfaces;
+using Portfolio.Infrastructure.Services;
 
 namespace Portfolio.API.Controllers
 {
@@ -23,6 +24,8 @@ namespace Portfolio.API.Controllers
         }
 
         [HttpPost]
+        [RequestSizeLimit(26 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 26 * 1024 * 1024)]
         public async Task<IActionResult> UploadFile(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -30,12 +33,14 @@ namespace Portfolio.API.Controllers
                 return BadRequest(new { success = false, message = "No file was uploaded." });
             }
 
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".pdf" };
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".jpe", ".jfif", ".png", ".webp", ".gif", ".apng", ".bmp", ".dib", ".tif", ".tiff", ".avif", ".heic", ".heif", ".ico", ".psd", ".pdf" };
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-            if (!allowedExtensions.Contains(ext) && !file.ContentType.StartsWith("image/") && file.ContentType != "application/pdf")
+            if (!allowedExtensions.Contains(ext)
+                && !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(file.ContentType, "application/octet-stream", StringComparison.OrdinalIgnoreCase))
             {
-                return BadRequest(new { success = false, message = "Only image files (JPG, PNG, WEBP) and PDF documents are allowed." });
+                return BadRequest(new { success = false, message = "Please upload an image or a PDF résumé." });
             }
 
             // PDF Documents are served directly by API server to bypass Cloudinary free-tier PDF delivery restrictions
@@ -73,7 +78,12 @@ namespace Portfolio.API.Controllers
                 }
             }
 
-            // Image files (JPG, PNG, WEBP) use Cloudinary
+            if (file.Length > WebpImageOptimizer.MaxInputBytes)
+            {
+                return BadRequest(new { success = false, message = "Images must be 25 MB or smaller." });
+            }
+
+            // Both storage providers receive only validated, optimized WebP images.
             using (var stream = file.OpenReadStream())
             {
                 var result = await _cloudinaryService.UploadImageAsync(stream, file.FileName);

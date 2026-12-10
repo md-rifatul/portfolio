@@ -288,12 +288,11 @@ export default function HomePage({ initialData }: { initialData: HomePageData })
                 {displayedProjects.map((project, index) => (
                   <article className={"project-card reveal" + (index === 0 ? " project-card-featured" : "")} key={project.id}>
                     <div className="project-image-link">
-                      <div className="project-image-wrap"><ProjectCardImage thumbnailUrl={project.thumbnailUrl} imageUrls={project.imageUrls || []} title={project.title} /></div>
+                      <ProjectCardImage thumbnailUrl={project.thumbnailUrl} imageUrls={project.imageUrls || []} title={project.title} />
                       <span className="project-index">{String(index + 1).padStart(2, "0")}</span>
-                      <Link href={"/projects/" + project.slug} className="project-arrow" aria-label={"View " + project.title}><ArrowUpRight size={20} aria-hidden="true" /></Link>
                     </div>
                     <div className="project-body">
-                      <div className="project-heading"><div><p className="project-kicker">{project.isFeatured ? "Featured project" : "Project"}</p><h3><Link href={"/projects/" + project.slug}>{project.title}</Link></h3></div></div>
+                      <div className="project-heading"><div><p className="project-kicker">{project.isFeatured ? "Featured project" : "Project"}</p><h3><Link href={"/projects/" + project.slug}>{project.title}</Link></h3></div><Link href={"/projects/" + project.slug} className="project-arrow" aria-label={"View " + project.title}><ArrowUpRight size={20} aria-hidden="true" /></Link></div>
                       <p className="project-description">{project.shortDescription || project.fullDescription}</p>
                       <div className="project-footer">
                         <div className="tag-list">{project.technologies?.slice(0, 4).map((tech) => <span className="tech-tag" key={tech}>{tech}</span>)}</div>

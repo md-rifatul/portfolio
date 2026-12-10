@@ -24,19 +24,21 @@ export default function ProjectCardImage({ thumbnailUrl, imageUrls = [], title }
   };
 
   return (
-    <div className={currentImage !== failedUrl ? "project-card-preview relative aspect-[16/10] w-full overflow-hidden bg-[#f0eee9]" : "relative w-full border-b border-stone-200 bg-stone-50 px-5 py-7 text-center text-sm text-stone-600"}>
-      {currentImage && currentImage !== failedUrl ? (
-        // CMS images can come from arbitrary storage providers; reserve space and load only the selected screenshot.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={currentImage} src={resolveMediaUrl(currentImage)} alt={title + " — screenshot " + (index + 1)} width={960} height={600} loading="lazy" decoding="async" onError={() => setFailedUrl(currentImage)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
-      ) : (
-        <p role="status">This screenshot could not be loaded.</p>
-      )}
+    <div className="project-card-gallery">
+      <div className={currentImage !== failedUrl ? "project-card-preview project-image-wrap relative aspect-[16/10] w-full overflow-hidden bg-[#f0eee9]" : "relative w-full border-b border-stone-200 bg-stone-50 px-5 py-7 text-center text-sm text-stone-600"}>
+        {currentImage !== failedUrl ? (
+          // CMS images can come from arbitrary storage providers; reserve space and load only the selected screenshot.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={currentImage} src={resolveMediaUrl(currentImage)} alt={title + " — screenshot " + (index + 1)} width={960} height={600} loading="lazy" decoding="async" onError={() => setFailedUrl(currentImage)} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
+        ) : (
+          <p role="status">This screenshot could not be loaded.</p>
+        )}
+      </div>
       {images.length > 1 && (
-        <div className={`${currentImage !== failedUrl ? "absolute bottom-3 right-3" : "relative mx-auto mt-3 w-fit"} flex items-center gap-1 rounded-full border border-black/5 bg-white/95 p-1 text-[#202522] shadow-sm`}>
-          <button type="button" onClick={(event) => changeImage(-1, event)} aria-label={"Previous screenshot of " + title} className="grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-[#f3eee8]"><ChevronLeft size={16} /></button>
-          <span className="min-w-9 text-center font-mono text-[10px]" aria-live="polite">{index + 1} / {images.length}</span>
-          <button type="button" onClick={(event) => changeImage(1, event)} aria-label={"Next screenshot of " + title} className="grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-[#f3eee8]"><ChevronRight size={16} /></button>
+        <div className="project-gallery-controls" role="group" aria-label={"Screenshots of " + title}>
+          <button type="button" onClick={(event) => changeImage(-1, event)} aria-label={"Previous screenshot of " + title}><ChevronLeft size={16} /></button>
+          <span aria-live="polite">{index + 1} / {images.length}</span>
+          <button type="button" onClick={(event) => changeImage(1, event)} aria-label={"Next screenshot of " + title}><ChevronRight size={16} /></button>
         </div>
       )}
     </div>
