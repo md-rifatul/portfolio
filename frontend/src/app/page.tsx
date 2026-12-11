@@ -4,15 +4,26 @@ import { getPublicData, getPublicHomepageConfig, getPublicProfile } from "@/lib/
 import type { Achievement, BlogPost, Category, Education, Experience, Project, SkillCategory } from "@/types/api";
 
 export default async function Page() {
+  // Start independent public reads together, before settings/profile resolve.
+  // React's request cache shares them with the navigation visibility checks.
+  const collections = {
+    projects: getPublicData<Project[]>("/projects"),
+    skillCategories: getPublicData<SkillCategory[]>("/skills"),
+    achievements: getPublicData<Achievement[]>("/achievements"),
+    experiences: getPublicData<Experience[]>("/experiences"),
+    educations: getPublicData<Education[]>("/education"),
+    blogPosts: getPublicData<BlogPost[]>("/blog"),
+    blogCategories: getPublicData<Category[]>("/blog/categories"),
+  };
   const [profile, config] = await Promise.all([getPublicProfile(), getPublicHomepageConfig()]);
   const [projects, skillCategories, achievements, experiences, educations, blogPosts, blogCategories] = await Promise.all([
-    config.showProjects && config.maxProjects > 0 ? getPublicData<Project[]>("/projects") : [],
-    config.showSkills && config.maxSkillCategories > 0 ? getPublicData<SkillCategory[]>("/skills") : [],
-    config.showAchievements && config.maxAchievements > 0 ? getPublicData<Achievement[]>("/achievements") : [],
-    config.showExperience && config.maxExperiences > 0 ? getPublicData<Experience[]>("/experiences") : [],
-    config.showEducation && config.maxEducations > 0 ? getPublicData<Education[]>("/education") : [],
-    config.showBlog && config.maxBlogPosts > 0 ? getPublicData<BlogPost[]>("/blog") : [],
-    config.showBlog && config.maxBlogPosts > 0 ? getPublicData<Category[]>("/blog/categories") : [],
+    config.showProjects && config.maxProjects > 0 ? collections.projects : [],
+    config.showSkills && config.maxSkillCategories > 0 ? collections.skillCategories : [],
+    config.showAchievements && config.maxAchievements > 0 ? collections.achievements : [],
+    config.showExperience && config.maxExperiences > 0 ? collections.experiences : [],
+    config.showEducation && config.maxEducations > 0 ? collections.educations : [],
+    config.showBlog && config.maxBlogPosts > 0 ? collections.blogPosts : [],
+    config.showBlog && config.maxBlogPosts > 0 ? collections.blogCategories : [],
   ]);
   return <HomePage initialData={{
     profile, config,

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { cache, Suspense } from "react";
 import "./globals.css";
 import "./redesign.css";
 import "./public-pages.css";
 import "./collection-pages.css";
 import "./writing-page.css";
-import Navbar from "@/components/layout/Navbar";
+import Navbar, { NavigationLoading } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DynamicFavicon from "@/components/DynamicFavicon";
 import PortfolioEffects from "@/components/PortfolioEffects";
@@ -30,14 +31,27 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+const getLayoutData = cache(async () => {
   const [profile, config] = await Promise.all([getPublicProfile(), getPublicHomepageConfig()]);
   const navigationConfig = await getPublicHomepageVisibility(config, profile);
+  return { profile, config, navigationConfig };
+});
+
+async function PublicNavigation() {
+  const { profile, config, navigationConfig } = await getLayoutData();
+  return <><DynamicFavicon profile={profile} initialConfig={config} /><Navbar profile={profile} config={navigationConfig} /></>;
+}
+
+async function PublicFooter() {
+  const { profile, navigationConfig } = await getLayoutData();
+  return <Footer profile={profile} config={navigationConfig} />;
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" data-scroll-behavior="smooth"><body className="min-h-screen flex flex-col antialiased">
-    <DynamicFavicon profile={profile} initialConfig={config} />
     <PortfolioEffects />
-    <Navbar profile={profile} config={navigationConfig} />
+    <Suspense fallback={<NavigationLoading />}><PublicNavigation /></Suspense>
     <main id="main-content" className="flex-1 min-w-0">{children}</main>
-    <Footer profile={profile} config={navigationConfig} />
+    <Suspense fallback={null}><PublicFooter /></Suspense>
   </body></html>;
 }

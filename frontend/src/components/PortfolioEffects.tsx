@@ -77,6 +77,9 @@ export default function PortfolioEffects() {
       document.querySelectorAll(".reveal").forEach(element => {
         if (seen.has(element)) return;
         seen.add(element);
+        // Server-rendered content in view is already painted. Do not hide it
+        // again when hydration or a streamed section attaches the effects.
+        if (element.getBoundingClientRect().top < window.innerHeight) return;
         observer.observe(element);
       });
       updateProgress();
