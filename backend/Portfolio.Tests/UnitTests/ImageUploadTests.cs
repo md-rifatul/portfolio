@@ -172,6 +172,32 @@ public class ImageUploadTests
     }
 
     [Fact]
+    public async Task LocalStorageDeletesOwnedResumeButRejectsPathsOutsideUploads()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "portfolio-image-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var resumeDirectory = Path.Combine(root, "wwwroot", "uploads", "resumes");
+            Directory.CreateDirectory(resumeDirectory);
+            var resumeFileName = $"CV_{Guid.NewGuid():N}.pdf";
+            var resumePath = Path.Combine(resumeDirectory, resumeFileName);
+            await File.WriteAllTextAsync(resumePath, "resume");
+            var outsideFile = Path.Combine(root, "outside.txt");
+            await File.WriteAllTextAsync(outsideFile, "keep");
+            var service = CreateLocalStorage(root);
+
+            (await service.DeleteImageAsync("resumes/" + resumeFileName)).Should().BeTrue();
+            File.Exists(resumePath).Should().BeFalse();
+            (await service.DeleteImageAsync("../outside.txt")).Should().BeFalse();
+            File.Exists(outsideFile).Should().BeTrue();
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task InvalidImageIsNeverPublishedByLocalStorage()
     {
         var root = Path.Combine(Path.GetTempPath(), "portfolio-image-test-" + Guid.NewGuid().ToString("N"));

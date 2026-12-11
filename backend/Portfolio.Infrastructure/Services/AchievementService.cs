@@ -13,10 +13,12 @@ namespace Portfolio.Infrastructure.Services
     public class AchievementService : IAchievementService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public AchievementService(ApplicationDbContext dbContext)
+        public AchievementService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<List<AchievementDto>> GetAllAchievementsAsync()
@@ -65,6 +67,12 @@ namespace Portfolio.Infrastructure.Services
             var achievement = await _dbContext.Achievements.FindAsync(id);
             if (achievement == null) return null;
 
+            var oldMedia = new[]
+            {
+                new MediaAssetReference(achievement.ImageUrl, achievement.ImagePublicId),
+                new MediaAssetReference(achievement.CertificateUrl)
+            };
+
             var dateUtc = request.Date.Kind == DateTimeKind.Utc
                 ? request.Date
                 : DateTime.SpecifyKind(request.Date, DateTimeKind.Utc);
@@ -80,6 +88,7 @@ namespace Portfolio.Infrastructure.Services
             achievement.UpdatedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
 
             return MapToDto(achievement);
         }
@@ -89,8 +98,15 @@ namespace Portfolio.Infrastructure.Services
             var achievement = await _dbContext.Achievements.FindAsync(id);
             if (achievement == null) return false;
 
+            var oldMedia = new[]
+            {
+                new MediaAssetReference(achievement.ImageUrl, achievement.ImagePublicId),
+                new MediaAssetReference(achievement.CertificateUrl)
+            };
+
             _dbContext.Achievements.Remove(achievement);
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
             return true;
         }
 

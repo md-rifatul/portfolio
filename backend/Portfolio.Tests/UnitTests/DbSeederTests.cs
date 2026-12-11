@@ -2,6 +2,8 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Portfolio.Application.Interfaces;
 using Portfolio.Infrastructure.Identity;
 using Portfolio.Infrastructure.Persistence;
 
@@ -80,7 +82,7 @@ namespace Portfolio.Tests.UnitTests
                 await using (var context = new ApplicationDbContext(options))
                 {
                     await context.Database.EnsureCreatedAsync();
-                    var service = new Portfolio.Infrastructure.Services.ProfileService(context);
+                    var service = new Portfolio.Infrastructure.Services.ProfileService(context, Mock.Of<IMediaCleanupService>());
                     (await service.GetProfileAsync()).Name.Should().BeEmpty();
                     await service.UpdateProfileAsync(new Portfolio.Application.DTOs.UpdateProfileRequest
                     {
@@ -89,7 +91,7 @@ namespace Portfolio.Tests.UnitTests
                 }
                 await using (var independentContext = new ApplicationDbContext(options))
                 {
-                    var saved = await new Portfolio.Infrastructure.Services.ProfileService(independentContext).GetProfileAsync();
+                    var saved = await new Portfolio.Infrastructure.Services.ProfileService(independentContext, Mock.Of<IMediaCleanupService>()).GetProfileAsync();
                     saved.Name.Should().Be("Owner supplied name");
                     saved.ResumeUrl.Should().Be("/uploads/resumes/owner-cv.pdf");
                     saved.ProfileImageUrl.Should().BeEmpty();

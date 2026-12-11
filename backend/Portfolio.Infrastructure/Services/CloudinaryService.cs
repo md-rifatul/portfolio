@@ -134,10 +134,16 @@ namespace Portfolio.Infrastructure.Services
             if (_cloudinary == null)
             {
                 // Local IDs are generated filenames, never paths supplied by a caller.
-                if (publicId != Path.GetFileName(publicId) || publicId.Contains('/') || publicId.Contains('\\')) return false;
+                var safeId = publicId.Replace('\\', '/');
+                var parts = safeId.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 0 || parts.Length > 2
+                    || (parts.Length == 2 && !parts[0].Equals("resumes", StringComparison.OrdinalIgnoreCase))
+                    || parts.Any(part => part is "." or ".." || part != Path.GetFileName(part))) return false;
                 try
                 {
-                    var filePath = Path.Combine(_uploadsDirectory, publicId);
+                    var uploadsRoot = Path.GetFullPath(_uploadsDirectory) + Path.DirectorySeparatorChar;
+                    var filePath = Path.GetFullPath(Path.Combine(_uploadsDirectory, Path.Combine(parts)));
+                    if (!filePath.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase)) return false;
                     if (File.Exists(filePath)) File.Delete(filePath);
                     return true;
                 }

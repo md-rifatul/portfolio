@@ -11,10 +11,12 @@ namespace Portfolio.Infrastructure.Services
     public class ProfileService : IProfileService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public ProfileService(ApplicationDbContext dbContext)
+        public ProfileService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<ProfileDto> GetProfileAsync()
@@ -38,6 +40,8 @@ namespace Portfolio.Infrastructure.Services
                 profile = new Profile();
                 _dbContext.Profiles.Add(profile);
             }
+            var oldAvatar = new MediaAssetReference(profile.ProfileImageUrl, profile.PublicId);
+            var oldResume = new MediaAssetReference(profile.ResumeUrl);
 
             if (request.Name != null) profile.Name = request.Name;
             if (request.Title != null) profile.Title = request.Title;
@@ -57,6 +61,8 @@ namespace Portfolio.Infrastructure.Services
             profile.UpdatedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { oldAvatar, oldResume });
 
             return MapToDto(profile);
         }

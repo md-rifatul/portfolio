@@ -13,10 +13,12 @@ namespace Portfolio.Infrastructure.Services
     public class ProjectService : IProjectService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public ProjectService(ApplicationDbContext dbContext)
+        public ProjectService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<List<ProjectDto>> GetAllProjectsAsync(bool includeDrafts = false, bool featuredOnly = false)
@@ -100,6 +102,9 @@ namespace Portfolio.Infrastructure.Services
 
             if (project == null) return null;
 
+            var oldMedia = new List<MediaAssetReference> { new(project.ThumbnailUrl, project.ThumbnailPublicId) };
+            oldMedia.AddRange(project.ImageUrls.Select(url => new MediaAssetReference(url)));
+
             var slug = string.IsNullOrWhiteSpace(request.Slug)
                 ? GenerateSlug(request.Title)
                 : request.Slug.ToLower().Trim();
@@ -123,17 +128,38 @@ namespace Portfolio.Infrastructure.Services
 
             await _dbContext.SaveChangesAsync();
 
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
+            await RemoveUnusedTechnologiesAsync();
+
             return await GetProjectByIdAsync(project.Id);
         }
 
         public async Task<bool> DeleteProjectAsync(Guid id)
         {
-            var project = await _dbContext.Projects.FindAsync(id);
+            var project = await _dbContext.Projects
+                .Include(current => current.ProjectTechnologies)
+                .FirstOrDefaultAsync(current => current.Id == id);
             if (project == null) return false;
 
+            var oldMedia = new List<MediaAssetReference> { new(project.ThumbnailUrl, project.ThumbnailPublicId) };
+            oldMedia.AddRange(project.ImageUrls.Select(url => new MediaAssetReference(url)));
+
+            _dbContext.ProjectTechnologies.RemoveRange(project.ProjectTechnologies);
             _dbContext.Projects.Remove(project);
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
+            await RemoveUnusedTechnologiesAsync();
             return true;
+        }
+
+        private async Task RemoveUnusedTechnologiesAsync()
+        {
+            var unused = await _dbContext.Technologies
+                .Where(technology => !technology.ProjectTechnologies.Any())
+                .ToListAsync();
+            if (unused.Count == 0) return;
+            _dbContext.Technologies.RemoveRange(unused);
+            await _dbContext.SaveChangesAsync();
         }
 
         private async Task AttachTechnologiesAsync(Project project, List<string> techNames)

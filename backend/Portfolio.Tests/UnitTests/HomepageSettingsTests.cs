@@ -2,8 +2,10 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Moq;
 using Portfolio.API.Controllers;
 using Portfolio.Application.DTOs;
+using Portfolio.Application.Interfaces;
 using Portfolio.Application.Validators;
 using Portfolio.Infrastructure.Persistence;
 using Portfolio.Infrastructure.Migrations;
@@ -16,11 +18,14 @@ namespace Portfolio.Tests.UnitTests
         private static ApplicationDbContext CreateContext(string databaseName)
             => new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(databaseName).Options);
 
+        private static HomepageSettingsService CreateService(ApplicationDbContext context)
+            => new(context, new HomepageConfigValidator(), Mock.Of<IMediaCleanupService>());
+
         [Fact]
         public async Task NewInstallationReturnsDefaultsWithoutCreatingARow()
         {
             await using var context = CreateContext(Guid.NewGuid().ToString());
-            var service = new HomepageSettingsService(context, new HomepageConfigValidator());
+            var service = CreateService(context);
 
             var configuration = await service.GetAsync();
 
@@ -44,7 +49,7 @@ namespace Portfolio.Tests.UnitTests
 
             await using (var context = CreateContext(databaseName))
             {
-                var service = new HomepageSettingsService(context, new HomepageConfigValidator());
+                var service = CreateService(context);
                 await service.UpdateAsync(new HomepageConfigDto
                 {
                     ShowExperience = false,
@@ -56,7 +61,7 @@ namespace Portfolio.Tests.UnitTests
             }
 
             await using var visitorContext = CreateContext(databaseName);
-            var visitorService = new HomepageSettingsService(visitorContext, new HomepageConfigValidator());
+            var visitorService = CreateService(visitorContext);
             var saved = await visitorService.GetAsync();
 
             saved.ShowExperience.Should().BeFalse();
@@ -85,10 +90,10 @@ namespace Portfolio.Tests.UnitTests
                 SectionCopy = new() { ["hero"] = new("Hello there", "Thoughtful systems.\nConsidered details.", "Built for people.", "A custom introduction.") }
             };
             await using (var context = CreateContext(databaseName))
-                await new HomepageSettingsService(context, new HomepageConfigValidator()).UpdateAsync(configuration);
+                await CreateService(context).UpdateAsync(configuration);
 
             await using var visitorContext = CreateContext(databaseName);
-            var saved = await new HomepageSettingsService(visitorContext, new HomepageConfigValidator()).GetAsync();
+            var saved = await CreateService(visitorContext).GetAsync();
 
             saved.SectionOrder.Should().Equal(configuration.SectionOrder);
             saved.AvailabilityText.Should().Be("Available from January");
@@ -110,7 +115,7 @@ namespace Portfolio.Tests.UnitTests
             });
             await context.SaveChangesAsync();
 
-            var saved = await new HomepageSettingsService(context, new HomepageConfigValidator()).GetAsync();
+            var saved = await CreateService(context).GetAsync();
 
             saved.ShowProjects.Should().BeFalse();
             saved.MaxProjects.Should().Be(2);
@@ -124,7 +129,7 @@ namespace Portfolio.Tests.UnitTests
         public async Task InvalidEditorialSettingsDoNotOverwritePublishedConfiguration()
         {
             await using var context = CreateContext(Guid.NewGuid().ToString());
-            var service = new HomepageSettingsService(context, new HomepageConfigValidator());
+            var service = CreateService(context);
             await service.UpdateAsync(new HomepageConfigDto { PrimaryCtaLabel = "Published label" });
             var configuration = new HomepageConfigDto
             {
@@ -156,7 +161,7 @@ namespace Portfolio.Tests.UnitTests
         public async Task InvalidLimitsDoNotOverwriteSavedConfiguration(int count)
         {
             await using var context = CreateContext(Guid.NewGuid().ToString());
-            var service = new HomepageSettingsService(context, new HomepageConfigValidator());
+            var service = CreateService(context);
             await service.UpdateAsync(new HomepageConfigDto { MaxProjects = 3 });
 
             var update = () => service.UpdateAsync(new HomepageConfigDto { MaxProjects = count });

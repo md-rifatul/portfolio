@@ -192,7 +192,7 @@ export default function AdminBlogPage() {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
         if (isFeatured) {
-          setEditingPost((prev) => ({ ...prev, featuredImageUrl: res.url }));
+          setEditingPost((prev) => ({ ...prev, featuredImageUrl: res.url, featuredImagePublicId: res.publicId }));
         } else {
           setEditingPost((prev) => ({
             ...prev,
@@ -428,9 +428,10 @@ export default function AdminBlogPage() {
                   type="text"
                   placeholder="Image URL (e.g. https://... or click Upload above)"
                   value={editingPost.featuredImageUrl || ""}
-                  onChange={(e) => setEditingPost({ ...editingPost, featuredImageUrl: e.target.value })}
+                  onChange={(e) => setEditingPost({ ...editingPost, featuredImageUrl: e.target.value, featuredImagePublicId: "" })}
                   className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono placeholder-slate-600"
                 />
+                {editingPost.featuredImageUrl && <button type="button" onClick={() => setEditingPost({ ...editingPost, featuredImageUrl: "", featuredImagePublicId: "" })} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900"><X size={13} /> Remove cover image</button>}
               </div>
 
               {/* RICH MARKDOWN EDITOR & LIVE PREVIEW CONTAINER */}

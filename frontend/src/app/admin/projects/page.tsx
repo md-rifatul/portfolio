@@ -103,7 +103,7 @@ export default function AdminProjectsPage() {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
         if (isThumbnail) {
-          setEditingProject((prev) => ({ ...prev, thumbnailUrl: res.url }));
+          setEditingProject((prev) => ({ ...prev, thumbnailUrl: res.url, thumbnailPublicId: res.publicId }));
         } else {
           setEditingProject((prev) => ({
             ...prev,
@@ -348,10 +348,11 @@ export default function AdminProjectsPage() {
                     <input
                       type="text"
                       value={editingProject.thumbnailUrl || ""}
-                      onChange={(e) => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value })}
+                      onChange={(e) => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value, thumbnailPublicId: "" })}
                       placeholder="Cover Thumbnail Image URL"
                       className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
                     />
+                    {editingProject.thumbnailUrl && <button type="button" onClick={() => setEditingProject({ ...editingProject, thumbnailUrl: "", thumbnailPublicId: "" })} className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100" aria-label="Remove cover thumbnail"><X size={14} /> Remove</button>}
                     <label className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl bg-orange-600/10 border border-orange-600/20 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-600/20 cursor-pointer">
                       Upload File
                       <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, true)} className="hidden" />

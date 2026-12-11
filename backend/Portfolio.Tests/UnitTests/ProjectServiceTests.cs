@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Application.DTOs;
+using Portfolio.Application.Interfaces;
+using Moq;
 using Portfolio.Infrastructure.Persistence;
 using Portfolio.Infrastructure.Services;
 using Xunit;
@@ -26,7 +28,7 @@ namespace Portfolio.Tests.UnitTests
         {
             // Arrange
             using var dbContext = GetInMemoryDbContext();
-            var service = new ProjectService(dbContext);
+            var service = new ProjectService(dbContext, Mock.Of<IMediaCleanupService>());
 
             var request = new CreateProjectRequest
             {
@@ -56,7 +58,7 @@ namespace Portfolio.Tests.UnitTests
         {
             // Arrange
             using var dbContext = GetInMemoryDbContext();
-            var service = new ProjectService(dbContext);
+            var service = new ProjectService(dbContext, Mock.Of<IMediaCleanupService>());
 
             await service.CreateProjectAsync(new CreateProjectRequest
             {

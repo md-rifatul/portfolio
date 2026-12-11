@@ -13,16 +13,49 @@ export default function PortfolioEffects() {
     if (pathname.startsWith("/admin")) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let previousScrollY = window.scrollY;
+    let directionStartY = previousScrollY;
+    let scrollDirection = 0;
+    let resetBackToTop = true;
+    let hasScrollUpdate = false;
     const updateProgress = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         const distance = document.documentElement.scrollHeight - window.innerHeight;
-        if (progress.current) progress.current.style.transform = `scaleX(${distance > 0 ? Math.min(1, window.scrollY / distance) : 0})`;
-        setShowBackToTop(window.scrollY > 240);
+        const scrollY = Math.max(0, Math.min(window.scrollY, distance));
+        const delta = scrollY - previousScrollY;
+        if (progress.current) progress.current.style.transform = `scaleX(${distance > 0 ? scrollY / distance : 0})`;
+
+        if (resetBackToTop || scrollY <= 240) {
+          setShowBackToTop(false);
+          directionStartY = scrollY;
+          scrollDirection = 0;
+          resetBackToTop = false;
+        } else if (hasScrollUpdate && delta !== 0) {
+          const nextDirection = Math.sign(delta);
+          if (nextDirection !== scrollDirection) {
+            directionStartY = previousScrollY;
+            scrollDirection = nextDirection;
+          }
+          // Accumulate small trackpad movements, but ignore tiny direction changes.
+          const directionDistance = Math.abs(scrollY - directionStartY);
+          if (directionDistance >= (scrollDirection > 0 ? 16 : 10)) {
+            setShowBackToTop(scrollDirection > 0);
+          }
+        } else if (delta !== 0) {
+          directionStartY = scrollY;
+          scrollDirection = 0;
+        }
+        previousScrollY = scrollY;
+        hasScrollUpdate = false;
         frame = 0;
       });
     };
-    window.addEventListener("scroll", updateProgress, { passive: true });
+    const handleScroll = () => {
+      hasScrollUpdate = true;
+      updateProgress();
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", updateProgress);
     updateProgress();
 
@@ -55,12 +88,13 @@ export default function PortfolioEffects() {
       observer.disconnect();
       mutations.disconnect();
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", updateProgress);
     };
   }, [pathname]);
 
   const scrollToTop = () => {
+    setShowBackToTop(false);
     window.scrollTo({
       top: 0,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

@@ -13,10 +13,12 @@ namespace Portfolio.Infrastructure.Services
     public class BlogService : IBlogService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public BlogService(ApplicationDbContext dbContext)
+        public BlogService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<List<BlogPostDto>> GetAllPostsAsync(bool includeDrafts = false)
@@ -98,6 +100,9 @@ namespace Portfolio.Infrastructure.Services
 
             if (post == null) return null;
 
+            var oldMedia = new List<MediaAssetReference> { new(post.FeaturedImageUrl, post.FeaturedImagePublicId) };
+            oldMedia.AddRange(post.ImageUrls.Select(url => new MediaAssetReference(url)));
+
             var slug = string.IsNullOrWhiteSpace(request.Slug)
                 ? GenerateSlug(request.Title)
                 : request.Slug.ToLower().Trim();
@@ -122,18 +127,50 @@ namespace Portfolio.Infrastructure.Services
             await AttachTagsAsync(post, request.Tags);
 
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
+            await RemoveUnusedTagsAsync();
+            await RemoveUnusedCategoriesAsync();
 
             return await GetPostByIdAsync(post.Id);
         }
 
         public async Task<bool> DeletePostAsync(Guid id)
         {
-            var post = await _dbContext.BlogPosts.FindAsync(id);
+            var post = await _dbContext.BlogPosts
+                .Include(current => current.BlogPostTags)
+                .FirstOrDefaultAsync(current => current.Id == id);
             if (post == null) return false;
 
+            var oldMedia = new List<MediaAssetReference> { new(post.FeaturedImageUrl, post.FeaturedImagePublicId) };
+            oldMedia.AddRange(post.ImageUrls.Select(url => new MediaAssetReference(url)));
+
+            _dbContext.BlogPostTags.RemoveRange(post.BlogPostTags);
             _dbContext.BlogPosts.Remove(post);
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(oldMedia);
+            await RemoveUnusedTagsAsync();
+            await RemoveUnusedCategoriesAsync();
             return true;
+        }
+
+        private async Task RemoveUnusedCategoriesAsync()
+        {
+            var unused = await _dbContext.Categories
+                .Where(category => !category.BlogPosts.Any())
+                .ToListAsync();
+            if (unused.Count == 0) return;
+            _dbContext.Categories.RemoveRange(unused);
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private async Task RemoveUnusedTagsAsync()
+        {
+            var unused = await _dbContext.Tags
+                .Where(tag => !tag.BlogPostTags.Any())
+                .ToListAsync();
+            if (unused.Count == 0) return;
+            _dbContext.Tags.RemoveRange(unused);
+            await _dbContext.SaveChangesAsync();
         }
 
         public async Task<List<CategoryDto>> GetCategoriesAsync()

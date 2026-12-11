@@ -87,7 +87,7 @@ export default function AdminAchievementsPage() {
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        setEditingAch((prev) => ({ ...prev, imageUrl: res.url }));
+        setEditingAch((prev) => ({ ...prev, imageUrl: res.url, imagePublicId: res.publicId }));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Image upload failed. Please try again.");
@@ -285,9 +285,10 @@ export default function AdminAchievementsPage() {
                   type="text"
                   placeholder="https://... or upload photo above"
                   value={editingAch.imageUrl || ""}
-                  onChange={(e) => setEditingAch({ ...editingAch, imageUrl: e.target.value })}
+                  onChange={(e) => setEditingAch({ ...editingAch, imageUrl: e.target.value, imagePublicId: "" })}
                   className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
                 />
+                {editingAch.imageUrl && <button type="button" onClick={() => setEditingAch({ ...editingAch, imageUrl: "", imagePublicId: "" })} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900"><X size={13} /> Remove award image</button>}
               </div>
 
               <div>

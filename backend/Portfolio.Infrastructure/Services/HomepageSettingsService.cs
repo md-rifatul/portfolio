@@ -13,11 +13,13 @@ namespace Portfolio.Infrastructure.Services
         private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
         private readonly ApplicationDbContext _dbContext;
         private readonly IValidator<HomepageConfigDto> _validator;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public HomepageSettingsService(ApplicationDbContext dbContext, IValidator<HomepageConfigDto> validator)
+        public HomepageSettingsService(ApplicationDbContext dbContext, IValidator<HomepageConfigDto> validator, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
             _validator = validator;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<HomepageConfigDto> GetAsync(CancellationToken cancellationToken = default)
@@ -43,6 +45,7 @@ namespace Portfolio.Infrastructure.Services
             FillMissingSectionCopy(configuration);
 
             var settings = await _dbContext.HomepageSettings.SingleOrDefaultAsync(settings => settings.Id == 1, cancellationToken);
+            var oldFaviconUrl = settings is null ? null : GetCustomFaviconUrl(settings.ConfigurationJson);
             if (settings is null)
             {
                 settings = new HomepageSettings();
@@ -52,6 +55,7 @@ namespace Portfolio.Infrastructure.Services
             settings.ConfigurationJson = JsonSerializer.Serialize(configuration, JsonOptions);
             settings.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { new MediaAssetReference(oldFaviconUrl) }, cancellationToken);
             return configuration;
         }
 
@@ -64,6 +68,22 @@ namespace Portfolio.Infrastructure.Services
                     if (copy.ContainsKey(section.Key) && section.Value is not null)
                         copy[section.Key] = section.Value;
             configuration.SectionCopy = copy;
+        }
+
+        private static string? GetCustomFaviconUrl(string configurationJson)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(configurationJson);
+                return document.RootElement.TryGetProperty("customFaviconUrl", out var favicon)
+                    && favicon.ValueKind == JsonValueKind.String
+                        ? favicon.GetString()
+                        : null;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
         }
     }
 }

@@ -103,6 +103,10 @@ export default function AdminProfilePage() {
     }
   };
 
+  const handleProfileImageUrlChange = (value: string) => {
+    setProfile((current) => ({ ...current, profileImageUrl: value, publicId: "" }));
+  };
+
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -211,7 +215,7 @@ export default function AdminProfilePage() {
               <input
                 type="text"
                 value={profile.profileImageUrl || ""}
-                onChange={(e) => setProfile({ ...profile, profileImageUrl: e.target.value })}
+                onChange={(e) => handleProfileImageUrlChange(e.target.value)}
                 placeholder="https://res.cloudinary.com/... or https://..."
                 className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none font-mono"
               />

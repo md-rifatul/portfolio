@@ -13,10 +13,12 @@ namespace Portfolio.Infrastructure.Services
     public class ExperienceService : IExperienceService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public ExperienceService(ApplicationDbContext dbContext)
+        public ExperienceService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<List<ExperienceDto>> GetAllExperiencesAsync()
@@ -66,6 +68,8 @@ namespace Portfolio.Infrastructure.Services
             var exp = await _dbContext.Experiences.FindAsync(id);
             if (exp == null) return null;
 
+            var oldLogo = new MediaAssetReference(exp.CompanyLogoUrl, exp.CompanyLogoPublicId);
+
             var startUtc = request.StartDate.Kind == DateTimeKind.Utc ? request.StartDate : DateTime.SpecifyKind(request.StartDate, DateTimeKind.Utc);
             DateTime? endUtc = request.EndDate.HasValue ? (request.EndDate.Value.Kind == DateTimeKind.Utc ? request.EndDate.Value : DateTime.SpecifyKind(request.EndDate.Value, DateTimeKind.Utc)) : null;
 
@@ -83,6 +87,7 @@ namespace Portfolio.Infrastructure.Services
             exp.UpdatedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { oldLogo });
 
             return MapToDto(exp);
         }
@@ -92,8 +97,11 @@ namespace Portfolio.Infrastructure.Services
             var exp = await _dbContext.Experiences.FindAsync(id);
             if (exp == null) return false;
 
+            var oldLogo = new MediaAssetReference(exp.CompanyLogoUrl, exp.CompanyLogoPublicId);
+
             _dbContext.Experiences.Remove(exp);
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { oldLogo });
             return true;
         }
 

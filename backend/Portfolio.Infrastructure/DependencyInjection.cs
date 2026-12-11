@@ -75,6 +75,7 @@ namespace Portfolio.Infrastructure
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddSingleton<WebpImageOptimizer>();
             services.AddScoped<ICloudinaryService, CloudinaryService>();
+            services.AddScoped<IMediaCleanupService, MediaCleanupService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<ISkillService, SkillService>();

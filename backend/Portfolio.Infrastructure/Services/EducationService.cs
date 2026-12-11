@@ -13,10 +13,12 @@ namespace Portfolio.Infrastructure.Services
     public class EducationService : IEducationService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly IMediaCleanupService _mediaCleanup;
 
-        public EducationService(ApplicationDbContext dbContext)
+        public EducationService(ApplicationDbContext dbContext, IMediaCleanupService mediaCleanup)
         {
             _dbContext = dbContext;
+            _mediaCleanup = mediaCleanup;
         }
 
         public async Task<List<EducationDto>> GetAllEducationAsync()
@@ -64,6 +66,8 @@ namespace Portfolio.Infrastructure.Services
             var edu = await _dbContext.Educations.FindAsync(id);
             if (edu == null) return null;
 
+            var oldLogo = new MediaAssetReference(edu.LogoUrl, edu.LogoPublicId);
+
             var startUtc = request.StartDate.Kind == DateTimeKind.Utc ? request.StartDate : DateTime.SpecifyKind(request.StartDate, DateTimeKind.Utc);
             DateTime? endUtc = request.EndDate.HasValue ? (request.EndDate.Value.Kind == DateTimeKind.Utc ? request.EndDate.Value : DateTime.SpecifyKind(request.EndDate.Value, DateTimeKind.Utc)) : null;
 
@@ -79,6 +83,7 @@ namespace Portfolio.Infrastructure.Services
             edu.UpdatedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { oldLogo });
 
             return MapToDto(edu);
         }
@@ -88,8 +93,11 @@ namespace Portfolio.Infrastructure.Services
             var edu = await _dbContext.Educations.FindAsync(id);
             if (edu == null) return false;
 
+            var oldLogo = new MediaAssetReference(edu.LogoUrl, edu.LogoPublicId);
+
             _dbContext.Educations.Remove(edu);
             await _dbContext.SaveChangesAsync();
+            await _mediaCleanup.DeleteUnreferencedAsync(new[] { oldLogo });
             return true;
         }
 
