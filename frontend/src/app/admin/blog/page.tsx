@@ -5,6 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
 import { getPreservedMediaUrls } from "@/lib/media-removal";
+import { ImageAssetField } from "@/components/admin/MediaAssetField";
 import { BlogPost, Category } from "@/types/api";
 import {
   Plus,
@@ -440,27 +441,16 @@ export default function AdminBlogPage() {
                 />
               </div>
 
-              {/* Cover Image Upload */}
-              <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-700 font-mono">Article Cover Image</span>
-                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
-                    <Upload className="h-3.5 w-3.5 text-orange-700" />
-                    {uploadingImage ? "Uploading..." : "Upload Image"}
-                    <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, true)} className="hidden" />
-                  </label>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Image URL (e.g. https://... or click Upload above)"
-                  value={editingPost.featuredImageUrl || ""}
+              <div className="admin-media-section">
+                <ImageAssetField
+                  label="Article cover"
+                  url={editingPost.featuredImageUrl}
                   disabled={mediaBusy}
-                  onChange={(e) => setEditingPost({ ...editingPost, featuredImageUrl: e.target.value, featuredImagePublicId: "" })}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono placeholder-slate-600"
+                  uploading={uploadingImage}
+                  onFileChange={event => handleUploadImage(event, true)}
+                  onRemove={editingPost.featuredImageUrl ? handleRemoveImage : undefined}
                 />
-                {editingPost.featuredImageUrl && <button type="button" disabled={mediaBusy} onClick={handleRemoveImage} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900 disabled:opacity-50"><X size={13} /> Remove cover image</button>}
-                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
-                {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
+                {mediaNotice && <p role="status" className="admin-media-notice">{mediaNotice}</p>}
               </div>
 
               {/* RICH MARKDOWN EDITOR & LIVE PREVIEW CONTAINER */}

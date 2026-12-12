@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
 import { getPreservedMediaUrls } from "@/lib/media-removal";
+import { ImageAssetField } from "@/components/admin/MediaAssetField";
 import { Achievement } from "@/types/api";
 import { Plus, Edit2, Trash2, Award, ExternalLink, Calendar, Building2, Upload, Sparkles, X, Loader2 } from "lucide-react";
 
@@ -298,27 +299,16 @@ export default function AdminAchievementsPage() {
                 </div>
               </div>
 
-              {/* Award Image Upload */}
-              <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-700">Award Certificate Image</span>
-                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
-                    <Upload className="h-3.5 w-3.5 text-orange-700" />
-                    {uploadingImage ? "Uploading..." : "Upload Award Photo"}
-                    <input type="file" accept="image/*" disabled={mediaBusy} onChange={handleUploadImage} className="hidden" />
-                  </label>
-                </div>
-                <input
-                  type="text"
-                  placeholder="https://... or upload photo above"
-                  value={editingAch.imageUrl || ""}
+              <div className="admin-media-section">
+                <ImageAssetField
+                  label="Certificate image"
+                  url={editingAch.imageUrl}
                   disabled={mediaBusy}
-                  onChange={(e) => setEditingAch({ ...editingAch, imageUrl: e.target.value, imagePublicId: "" })}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
+                  uploading={uploadingImage}
+                  onFileChange={handleUploadImage}
+                  onRemove={editingAch.imageUrl ? handleRemoveImage : undefined}
                 />
-                {editingAch.imageUrl && <button type="button" disabled={mediaBusy} onClick={handleRemoveImage} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900 disabled:opacity-50"><X size={13} /> Remove award image</button>}
-                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
-                {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
+                {mediaNotice && <p role="status" className="admin-media-notice">{mediaNotice}</p>}
               </div>
 
               <div>

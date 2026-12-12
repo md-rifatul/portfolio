@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { portfolioService } from "@/services/portfolioService";
 import { getPreservedMediaUrls } from "@/lib/media-removal";
 import { resolveMediaUrl } from "@/lib/api-client";
+import { DocumentAssetField, ImageAssetField } from "@/components/admin/MediaAssetField";
 import { Profile } from "@/types/api";
 import { loadHomepageConfig, saveHomepageConfig } from "@/lib/homepageConfig";
 import { Save, Upload, CheckCircle2, AlertCircle, FileText, Sparkles, Loader2, Globe, UserRound, Trash2 } from "lucide-react";
@@ -117,10 +118,6 @@ export default function AdminProfilePage() {
     }
   };
 
-  const handleProfileImageUrlChange = (value: string) => {
-    setProfile((current) => ({ ...current, profileImageUrl: value, publicId: "" }));
-  };
-
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -222,113 +219,25 @@ export default function AdminProfilePage() {
       )}
 
       <form onSubmit={handleSave} className="space-y-8 rounded-3xl border border-stone-200 bg-white p-6 sm:p-10 shadow-xl">
-        {/* Avatar Upload Box */}
-        <div className="flex flex-col sm:flex-row items-center gap-6 pb-8 border-b border-stone-200">
-          <div className="relative">
-            <div className="h-28 w-28 rounded-2xl overflow-hidden border-2 border-orange-600/40 bg-stone-50 flex items-center justify-center flex-shrink-0 shadow-xl">
-              {avatarDisplayUrl ? <img loading="lazy" decoding="async" width={112} height={112}
-                src={avatarDisplayUrl}
-                alt="Profile Avatar"
-                className="h-full w-full object-cover"
-              /> : <div className="flex flex-col items-center gap-2 text-stone-400"><UserRound size={30} strokeWidth={1.3} /><span className="text-[10px]">No photo uploaded</span></div>}
-            </div>
-          </div>
-          <div className="text-center sm:text-left space-y-3 flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-100 to-orange-100 px-4 py-2 text-sm font-bold text-slate-950 hover:from-orange-200 hover:to-orange-200 cursor-pointer transition shadow-md shadow-none">
-                <Upload className="h-3.5 w-3.5" />
-                {uploadingAvatar ? "Uploading Photo..." : "Upload Profile Picture"}
-                <input type="file" accept="image/*" disabled={mediaBusy || !profileReady} onChange={handleAvatarUpload} className="hidden" />
-              </label>
+        <ImageAssetField
+          label="Profile photo"
+          url={profile.profileImageUrl}
+          disabled={mediaBusy || !profileReady || !iconReady}
+          uploading={uploadingAvatar}
+          onFileChange={handleAvatarUpload}
+          onRemove={profile.profileImageUrl ? () => handleRemoveMedia("profileImage") : undefined}
+        />
 
-              {profile.profileImageUrl && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveMedia("profileImage")} disabled={mediaBusy || !profileReady || !iconReady}
-                  className="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-slate-500 hover:text-rose-700 text-sm transition cursor-pointer"
-                >
-                  Remove picture
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-xs font-mono text-slate-500">Or Paste Image URL Directly:</label>
-              <input
-                type="text"
-                value={profile.profileImageUrl || ""}
-                disabled={mediaBusy}
-                onChange={(e) => handleProfileImageUrlChange(e.target.value)}
-                placeholder="https://res.cloudinary.com/... or https://..."
-                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none font-mono"
-              />
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Uploads are saved to your profile. Removal takes effect immediately. Use Save Profile Changes after pasting a URL.
-            </p>
-          </div>
-        </div>
-
-        {/* Dedicated Browser Tab Icon (Favicon) Upload Box */}
-        <div className="flex flex-col sm:flex-row items-center gap-6 pb-8 border-b border-stone-200 bg-stone-50 p-5 rounded-2xl border border-stone-200">
-          <div className="flex flex-col items-center gap-2">
-            {/* Live Browser Tab Mockup Preview */}
-            <div className="w-52 rounded-t-xl bg-stone-100 border border-stone-300 px-3 py-1.5 flex items-center justify-between shadow-lg text-xs font-sans text-slate-700">
-              <div className="flex items-center gap-2 truncate">
-                <div className="h-4 w-4 rounded-full overflow-hidden bg-white border border-orange-600/50 shrink-0 flex items-center justify-center">
-                  {faviconDisplayUrl ? <img loading="lazy" decoding="async" width={16} height={16}
-                    src={faviconDisplayUrl}
-                    alt="Favicon Tab Icon"
-                    className="h-full w-full object-cover"
-                  /> : <Globe size={11} className="text-stone-400" />}
-                </div>
-                <span className="truncate font-medium">{profile.name || "Portfolio"}</span>
-              </div>
-              <span className="text-slate-500 text-sm hover:text-slate-900 cursor-pointer ml-1">&times;</span>
-            </div>
-            <span className="text-xs font-mono text-orange-700 font-semibold tracking-wider uppercase">Live Tab Preview</span>
-          </div>
-
-          <div className="text-center sm:text-left space-y-3 flex-1">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-orange-700" />
-                  <span>Browser Tab Favicon / Site Icon</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Upload any custom picture or logo to display as the browser tab icon across all pages.
-                </p>
-              </div>
-
-              <label className="inline-flex items-center gap-2 rounded-xl bg-orange-600/15 border border-orange-600/30 px-3.5 py-1.5 text-sm font-semibold text-orange-700 hover:bg-orange-600/25 cursor-pointer transition shadow-sm">
-                <Upload className="h-3.5 w-3.5 text-orange-700" />
-                {uploadingFavicon ? "Uploading Favicon..." : "Upload Custom Tab Icon"}
-                <input type="file" accept="image/*" disabled={mediaBusy || !iconReady} onChange={handleFaviconUpload} className="hidden" />
-              </label>
-            </div>
-
-            <div className="space-y-1">
-              <input
-                type="text"
-                value={customFaviconUrl}
-                disabled={mediaBusy}
-                onChange={(e) => setCustomFaviconUrl(e.target.value)}
-                placeholder="Custom Favicon URL (Leave blank to use Profile Photo automatically)"
-                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none font-mono"
-              />
-            </div>
-
-            {customFaviconUrl && (
-              <button
-                type="button"
-                onClick={() => handleRemoveMedia("favicon")} disabled={mediaBusy || !profileReady || !iconReady}
-                className="text-xs text-slate-500 hover:text-orange-700 transition underline cursor-pointer"
-              >
-                &larr; Reset to use Profile Picture as Tab Icon
-              </button>
-            )}
-          </div>
+        <div className="admin-profile-media-group">
+          <ImageAssetField
+            label="Browser tab icon"
+            url={customFaviconUrl}
+            disabled={mediaBusy || !iconReady}
+            uploading={uploadingFavicon}
+            onFileChange={handleFaviconUpload}
+            onRemove={customFaviconUrl ? () => handleRemoveMedia("favicon") : undefined}
+          />
+          <p>Uses your profile photo when no custom icon is selected.</p>
         </div>
 
         {/* Inputs Grid */}
@@ -383,27 +292,15 @@ export default function AdminProfilePage() {
             />
           </div>
 
-          {/* Resume PDF File Upload & Direct URL */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-semibold text-slate-700">Resume / CV URL (PDF)</label>
-              <label className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-700 cursor-pointer">
-                <FileText className="h-3.5 w-3.5" />
-                {uploadingResume ? "Uploading PDF..." : "Upload CV File"}
-                <input type="file" accept=".pdf,application/pdf" disabled={mediaBusy || !profileReady} onChange={handleResumeUpload} className="hidden" />
-              </label>
-            </div>
-            <input
-              type="text"
-              value={profile.resumeUrl || ""}
-              disabled={mediaBusy}
-              onChange={(e) => setProfile({ ...profile, resumeUrl: e.target.value })}
-              placeholder="https://... or /uploads/resumes/CV.pdf"
-              className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-slate-900 focus:border-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-600 transition-all font-mono"
-            />
-            {profile.resumeUrl && <div className="mt-2 flex flex-wrap items-center gap-4"><a href={resolveMediaUrl(profile.resumeUrl)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-orange-700">Open current CV ↗</a><button type="button" disabled={mediaBusy || !profileReady || !iconReady} className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-rose-700" onClick={() => handleRemoveMedia("resume")}><Trash2 size={12} />Remove CV</button></div>}
-            <p className="mt-2 text-xs leading-relaxed text-stone-500">Removal takes effect immediately. Leave this empty to hide the résumé button.</p>
-          </div>
+          <DocumentAssetField
+            label="Résumé / CV"
+            url={profile.resumeUrl}
+            disabled={mediaBusy || !profileReady || !iconReady}
+            uploading={uploadingResume}
+            fileLabel="Upload PDF"
+            onFileChange={handleResumeUpload}
+            onRemove={profile.resumeUrl ? () => handleRemoveMedia("resume") : undefined}
+          />
 
           <div>
             <label htmlFor="profile-githubUrl" className="block text-sm font-semibold text-slate-700 mb-1.5">GitHub Profile URL</label>

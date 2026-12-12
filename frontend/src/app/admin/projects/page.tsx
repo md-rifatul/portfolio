@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
 import { getPreservedMediaUrls } from "@/lib/media-removal";
+import { ImageAssetField } from "@/components/admin/MediaAssetField";
 import { Project } from "@/types/api";
 import { Plus, Edit2, Trash2, Image as ImageIcon, X, Sparkles, Search, Loader2 } from "lucide-react";
 
@@ -16,9 +17,11 @@ export default function AdminProjectsPage() {
   const [editingProject, setEditingProject] = useState<Partial<Project> | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [techInput, setTechInput] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [uploadingScreenshot, setUploadingScreenshot] = useState(false);
   const [removingImage, setRemovingImage] = useState(false);
   const [mediaNotice, setMediaNotice] = useState("");
+  const uploadingImage = uploadingThumbnail || uploadingScreenshot;
   const mediaBusy = saving || uploadingImage || removingImage;
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -104,7 +107,8 @@ export default function AdminProjectsPage() {
     const file = e.target.files?.[0];
     if (!file || !editingProject || mediaBusy) return;
 
-    setUploadingImage(true);
+    if (isThumbnail) setUploadingThumbnail(true);
+    else setUploadingScreenshot(true);
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
@@ -120,7 +124,8 @@ export default function AdminProjectsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Image upload failed. Please try again.");
     } finally {
-      setUploadingImage(false);
+      if (isThumbnail) setUploadingThumbnail(false);
+      else setUploadingScreenshot(false);
     }
   };
 
@@ -290,24 +295,28 @@ export default function AdminProjectsPage() {
       )}
 
       {isModalOpen && editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                {editingProject.id ? "Edit Project Details" : "Create New Project"}
+        <div className="admin-project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !mediaBusy) setIsModalOpen(false); }}>
+          <div className="admin-project-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title">
+            <div className="admin-project-modal-header">
+              <div>
+              <h2 id="project-editor-title" className="text-xl font-bold text-slate-900 tracking-tight">
+                {editingProject.id ? "Edit project" : "New project"}
               </h2>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-stone-100 text-slate-500 hover:text-slate-900"
+                className="admin-project-modal-close"
+                aria-label="Close project editor"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-5">
+            <form onSubmit={handleSave} className="admin-project-modal-form">
+              <div className="admin-project-modal-body">
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Project Title</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Title</label>
                   <input
                     type="text"
                     required
@@ -318,10 +327,10 @@ export default function AdminProjectsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Technologies (comma separated)</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Technologies</label>
                   <input
                     type="text"
-                    placeholder="ASP.NET Core, React, PostgreSQL"
+                  placeholder="Separate with commas"
                     value={techInput}
                     onChange={(e) => setTechInput(e.target.value)}
                     className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none"
@@ -330,7 +339,7 @@ export default function AdminProjectsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Short Summary (Overview Card)</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Summary</label>
                 <textarea
                   rows={2}
                   required
@@ -341,7 +350,7 @@ export default function AdminProjectsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Full Technical Architecture & Case Study</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Case study</label>
                 <textarea
                   rows={5}
                   value={editingProject.fullDescription || ""}
@@ -354,38 +363,28 @@ export default function AdminProjectsPage() {
               <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Project Screenshots Gallery</h3>
-                    <p className="text-xs text-slate-500">Upload primary thumbnail and multiple case screenshots.</p>
+                    <h3 className="text-sm font-bold text-slate-900">Images</h3>
+                    <p className="text-xs text-slate-500">Cover image and screenshots.</p>
                   </div>
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
                     <ImageIcon className="h-3.5 w-3.5 text-orange-700" />
-                    {uploadingImage ? "Uploading..." : "Upload Screenshot"}
+                    {uploadingScreenshot ? "Uploading..." : "Add screenshot"}
                     <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, false)} className="hidden" />
                   </label>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1.5">Cover Thumbnail Image</label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={editingProject.thumbnailUrl || ""}
-                      disabled={mediaBusy}
-                      onChange={(e) => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value, thumbnailPublicId: "" })}
-                      placeholder="Cover Thumbnail Image URL"
-                      className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
-                    />
-                    {editingProject.thumbnailUrl && <button type="button" disabled={mediaBusy} onClick={() => handleRemoveImage("thumbnail", editingProject.thumbnailUrl!)} className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50" aria-label="Remove cover thumbnail"><X size={14} /> Remove</button>}
-                    <label className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl bg-orange-600/10 border border-orange-600/20 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-600/20 cursor-pointer">
-                      Upload File
-                      <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, true)} className="hidden" />
-                    </label>
-                  </div>
-                </div>
+                <ImageAssetField
+                  label="Cover image"
+                  url={editingProject.thumbnailUrl}
+                  disabled={mediaBusy}
+                  uploading={uploadingThumbnail}
+                  onFileChange={event => handleUploadImage(event, true)}
+                  onRemove={editingProject.thumbnailUrl ? () => handleRemoveImage("thumbnail", editingProject.thumbnailUrl!) : undefined}
+                />
 
                 {(editingProject.imageUrls || []).length > 0 && (
                   <div className="pt-2">
-                    <label className="block text-xs font-semibold text-slate-500 mb-1.5">Additional Screenshot Gallery</label>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1.5">Screenshots</label>
                     <div className="flex flex-wrap gap-2.5">
                       {editingProject.imageUrls?.map((url, idx) => (
                         <div key={idx} className="relative h-20 w-28 rounded-xl border border-stone-200 bg-white overflow-hidden group">
@@ -403,7 +402,6 @@ export default function AdminProjectsPage() {
                     </div>
                   </div>
                 )}
-                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
                 {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
               </div>
 
@@ -451,7 +449,10 @@ export default function AdminProjectsPage() {
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3">
+              </div>
+              <div className="admin-project-modal-footer">
+                <p className="admin-media-note">{mediaNotice}</p>
+                <div>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
@@ -465,8 +466,9 @@ export default function AdminProjectsPage() {
                   className="rounded-2xl bg-gradient-to-r from-orange-100 to-orange-100 px-6 py-2.5 text-sm font-bold text-slate-950 hover:from-orange-200 hover:to-orange-200 shadow-md shadow-none flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}
-                  <span>{saving ? "Saving Project..." : "Save Project"}</span>
+                  <span>{saving ? "Saving…" : "Save project"}</span>
                 </button>
+                </div>
               </div>
             </form>
           </div>
