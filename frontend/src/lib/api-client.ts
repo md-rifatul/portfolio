@@ -1,6 +1,7 @@
 import { prepareImageUpload } from "./image-upload.ts";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const requestBaseUrl = () => typeof window !== "undefined" ? "/api/cms" : API_BASE_URL;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -39,9 +40,9 @@ export async function fetchApi<T>(
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const res = await fetch(`${requestBaseUrl()}${endpoint}`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(35000),
       ...options,
       headers,
     });

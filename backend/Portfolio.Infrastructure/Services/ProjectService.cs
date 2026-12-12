@@ -21,9 +21,10 @@ namespace Portfolio.Infrastructure.Services
             _mediaCleanup = mediaCleanup;
         }
 
-        public async Task<List<ProjectDto>> GetAllProjectsAsync(bool includeDrafts = false, bool featuredOnly = false)
+        public async Task<List<ProjectDto>> GetAllProjectsAsync(bool includeDrafts = false, bool featuredOnly = false, bool summary = false)
         {
             var query = _dbContext.Projects
+                .AsNoTracking()
                 .Include(p => p.ProjectTechnologies)
                 .ThenInclude(pt => pt.Technology)
                 .AsQueryable();
@@ -38,7 +39,33 @@ namespace Portfolio.Infrastructure.Services
                 query = query.Where(p => p.IsFeatured);
             }
 
-            var projects = await query.OrderBy(p => p.DisplayOrder).ThenByDescending(p => p.CreatedAt).ToListAsync();
+            var ordered = query.OrderBy(p => p.DisplayOrder).ThenByDescending(p => p.CreatedAt);
+            if (summary)
+            {
+                // Read card data without loading every long project description.
+                return await ordered.Select(p => new ProjectDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Slug = p.Slug,
+                    ShortDescription = p.ShortDescription,
+                    ThumbnailUrl = p.ThumbnailUrl,
+                    ThumbnailPublicId = p.ThumbnailPublicId,
+                    GithubUrl = p.GithubUrl,
+                    LiveUrl = p.LiveUrl,
+                    IsFeatured = p.IsFeatured,
+                    IsPublished = p.IsPublished,
+                    DisplayOrder = p.DisplayOrder,
+                    CreatedAt = p.CreatedAt,
+                    UpdatedAt = p.UpdatedAt,
+                    ImageUrls = p.ImageUrls,
+                    Technologies = p.ProjectTechnologies
+                        .Where(pt => pt.Technology != null && pt.Technology.Name != "")
+                        .Select(pt => pt.Technology!.Name).ToList()
+                }).ToListAsync();
+            }
+
+            var projects = await ordered.ToListAsync();
 
             return projects.Select(MapToDto).ToList();
         }

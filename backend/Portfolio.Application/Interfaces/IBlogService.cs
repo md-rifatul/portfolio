@@ -7,7 +7,7 @@ namespace Portfolio.Application.Interfaces
 {
     public interface IBlogService
     {
-        Task<List<BlogPostDto>> GetAllPostsAsync(bool includeDrafts = false);
+        Task<List<BlogPostDto>> GetAllPostsAsync(bool includeDrafts = false, bool summary = false);
         Task<BlogPostDto?> GetPostBySlugAsync(string slug);
         Task<BlogPostDto?> GetPostByIdAsync(Guid id);
         Task<BlogPostDto> CreatePostAsync(CreateBlogPostRequest request);

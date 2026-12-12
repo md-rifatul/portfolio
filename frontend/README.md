@@ -31,7 +31,7 @@ Settings use public `GET /api/settings/homepage` and Admin-authorized `PUT /api/
 
 ## Loading and responsive behavior
 
-The homepage renders with server-fetched content, requests independent collections in parallel, and skips hidden collections. Request-scoped memoization shares profile/settings between metadata and layout. Only selected homepage items are serialized; full article/project bodies stay on detail pages.
+The homepage renders with server-fetched content, requests independent collections in parallel, and skips hidden collections. Request-scoped memoization shares profile/settings between metadata and layout. Successful public API responses are cached server-side for 60 seconds by default and refresh in the background; a failed refresh keeps showing the last good data. Admin content changes clear this cache immediately. If the first load meets an unavailable API, the homepage makes up to three automatic recovery attempts. Only selected homepage items are serialized; full article/project bodies stay on detail pages.
 
 The local hero image uses Next.js image optimization with a responsive size and preload. CMS images load lazily with stable dimensions; galleries mount one screenshot at a time and have manual controls. The CV preview loads on demand. System fonts avoid external font requests. Navigation, cards, forms, galleries and the dashboard adapt to phones, tablets and desktops, with reduced-motion support and keyboard focus handling. Scroll reveals run once per element, floating details use lightweight CSS animation, and a reading indicator tracks page progress. Public content remains visible when JavaScript or animation support is unavailable.
 
@@ -56,4 +56,4 @@ dotnet test backend/Portfolio.Tests
 
 Deploy the backend and its `AddHomepageSettings` EF migration before the frontend. The API normally applies migrations on startup; follow your deployment's database migration process when startup migration privileges are restricted. No existing portfolio content is deleted by this migration.
 
-Set `NEXT_PUBLIC_API_URL` to the public API URL and `NEXT_PUBLIC_SITE_URL` to your portfolio domain before building. Set optional server-only `API_URL` when Next.js needs an internal API address. Save a homepage change and verify it in another browser after deployment.
+Set `NEXT_PUBLIC_API_URL` to the public API URL and `NEXT_PUBLIC_SITE_URL` to your portfolio domain before building. Set server-only `API_URL` to the backend address reachable from Next.js when it differs from the public URL. Set optional `PUBLIC_API_CACHE_SECONDS` to adjust the public-data cache lifetime (1–3600 seconds). The browser uses a same-origin gateway for API calls; file uploads continue to use `NEXT_PUBLIC_API_URL`. Deploy the backend summary-list endpoints with the frontend. Save a homepage change and verify it in another browser after deployment.

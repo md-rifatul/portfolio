@@ -78,7 +78,7 @@ export const portfolioService = {
     }),
 
   // Projects
-  getProjects: (featured = false) => fetchApi<Project[]>(`/projects${featured ? "?featured=true" : ""}`),
+  getProjects: (featured = false) => fetchApi<Project[]>(`/projects?summary=true${featured ? "&featured=true" : ""}`),
   getAdminProjects: () => fetchApi<Project[]>("/projects/admin"),
   getProjectBySlug: (slug: string) => fetchApi<Project>(`/projects/${slug}`),
   createProject: (data: unknown) =>
@@ -148,7 +148,7 @@ export const portfolioService = {
     }),
 
   // Blog
-  getBlogPosts: () => fetchApi<BlogPost[]>("/blog"),
+  getBlogPosts: () => fetchApi<BlogPost[]>("/blog?summary=true"),
   getAdminBlogPosts: () => fetchApi<BlogPost[]>("/blog/admin"),
   getBlogPostBySlug: (slug: string) => fetchApi<BlogPost>(`/blog/${slug}`),
   getBlogCategories: () => fetchApi<Category[]>("/blog/categories"),

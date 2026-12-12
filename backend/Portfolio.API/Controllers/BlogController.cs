@@ -19,9 +19,9 @@ namespace Portfolio.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPosts()
+        public async Task<IActionResult> GetPosts([FromQuery] bool summary = false)
         {
-            var posts = await _blogService.GetAllPostsAsync(includeDrafts: false);
+            var posts = await _blogService.GetAllPostsAsync(includeDrafts: false, summary: summary);
             return Ok(posts);
         }
 

@@ -7,12 +7,12 @@ export default async function Page() {
   // Start independent public reads together, before settings/profile resolve.
   // React's request cache shares them with the navigation visibility checks.
   const collections = {
-    projects: getPublicData<Project[]>("/projects"),
+    projects: getPublicData<Project[]>("/projects?summary=true"),
     skillCategories: getPublicData<SkillCategory[]>("/skills"),
     achievements: getPublicData<Achievement[]>("/achievements"),
     experiences: getPublicData<Experience[]>("/experiences"),
     educations: getPublicData<Education[]>("/education"),
-    blogPosts: getPublicData<BlogPost[]>("/blog"),
+    blogPosts: getPublicData<BlogPost[]>("/blog?summary=true"),
     blogCategories: getPublicData<Category[]>("/blog/categories"),
   };
   const [profile, config] = await Promise.all([getPublicProfile(), getPublicHomepageConfig()]);

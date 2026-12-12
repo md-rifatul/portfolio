@@ -19,9 +19,9 @@ namespace Portfolio.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProjects([FromQuery] bool featured = false)
+        public async Task<IActionResult> GetProjects([FromQuery] bool featured = false, [FromQuery] bool summary = false)
         {
-            var projects = await _projectService.GetAllProjectsAsync(includeDrafts: false, featuredOnly: featured);
+            var projects = await _projectService.GetAllProjectsAsync(includeDrafts: false, featuredOnly: featured, summary: summary);
             return Ok(projects);
         }
 

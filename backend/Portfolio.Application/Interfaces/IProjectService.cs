@@ -7,7 +7,7 @@ namespace Portfolio.Application.Interfaces
 {
     public interface IProjectService
     {
-        Task<List<ProjectDto>> GetAllProjectsAsync(bool includeDrafts = false, bool featuredOnly = false);
+        Task<List<ProjectDto>> GetAllProjectsAsync(bool includeDrafts = false, bool featuredOnly = false, bool summary = false);
         Task<ProjectDto?> GetProjectBySlugAsync(string slug);
         Task<ProjectDto?> GetProjectByIdAsync(Guid id);
         Task<ProjectDto> CreateProjectAsync(CreateProjectRequest request);

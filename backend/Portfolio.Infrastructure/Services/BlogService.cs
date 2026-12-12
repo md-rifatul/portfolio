@@ -21,9 +21,10 @@ namespace Portfolio.Infrastructure.Services
             _mediaCleanup = mediaCleanup;
         }
 
-        public async Task<List<BlogPostDto>> GetAllPostsAsync(bool includeDrafts = false)
+        public async Task<List<BlogPostDto>> GetAllPostsAsync(bool includeDrafts = false, bool summary = false)
         {
             var query = _dbContext.BlogPosts
+                .AsNoTracking()
                 .Include(b => b.Category)
                 .Include(b => b.BlogPostTags)
                 .ThenInclude(bt => bt.Tag)
@@ -34,9 +35,32 @@ namespace Portfolio.Infrastructure.Services
                 query = query.Where(b => b.IsPublished);
             }
 
-            var posts = await query
-                .OrderByDescending(b => b.PublishedAt ?? b.CreatedAt)
-                .ToListAsync();
+            var ordered = query.OrderByDescending(b => b.PublishedAt ?? b.CreatedAt);
+            if (summary)
+            {
+                // Omit bodies from SQL instead of discarding them after transfer.
+                return await ordered.Select(b => new BlogPostDto
+                {
+                    Id = b.Id,
+                    Title = b.Title,
+                    Slug = b.Slug,
+                    Excerpt = b.Excerpt,
+                    FeaturedImageUrl = b.FeaturedImageUrl,
+                    FeaturedImagePublicId = b.FeaturedImagePublicId,
+                    IsPublished = b.IsPublished,
+                    PublishedAt = b.PublishedAt,
+                    CreatedAt = b.CreatedAt,
+                    UpdatedAt = b.UpdatedAt,
+                    CategoryId = b.CategoryId,
+                    CategoryName = b.Category == null ? "" : b.Category.Name,
+                    ImageUrls = b.ImageUrls,
+                    Tags = b.BlogPostTags
+                        .Where(bt => bt.Tag != null && bt.Tag.Name != "")
+                        .Select(bt => bt.Tag!.Name).ToList()
+                }).ToListAsync();
+            }
+
+            var posts = await ordered.ToListAsync();
 
             return posts.Select(MapToDto).ToList();
         }
@@ -175,17 +199,14 @@ namespace Portfolio.Infrastructure.Services
 
         public async Task<List<CategoryDto>> GetCategoriesAsync()
         {
-            var categories = await _dbContext.Categories
-                .Include(c => c.BlogPosts)
-                .ToListAsync();
-
-            return categories.Select(c => new CategoryDto
-            {
-                Id = c.Id,
-                Name = c.Name,
-                Slug = c.Slug,
-                PostCount = c.BlogPosts.Count(b => b.IsPublished)
-            }).ToList();
+            return await _dbContext.Categories.AsNoTracking()
+                .Select(c => new CategoryDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Slug = c.Slug,
+                    PostCount = c.BlogPosts.Count(b => b.IsPublished)
+                }).ToListAsync();
         }
 
         public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryRequest request)

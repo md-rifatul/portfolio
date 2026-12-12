@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -127,6 +127,37 @@ export default function HomePage({ initialData }: { initialData: HomePageData })
   const config = initialData.config;
   const copy = config.sectionCopy;
   const router = useRouter();
+  const recoveryAttempts = useRef(0);
+  const [recovering, startRecovery] = useTransition();
+  useEffect(() => {
+    if (!initialData.dataUnavailable) {
+      recoveryAttempts.current = 0;
+      return;
+    }
+    if (recovering || recoveryAttempts.current >= 3) return;
+
+    // A first visit can arrive while the API is starting. Recover without
+    // requiring a reload, with bounded retries and no background/offline polling.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!navigator.onLine || document.visibilityState !== "visible") return;
+      timer = setTimeout(() => {
+        recoveryAttempts.current += 1;
+        startRecovery(() => router.refresh());
+      }, [3000, 8000, 20000][recoveryAttempts.current]);
+    };
+    schedule();
+    window.addEventListener("online", schedule);
+    window.addEventListener("offline", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", schedule);
+      window.removeEventListener("offline", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [initialData.dataUnavailable, recovering, router]);
   useEffect(() => {
     const update = (event: Event) => {
       if (event instanceof StorageEvent && event.key !== "portfolio_homepage_config") return;
