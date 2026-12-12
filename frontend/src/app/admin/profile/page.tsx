@@ -1,20 +1,27 @@
 /* eslint-disable @next/next/no-img-element -- CMS previews accept images from any configured storage provider. */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { portfolioService } from "@/services/portfolioService";
+import { getPreservedMediaUrls } from "@/lib/media-removal";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { Profile } from "@/types/api";
 import { loadHomepageConfig, saveHomepageConfig } from "@/lib/homepageConfig";
 import { Save, Upload, CheckCircle2, AlertCircle, FileText, Sparkles, Loader2, Globe, UserRound, Trash2 } from "lucide-react";
 
 export default function AdminProfilePage() {
+  const router = useRouter();
   const [profile, setProfile] = useState<Partial<Profile>>({});
+  const savedProfile = useRef<Profile | null>(null);
+  const savedFaviconUrl = useRef("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
+  const [removingMedia, setRemovingMedia] = useState(false);
+  const mediaBusy = saving || uploadingAvatar || uploadingResume || uploadingFavicon || removingMedia;
   const [customFaviconUrl, setCustomFaviconUrl] = useState("");
   const [profileReady, setProfileReady] = useState(false);
   const [iconReady, setIconReady] = useState(false);
@@ -23,29 +30,31 @@ export default function AdminProfilePage() {
   useEffect(() => {
     portfolioService
       .getProfile()
-      .then((data) => { setProfile(data); setProfileReady(true); })
+      .then((data) => { savedProfile.current = data; setProfile(data); setProfileReady(true); })
       .catch(() => setMsg({ type: "error", text: "Profile settings could not be loaded. Reload this page before editing." }))
       .finally(() => setLoading(false));
 
     loadHomepageConfig()
-      .then((cfg) => { setCustomFaviconUrl(cfg.customFaviconUrl || ""); setIconReady(true); })
+      .then((cfg) => { savedFaviconUrl.current = cfg.customFaviconUrl || ""; setCustomFaviconUrl(savedFaviconUrl.current); setIconReady(true); })
       .catch(() => setMsg({ type: "error", text: "Browser icon settings could not be loaded. Please reload before changing the icon." }));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profileReady || !iconReady) return;
+    if (!profileReady || !iconReady || mediaBusy) return;
     setSaving(true);
     setMsg({ type: "", text: "" });
 
     try {
       const cfg = await loadHomepageConfig();
       const updated = await portfolioService.updateProfile(profile);
+      savedProfile.current = updated;
       setProfile(updated);
 
       // Save custom favicon if changed
       const updatedCfg = { ...cfg, customFaviconUrl: customFaviconUrl.trim() };
       await saveHomepageConfig(updatedCfg);
+      savedFaviconUrl.current = updatedCfg.customFaviconUrl;
 
       setMsg({ type: "success", text: "Profile and Browser Tab Icon updated successfully!" });
     } catch (err: unknown) {
@@ -57,17 +66,20 @@ export default function AdminProfilePage() {
 
   const handleFaviconUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (!file || mediaBusy || !iconReady) return;
 
     setUploadingFavicon(true);
     setMsg({ type: "", text: "" });
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        setCustomFaviconUrl(res.url);
         const cfg = await loadHomepageConfig();
         const updatedCfg = { ...cfg, customFaviconUrl: res.url };
         await saveHomepageConfig(updatedCfg);
+        savedFaviconUrl.current = res.url;
+        setCustomFaviconUrl(res.url);
+        router.refresh();
         setMsg({ type: "success", text: "New Browser Tab Favicon uploaded and updated live across the entire website!" });
       }
     } catch (err: unknown) {
@@ -79,21 +91,23 @@ export default function AdminProfilePage() {
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (!file || mediaBusy || !profileReady) return;
 
     setUploadingAvatar(true);
     setMsg({ type: "", text: "" });
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        const updated = {
-          ...profile,
+        const saved = await portfolioService.getProfile();
+        const updated = await portfolioService.updateProfile({
+          ...saved,
           profileImageUrl: res.url,
           publicId: res.publicId,
-        };
-        setProfile(updated);
-        // Automatically persist to database
-        await portfolioService.updateProfile(updated);
+        });
+        savedProfile.current = savedProfile.current ? { ...savedProfile.current, profileImageUrl: updated.profileImageUrl, publicId: updated.publicId } : updated;
+        setProfile(current => ({ ...current, profileImageUrl: updated.profileImageUrl, publicId: updated.publicId }));
+        router.refresh();
         setMsg({ type: "success", text: "New profile picture uploaded and saved live to database!" });
       }
     } catch (err: unknown) {
@@ -109,26 +123,57 @@ export default function AdminProfilePage() {
 
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (!file || mediaBusy || !profileReady) return;
 
     setUploadingResume(true);
     setMsg({ type: "", text: "" });
     try {
       const res = await portfolioService.uploadImage(file);
       if (res.url) {
-        const updated = {
-          ...profile,
+        const saved = await portfolioService.getProfile();
+        const updated = await portfolioService.updateProfile({
+          ...saved,
           resumeUrl: res.url,
-        };
-        setProfile(updated);
-        // Automatically persist to database
-        await portfolioService.updateProfile(updated);
+        });
+        savedProfile.current = savedProfile.current ? { ...savedProfile.current, resumeUrl: updated.resumeUrl } : updated;
+        setProfile(current => ({ ...current, resumeUrl: updated.resumeUrl }));
+        router.refresh();
         setMsg({ type: "success", text: "New CV / Resume uploaded and saved live to database!" });
       }
     } catch (err: unknown) {
       setMsg({ type: "error", text: err instanceof Error ? err.message : "Resume upload failed." });
     } finally {
       setUploadingResume(false);
+    }
+  };
+
+  const handleRemoveMedia = async (field: "profileImage" | "resume" | "favicon") => {
+    if (mediaBusy || !profileReady || !iconReady) return;
+    const url = field === "favicon" ? customFaviconUrl : field === "profileImage" ? profile.profileImageUrl || "" : profile.resumeUrl || "";
+    const savedUrl = field === "favicon" ? savedFaviconUrl.current : field === "profileImage" ? savedProfile.current?.profileImageUrl || "" : savedProfile.current?.resumeUrl || "";
+    const preserveUrls = getPreservedMediaUrls([url, savedUrl], [field !== "profileImage" ? profile.profileImageUrl : undefined, field !== "resume" ? profile.resumeUrl : undefined, field !== "favicon" ? customFaviconUrl : undefined], [profile.shortBio, profile.longBio]);
+    setRemovingMedia(true);
+    setMsg({ type: "", text: "" });
+    try {
+      const result = await portfolioService.removeMedia({ ownerType: field === "favicon" ? "homepage" : "profile", ownerId: field === "favicon" ? undefined : savedProfile.current?.id, field, url, savedUrl, preserveUrls });
+      if (field === "favicon") {
+        savedFaviconUrl.current = "";
+        setCustomFaviconUrl("");
+        void loadHomepageConfig().catch(() => {});
+      } else if (field === "profileImage") {
+        if (savedProfile.current) savedProfile.current = { ...savedProfile.current, profileImageUrl: "", publicId: "" };
+        setProfile(current => ({ ...current, profileImageUrl: "", publicId: "" }));
+      } else {
+        if (savedProfile.current) savedProfile.current = { ...savedProfile.current, resumeUrl: "" };
+        setProfile(current => ({ ...current, resumeUrl: "" }));
+      }
+      router.refresh();
+      setMsg({ type: "success", text: result.storageStatus === "retained" ? "Removed immediately. The file is kept because it is still used elsewhere." : "Removed from the site immediately." });
+    } catch (error) {
+      setMsg({ type: "error", text: error instanceof Error ? error.message : "The file could not be removed. Please try again." });
+    } finally {
+      setRemovingMedia(false);
     }
   };
 
@@ -193,16 +238,13 @@ export default function AdminProfilePage() {
               <label className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-100 to-orange-100 px-4 py-2 text-sm font-bold text-slate-950 hover:from-orange-200 hover:to-orange-200 cursor-pointer transition shadow-md shadow-none">
                 <Upload className="h-3.5 w-3.5" />
                 {uploadingAvatar ? "Uploading Photo..." : "Upload Profile Picture"}
-                <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+                <input type="file" accept="image/*" disabled={mediaBusy || !profileReady} onChange={handleAvatarUpload} className="hidden" />
               </label>
 
               {profile.profileImageUrl && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setProfile({ ...profile, profileImageUrl: "", publicId: "" });
-                    setMsg({ type: "success", text: "Photo removed from this draft. Save your profile to remove it from the site." });
-                  }}
+                  onClick={() => handleRemoveMedia("profileImage")} disabled={mediaBusy || !profileReady || !iconReady}
                   className="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-slate-500 hover:text-rose-700 text-sm transition cursor-pointer"
                 >
                   Remove picture
@@ -215,13 +257,14 @@ export default function AdminProfilePage() {
               <input
                 type="text"
                 value={profile.profileImageUrl || ""}
+                disabled={mediaBusy}
                 onChange={(e) => handleProfileImageUrlChange(e.target.value)}
                 placeholder="https://res.cloudinary.com/... or https://..."
                 className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none font-mono"
               />
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Uploads are saved to your profile. When pasting a URL or removing a photo, use Save Profile Changes below. No photo appears until you add one.
+              Uploads are saved to your profile. Removal takes effect immediately. Use Save Profile Changes after pasting a URL.
             </p>
           </div>
         </div>
@@ -261,7 +304,7 @@ export default function AdminProfilePage() {
               <label className="inline-flex items-center gap-2 rounded-xl bg-orange-600/15 border border-orange-600/30 px-3.5 py-1.5 text-sm font-semibold text-orange-700 hover:bg-orange-600/25 cursor-pointer transition shadow-sm">
                 <Upload className="h-3.5 w-3.5 text-orange-700" />
                 {uploadingFavicon ? "Uploading Favicon..." : "Upload Custom Tab Icon"}
-                <input type="file" accept="image/*" onChange={handleFaviconUpload} className="hidden" />
+                <input type="file" accept="image/*" disabled={mediaBusy || !iconReady} onChange={handleFaviconUpload} className="hidden" />
               </label>
             </div>
 
@@ -269,6 +312,7 @@ export default function AdminProfilePage() {
               <input
                 type="text"
                 value={customFaviconUrl}
+                disabled={mediaBusy}
                 onChange={(e) => setCustomFaviconUrl(e.target.value)}
                 placeholder="Custom Favicon URL (Leave blank to use Profile Photo automatically)"
                 className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 focus:border-orange-600 focus:outline-none font-mono"
@@ -278,16 +322,7 @@ export default function AdminProfilePage() {
             {customFaviconUrl && (
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    const cfg = await loadHomepageConfig();
-                    await saveHomepageConfig({ ...cfg, customFaviconUrl: "" });
-                    setCustomFaviconUrl("");
-                    setMsg({ type: "success", text: "Your profile picture is now used as the browser icon." });
-                  } catch (error) {
-                    setMsg({ type: "error", text: error instanceof Error ? error.message : "The browser icon could not be reset." });
-                  }
-                }}
+                onClick={() => handleRemoveMedia("favicon")} disabled={mediaBusy || !profileReady || !iconReady}
                 className="text-xs text-slate-500 hover:text-orange-700 transition underline cursor-pointer"
               >
                 &larr; Reset to use Profile Picture as Tab Icon
@@ -355,18 +390,19 @@ export default function AdminProfilePage() {
               <label className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-700 cursor-pointer">
                 <FileText className="h-3.5 w-3.5" />
                 {uploadingResume ? "Uploading PDF..." : "Upload CV File"}
-                <input type="file" accept=".pdf,application/pdf" onChange={handleResumeUpload} className="hidden" />
+                <input type="file" accept=".pdf,application/pdf" disabled={mediaBusy || !profileReady} onChange={handleResumeUpload} className="hidden" />
               </label>
             </div>
             <input
               type="text"
               value={profile.resumeUrl || ""}
+              disabled={mediaBusy}
               onChange={(e) => setProfile({ ...profile, resumeUrl: e.target.value })}
               placeholder="https://... or /uploads/resumes/CV.pdf"
               className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-slate-900 focus:border-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-600 transition-all font-mono"
             />
-            {profile.resumeUrl && <div className="mt-2 flex flex-wrap items-center gap-4"><a href={resolveMediaUrl(profile.resumeUrl)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-orange-700">Open current CV ↗</a><button type="button" className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-rose-700" onClick={() => { setProfile({ ...profile, resumeUrl: "" }); setMsg({ type: "success", text: "CV removed from this draft. Save your profile to remove it from the site." }); }}><Trash2 size={12} />Remove CV</button></div>}
-            <p className="mt-2 text-xs leading-relaxed text-stone-500">Only your saved document is shown publicly. Leave this empty to hide the résumé button.</p>
+            {profile.resumeUrl && <div className="mt-2 flex flex-wrap items-center gap-4"><a href={resolveMediaUrl(profile.resumeUrl)} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-orange-700">Open current CV ↗</a><button type="button" disabled={mediaBusy || !profileReady || !iconReady} className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-rose-700" onClick={() => handleRemoveMedia("resume")}><Trash2 size={12} />Remove CV</button></div>}
+            <p className="mt-2 text-xs leading-relaxed text-stone-500">Removal takes effect immediately. Leave this empty to hide the résumé button.</p>
           </div>
 
           <div>
@@ -418,7 +454,7 @@ export default function AdminProfilePage() {
         <div className="pt-4 border-t border-stone-200 flex items-center justify-end">
           <button
             type="submit"
-            disabled={saving || !profileReady || !iconReady}
+            disabled={mediaBusy || !profileReady || !iconReady}
             className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-orange-100 to-orange-100 px-6 py-3 text-sm font-bold text-slate-950 hover:from-orange-200 hover:to-orange-200 transition shadow-lg shadow-none disabled:opacity-75 disabled:cursor-not-allowed hover:scale-[1.01]"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin text-slate-950" /> : <Save className="h-4 w-4" />}

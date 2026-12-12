@@ -13,6 +13,20 @@ import {
   AuthResponse,
 } from "@/types/api";
 
+export interface RemoveMediaRequest {
+  ownerType: "profile" | "project" | "blog" | "achievement" | "homepage" | "upload";
+  ownerId?: string;
+  field: "profileImage" | "resume" | "thumbnail" | "gallery" | "featuredImage" | "image" | "favicon";
+  url: string;
+  savedUrl?: string;
+  preserveUrls?: string[];
+}
+
+export interface RemoveMediaResult {
+  success: boolean;
+  storageStatus: "deleted" | "retained" | "external";
+}
+
 // Public & Admin APIs
 export const portfolioService = {
   // Auth
@@ -179,4 +193,9 @@ export const portfolioService = {
 
   // Image Upload
   uploadImage: (file: File) => uploadFileApi(file),
+  removeMedia: (data: RemoveMediaRequest) => fetchApi<RemoveMediaResult>("/upload/remove", {
+    method: "POST",
+    signal: AbortSignal.timeout(60000),
+    body: JSON.stringify(data),
+  }),
 };

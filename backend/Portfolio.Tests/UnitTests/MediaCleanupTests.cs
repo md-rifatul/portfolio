@@ -118,6 +118,114 @@ public class MediaCleanupTests
     }
 
     [Fact]
+    public async Task LegacyCloudinaryIdsAndTransformedNestedImagesAreDeletedOnce()
+    {
+        await using var context = CreateContext();
+        var storage = CreateStorage();
+        var cleanup = CreateCleanup(context, storage.Object);
+        var status = await cleanup.DeleteIfUnreferencedAsync(new[]
+        {
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/v123/portfolio_cms/legacy_random_ID-32.png"),
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/c_fill,w_400/v456/portfolio_cms/legacy_random_ID-32.webp"),
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/f_auto/portfolio_cms/gallery/second_photo.jpg")
+        });
+
+        status.Should().Be(MediaDeletionStatus.Deleted);
+        storage.Verify(value => value.DeleteImageAsync("portfolio_cms/legacy_random_ID-32"), Times.Once);
+        storage.Verify(value => value.DeleteImageAsync("portfolio_cms/gallery/second_photo"), Times.Once);
+    }
+
+    [Fact]
+    public async Task SharedTransformedImageIsRetainedUntilItsLastReferenceIsRemoved()
+    {
+        await using var context = CreateContext();
+        var url = "https://res.cloudinary.com/example/image/upload/v123/portfolio_cms/shared_photo.webp";
+        context.Projects.Add(new Project { Title = "Shared image", Slug = "shared", ThumbnailUrl = url.Replace("/v123/", "/c_scale,w_600/v123/") });
+        await context.SaveChangesAsync();
+        var storage = CreateStorage();
+        var cleanup = CreateCleanup(context, storage.Object);
+
+        (await cleanup.DeleteIfUnreferencedAsync(new[] { new MediaAssetReference(url) })).Should().Be(MediaDeletionStatus.Retained);
+        storage.Verify(value => value.DeleteImageAsync(It.IsAny<string>()), Times.Never);
+
+        context.Projects.Single().ThumbnailUrl = "";
+        context.BlogPosts.Add(new BlogPost { Title = "Inline image", Slug = "inline", Content = $"![Diagram]({url.Replace(".webp", ".png")})" });
+        await context.SaveChangesAsync();
+        (await cleanup.DeleteIfUnreferencedAsync(new[] { new MediaAssetReference(url) })).Should().Be(MediaDeletionStatus.Retained);
+        storage.Verify(value => value.DeleteImageAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CleanupReportsStorageFailureAndNeverDeletesExternalCloudsOrOtherFolders()
+    {
+        await using var context = CreateContext();
+        var storage = CreateStorage();
+        storage.Setup(value => value.DeleteImageAsync("portfolio_cms/owned_photo")).ReturnsAsync(false);
+        var cleanup = CreateCleanup(context, storage.Object);
+
+        (await cleanup.DeleteIfUnreferencedAsync(new[]
+        {
+            new MediaAssetReference("https://res.cloudinary.com/other/image/upload/portfolio_cms/foreign.webp"),
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/other_folder/foreign.webp"),
+            new MediaAssetReference("https://external.test/photo.webp")
+        })).Should().Be(MediaDeletionStatus.External);
+        storage.Verify(value => value.DeleteImageAsync(It.IsAny<string>()), Times.Never);
+
+        (await cleanup.DeleteIfUnreferencedAsync(new[]
+        {
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/portfolio_cms/owned_photo.webp")
+        })).Should().Be(MediaDeletionStatus.Failed);
+    }
+
+    [Fact]
+    public async Task DraftReferencesProtectTheSameAssetAcrossCloudinaryFormats()
+    {
+        await using var context = CreateContext();
+        var storage = CreateStorage();
+        var cleanup = CreateCleanup(context, storage.Object);
+        var status = await cleanup.DeleteIfUnreferencedAsync(
+            new[] { new MediaAssetReference("https://res.cloudinary.com/example/image/upload/portfolio_cms/draft_shared.webp") },
+            default,
+            new[] { new MediaAssetReference("https://res.cloudinary.com/example/image/upload/c_fill,w_400/portfolio_cms/draft_shared.png") });
+
+        status.Should().Be(MediaDeletionStatus.Retained);
+        storage.Verify(value => value.DeleteImageAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task FailureDeletingDraftReplacementStopsBeforeDeletingSavedImage()
+    {
+        await using var context = CreateContext();
+        var storage = CreateStorage();
+        storage.Setup(value => value.DeleteImageAsync("portfolio_cms/draft")).ReturnsAsync(false);
+        var cleanup = CreateCleanup(context, storage.Object);
+        var status = await cleanup.DeleteIfUnreferencedAsync(new[]
+        {
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/portfolio_cms/draft.webp"),
+            new MediaAssetReference("https://res.cloudinary.com/example/image/upload/portfolio_cms/saved.webp")
+        });
+
+        status.Should().Be(MediaDeletionStatus.Failed);
+        storage.Verify(value => value.DeleteImageAsync("portfolio_cms/saved"), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("png")]
+    [InlineData("jpg")]
+    [InlineData("pdf")]
+    public async Task LegacyLocalUploadsAreResolvedToTheirStoredFileName(string extension)
+    {
+        await using var context = CreateContext();
+        var storage = CreateStorage();
+        var cleanup = CreateCleanup(context, storage.Object);
+        var fileName = $"{Guid.NewGuid():N}.{extension}";
+
+        (await cleanup.DeleteIfUnreferencedAsync(new[] { new MediaAssetReference("/uploads/" + fileName) }))
+            .Should().Be(MediaDeletionStatus.Deleted);
+        storage.Verify(value => value.DeleteImageAsync(fileName), Times.Once);
+    }
+
+    [Fact]
     public async Task DeletedProjectsRemoveOnlyTechnologiesNoLongerUsedByAnyProject()
     {
         await using var context = CreateContext();

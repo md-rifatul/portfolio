@@ -17,10 +17,12 @@ namespace Portfolio.API.Controllers
     public class UploadController : ControllerBase
     {
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly MediaRemovalService _mediaRemoval;
 
-        public UploadController(ICloudinaryService cloudinaryService)
+        public UploadController(ICloudinaryService cloudinaryService, MediaRemovalService mediaRemoval)
         {
             _cloudinaryService = cloudinaryService;
+            _mediaRemoval = mediaRemoval;
         }
 
         [HttpPost]
@@ -97,11 +99,28 @@ namespace Portfolio.API.Controllers
             }
         }
 
-        [HttpDelete("{publicId}")]
-        public async Task<IActionResult> DeleteFile(string publicId)
+        [HttpPost("remove")]
+        public async Task<IActionResult> RemoveMedia(RemoveMediaRequest request, CancellationToken cancellationToken)
         {
-            var success = await _cloudinaryService.DeleteImageAsync(publicId);
-            return Ok(new { success });
+            try
+            {
+                var status = await _mediaRemoval.RemoveAsync(request, cancellationToken);
+                if (status == MediaDeletionStatus.Failed)
+                    return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, message = "The image could not be deleted from storage. Please try again." });
+                return Ok(new { success = true, storageStatus = status.ToString().ToLowerInvariant() });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(new { success = false, message = exception.Message });
+            }
+            catch (KeyNotFoundException exception)
+            {
+                return NotFound(new { success = false, message = exception.Message });
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Conflict(new { success = false, message = exception.Message });
+            }
         }
     }
 }

@@ -2,13 +2,19 @@
 
 import React, { useState } from "react";
 import { Check, Copy, Terminal, ExternalLink, Info, AlertTriangle, Lightbulb, CheckCircle2 } from "lucide-react";
+import { getArticleHeadings, getMarkdownBlocks, getMarkdownHeading } from "@/lib/article-content";
 
 interface MarkdownRendererProps {
   content: string;
+  article?: boolean;
 }
 
-export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export default function MarkdownRenderer({ content, article = false }: MarkdownRendererProps) {
   if (!content) return null;
+  const articleHeadings = article ? getArticleHeadings(content) : [];
+  let headingIndex = 0;
+  const headingAttributes = () => article ? { id: articleHeadings[headingIndex++]?.id, "data-article-heading": true } : {};
+  const MainHeading = article ? "h2" : "h1";
 
   const renderFormattedText = (text: string) => {
     const lines = text.split("\n");
@@ -21,7 +27,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       if (!inList) return;
       if (inList.type === "ul") {
         elements.push(
-          <div key={`ul-${elements.length}`} className="my-6 space-y-2.5 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+          <div key={`ul-${elements.length}`} className="markdown-list my-6 space-y-2.5 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
             {inList.items.map((item, idx) => (
               <div key={idx} className="flex items-start gap-3 text-stone-800 text-sm sm:text-base leading-relaxed">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-[#b75a2b] mt-0.5 shadow-sm">
@@ -34,7 +40,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         );
       } else {
         elements.push(
-          <div key={`ol-${elements.length}`} className="my-6 space-y-2.5 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
+          <div key={`ol-${elements.length}`} className="markdown-list my-6 space-y-2.5 bg-white border border-stone-200 rounded-2xl p-5 shadow-sm">
             {inList.items.map((item, idx) => (
               <div key={idx} className="flex items-start gap-3 text-stone-800 text-sm sm:text-base leading-relaxed">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#e97935] to-[#e97935] text-slate-950 text-[11px] font-mono font-semibold mt-0.5 shadow-sm">
@@ -60,14 +66,14 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             .split("|")
             .map((c) => c.trim())
         )
-        .filter((r) => r.length > 0 && !r.every((c) => c.match(/^-+$/)));
+        .filter((r) => r.length > 0 && !r.every((c) => c.match(/^:?-+:?$/)));
 
       if (rows.length > 0) {
         const header = rows[0];
         const bodyRows = rows.slice(1);
 
         elements.push(
-          <div key={`table-${elements.length}`} className="my-8 overflow-x-auto rounded-2xl border border-stone-200 bg-[#faf8f5] shadow-sm">
+          <div key={`table-${elements.length}`} className="markdown-table-scroll my-8 overflow-x-auto rounded-2xl border border-stone-200 bg-[#faf8f5] shadow-sm" tabIndex={0} role="region" aria-label="Scrollable article table">
             <table className="w-full text-left text-xs sm:text-sm text-stone-700 divide-y divide-stone-200">
               <thead className="bg-white font-mono text-[#b75a2b] uppercase tracking-wider text-[11px]">
                 <tr>
@@ -107,18 +113,18 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
       elements.push(
         <div
           key={`quote-${elements.length}`}
-          className={`my-7 rounded-2xl p-5 sm:p-6 border text-sm sm:text-base leading-relaxed flex items-start gap-4 shadow-sm ${
+          className={`markdown-callout my-7 rounded-2xl p-5 sm:p-6 border text-sm sm:text-base leading-relaxed flex items-start gap-4 shadow-sm ${
             isTip
               ? "bg-orange-50 border-orange-200 text-[#b75a2b]"
               : isImportant
-              ? "bg-orange-50 border-amber-500/40 text-amber-200"
+              ? "bg-orange-50 border-amber-500/40 text-amber-900"
               : "bg-white border-stone-200 text-stone-800"
           }`}
         >
           {isTip ? (
             <Lightbulb className="h-5 w-5 text-[#b75a2b] shrink-0 mt-0.5" />
           ) : isImportant ? (
-            <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
           ) : (
             <Info className="h-5 w-5 text-[#b75a2b] shrink-0 mt-0.5" />
           )}
@@ -152,49 +158,44 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
         flushBlockquote();
         if (trimmed.startsWith("#### ")) {
           elements.push(
-            <h4 key={`h4-${i}`} className="text-base sm:text-lg font-bold text-[#202522] mt-8 mb-3 flex items-center gap-2">
+            <h4 key={`h4-${i}`} {...headingAttributes()} className="text-base sm:text-lg font-bold text-[#202522] mt-8 mb-3 flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#e97935]" />
               <span>{renderInlineStyles(trimmed.replace(/^####\s+/, ""))}</span>
             </h4>
           );
         } else if (trimmed.startsWith("### ")) {
           elements.push(
-            <h3 key={`h3-${i}`} className="text-lg sm:text-xl font-bold text-[#202522] mt-10 mb-3 tracking-tight border-b border-stone-200 pb-2.5 flex items-center gap-2">
+            <h3 key={`h3-${i}`} {...headingAttributes()} className="text-lg sm:text-xl font-bold text-[#202522] mt-10 mb-3 tracking-tight border-b border-stone-200 pb-2.5 flex items-center gap-2">
               <span className="h-2.5 w-1 bg-[#e97935] rounded-full" />
               <span>{renderInlineStyles(trimmed.replace(/^###\s+/, ""))}</span>
             </h3>
           );
         } else if (trimmed.startsWith("## ")) {
           elements.push(
-            <h2 key={`h2-${i}`} className="text-xl sm:text-2xl lg:text-3xl font-semibold text-[#202522] mt-12 mb-4 tracking-tight flex items-center gap-3">
+            <h2 key={`h2-${i}`} {...headingAttributes()} className="text-xl sm:text-2xl lg:text-3xl font-semibold text-[#202522] mt-12 mb-4 tracking-tight flex items-center gap-3">
               <span className="inline-block w-3 h-7 bg-gradient-to-b from-[#e97935] to-[#e97935] rounded-full" />
               <span>{renderInlineStyles(trimmed.replace(/^##\s+/, ""))}</span>
             </h2>
           );
         } else if (trimmed.startsWith("# ")) {
           elements.push(
-            <h1 key={`h1-${i}`} className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#202522] mt-12 mb-5 tracking-tight">
+            <MainHeading key={`h1-${i}`} {...headingAttributes()} className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#202522] mt-12 mb-5 tracking-tight">
               {renderInlineStyles(trimmed.replace(/^#\s+/, ""))}
-            </h1>
+            </MainHeading>
           );
         }
         continue;
       }
 
       // Implicit Headings: Questions or Short Section Titles (e.g. "What is Clean Architecture?", "Core Principles:")
-      const isQuestionOrSectionTitle =
-        (trimmed.endsWith("?") || (trimmed.endsWith(":") && trimmed.length < 50)) &&
-        trimmed.length < 80 &&
-        !trimmed.startsWith("-") &&
-        !trimmed.startsWith("1.") &&
-        !trimmed.startsWith("http");
+      const isQuestionOrSectionTitle = getMarkdownHeading(trimmed) !== null;
 
       if (isQuestionOrSectionTitle) {
         flushList();
         flushTable();
         flushBlockquote();
         elements.push(
-          <h3 key={`auto-h3-${i}`} className="text-lg sm:text-xl font-bold text-[#202522] mt-10 mb-3 tracking-tight border-b border-stone-200 pb-2.5 flex items-center gap-2.5">
+          <h3 key={`auto-h3-${i}`} {...headingAttributes()} className="text-lg sm:text-xl font-bold text-[#202522] mt-10 mb-3 tracking-tight border-b border-stone-200 pb-2.5 flex items-center gap-2.5">
             <span className="h-2.5 w-1 bg-[#e97935] rounded-full shrink-0" />
             <span>{renderInlineStyles(trimmed)}</span>
           </h3>
@@ -330,57 +331,34 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   // Parser for code blocks ```lang ... ```
   const renderBlocks = () => {
-    const codeBlockRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
-    const blocks: React.ReactNode[] = [];
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
-
-    while ((match = codeBlockRegex.exec(content)) !== null) {
-      const matchIndex = match.index;
-      const textBefore = content.substring(lastIndex, matchIndex);
-
-      if (textBefore.trim()) {
-        blocks.push(
-          <div key={`text-${lastIndex}`} className="space-y-1">
-            {renderFormattedText(textBefore)}
-          </div>
-        );
-      }
-
-      const lang = match[1] || "code";
-      const code = match[2];
-
-      blocks.push(<CodeBlock key={`code-${matchIndex}`} language={lang} code={code} />);
-
-      lastIndex = matchIndex + match[0].length;
-    }
-
-    const textRemaining = content.substring(lastIndex);
-    if (textRemaining.trim()) {
-      blocks.push(
-        <div key={`text-end`} className="space-y-1">
-          {renderFormattedText(textRemaining)}
-        </div>
-      );
-    }
-
-    return blocks;
+    return getMarkdownBlocks(content).map((block, index) => block.type === "code" ? (
+      <CodeBlock key={`code-${index}`} language={block.language || "code"} code={block.content} />
+    ) : (
+      <div key={`text-${index}`} className="space-y-1">{renderFormattedText(block.content)}</div>
+    ));
   };
 
-  return <div className="space-y-4">{renderBlocks()}</div>;
+  return <div className={article ? "article-markdown space-y-4" : "space-y-4"}>{renderBlocks()}</div>;
 }
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyFailed(false);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
+    }
   };
 
   return (
-    <div className="my-8 rounded-2xl border border-slate-800 bg-[#050811] shadow-2xl overflow-hidden font-mono text-xs">
+    <div className="markdown-code-block my-8 rounded-2xl border border-slate-800 bg-[#050811] shadow-2xl overflow-hidden font-mono text-xs">
       {/* Code Header Bar */}
       <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-2.5">
         <div className="flex items-center gap-2">
@@ -415,7 +393,8 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
       </div>
 
       {/* Code Content */}
-      <div className="p-4 sm:p-6 overflow-x-auto leading-relaxed text-slate-200 bg-[#040711]">
+      {copyFailed && <p role="status" className="px-4 py-2 text-xs text-slate-200">Copy is unavailable. Select the code below to copy it.</p>}
+      <div className="markdown-code-scroll p-4 sm:p-6 overflow-x-auto leading-relaxed text-slate-200 bg-[#040711]" tabIndex={0} role="region" aria-label={`${language} code example`}>
         <pre className="font-mono text-xs sm:text-sm">
           <code>{code}</code>
         </pre>

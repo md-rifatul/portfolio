@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
+import { getPreservedMediaUrls } from "@/lib/media-removal";
 import { Project } from "@/types/api";
 import { Plus, Edit2, Trash2, Image as ImageIcon, X, Sparkles, Search, Loader2 } from "lucide-react";
 
@@ -16,6 +17,9 @@ export default function AdminProjectsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [techInput, setTechInput] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [removingImage, setRemovingImage] = useState(false);
+  const [mediaNotice, setMediaNotice] = useState("");
+  const mediaBusy = saving || uploadingImage || removingImage;
   const [searchQuery, setSearchQuery] = useState("");
 
   const loadProjects = () => {
@@ -31,6 +35,7 @@ export default function AdminProjectsPage() {
   }, []);
 
   const handleOpenAdd = () => {
+    setMediaNotice("");
     setEditingProject({
       title: "",
       shortDescription: "",
@@ -49,6 +54,7 @@ export default function AdminProjectsPage() {
   };
 
   const handleOpenEdit = (p: Project) => {
+    setMediaNotice("");
     setEditingProject({ ...p });
     setTechInput((p.technologies || []).join(", "));
     setIsModalOpen(true);
@@ -66,7 +72,7 @@ export default function AdminProjectsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingProject) return;
+    if (!editingProject || mediaBusy) return;
 
     const techs = techInput
       .split(",")
@@ -96,7 +102,7 @@ export default function AdminProjectsPage() {
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>, isThumbnail = false) => {
     const file = e.target.files?.[0];
-    if (!file || !editingProject) return;
+    if (!file || !editingProject || mediaBusy) return;
 
     setUploadingImage(true);
     try {
@@ -118,12 +124,28 @@ export default function AdminProjectsPage() {
     }
   };
 
-  const removeGalleryImage = (idxToRemove: number) => {
-    if (!editingProject) return;
-    setEditingProject((prev) => ({
-      ...prev,
-      imageUrls: (prev?.imageUrls || []).filter((_, idx) => idx !== idxToRemove),
-    }));
+  const handleRemoveImage = async (field: "thumbnail" | "gallery", url: string) => {
+    if (!editingProject || mediaBusy) return;
+    const id = editingProject.id;
+    const saved = projects.find(project => project.id === id);
+    const savedUrl = field === "thumbnail" ? saved?.thumbnailUrl || "" : saved?.imageUrls?.includes(url) ? url : "";
+    const preserveUrls = getPreservedMediaUrls([url, savedUrl], field === "thumbnail" ? editingProject.imageUrls || [] : [editingProject.thumbnailUrl, ...(editingProject.imageUrls || []).filter(image => image !== url)], [editingProject.shortDescription, editingProject.fullDescription]);
+    setRemovingImage(true);
+    setError("");
+    setMediaNotice("");
+    try {
+      const result = await portfolioService.removeMedia({ ownerType: id ? "project" : "upload", ...(id ? { ownerId: id, savedUrl } : {}), field, url, preserveUrls });
+      const clearMedia = <T extends Partial<Project>>(project: T): T => field === "thumbnail"
+        ? { ...project, thumbnailUrl: "", thumbnailPublicId: "" }
+        : { ...project, imageUrls: (project.imageUrls || []).filter(image => image !== url) };
+      setProjects(current => current.map(project => project.id === id ? clearMedia(project) : project));
+      setEditingProject(current => current && current.id === id ? clearMedia(current) : current);
+      setMediaNotice(result.storageStatus === "retained" ? "Image removed. The file is kept because it is still used elsewhere." : "Image removed immediately.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "The image could not be removed. Please try again.");
+    } finally {
+      setRemovingImage(false);
+    }
   };
 
   const filteredProjects = projects.filter(
@@ -275,7 +297,7 @@ export default function AdminProjectsPage() {
                 {editingProject.id ? "Edit Project Details" : "Create New Project"}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
                 className="flex h-8 w-8 items-center justify-center rounded-xl bg-stone-100 text-slate-500 hover:text-slate-900"
               >
                 <X className="h-4 w-4" />
@@ -338,7 +360,7 @@ export default function AdminProjectsPage() {
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
                     <ImageIcon className="h-3.5 w-3.5 text-orange-700" />
                     {uploadingImage ? "Uploading..." : "Upload Screenshot"}
-                    <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, false)} className="hidden" />
+                    <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, false)} className="hidden" />
                   </label>
                 </div>
 
@@ -348,14 +370,15 @@ export default function AdminProjectsPage() {
                     <input
                       type="text"
                       value={editingProject.thumbnailUrl || ""}
+                      disabled={mediaBusy}
                       onChange={(e) => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value, thumbnailPublicId: "" })}
                       placeholder="Cover Thumbnail Image URL"
                       className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
                     />
-                    {editingProject.thumbnailUrl && <button type="button" onClick={() => setEditingProject({ ...editingProject, thumbnailUrl: "", thumbnailPublicId: "" })} className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100" aria-label="Remove cover thumbnail"><X size={14} /> Remove</button>}
+                    {editingProject.thumbnailUrl && <button type="button" disabled={mediaBusy} onClick={() => handleRemoveImage("thumbnail", editingProject.thumbnailUrl!)} className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50" aria-label="Remove cover thumbnail"><X size={14} /> Remove</button>}
                     <label className="flex-shrink-0 inline-flex items-center gap-1 rounded-xl bg-orange-600/10 border border-orange-600/20 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-600/20 cursor-pointer">
                       Upload File
-                      <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, true)} className="hidden" />
+                      <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, true)} className="hidden" />
                     </label>
                   </div>
                 </div>
@@ -369,7 +392,7 @@ export default function AdminProjectsPage() {
                           <img loading="lazy" decoding="async" width={160} height={100} src={resolveMediaUrl(url)} alt={`Screenshot ${idx + 1}`} className="h-full w-full object-cover" />
                           <button
                             type="button"
-                            onClick={() => removeGalleryImage(idx)}
+                            onClick={() => handleRemoveImage("gallery", url)} disabled={mediaBusy}
                             className="absolute top-1 right-1 rounded-full bg-stone-50 p-1 text-rose-700 hover:bg-rose-500 hover:text-slate-900 transition"
                             title="Remove Image"
                           >
@@ -380,6 +403,8 @@ export default function AdminProjectsPage() {
                     </div>
                   </div>
                 )}
+                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
+                {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -429,14 +454,14 @@ export default function AdminProjectsPage() {
               <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
                   className="rounded-2xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={mediaBusy}
                   className="rounded-2xl bg-gradient-to-r from-orange-100 to-orange-100 px-6 py-2.5 text-sm font-bold text-slate-950 hover:from-orange-200 hover:to-orange-200 shadow-md shadow-none flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}

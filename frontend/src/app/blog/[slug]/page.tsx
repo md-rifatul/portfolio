@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useRef, useState, use } from "react";
 import Link from "next/link";
 import { portfolioService } from "@/services/portfolioService";
 import { ApiError, resolveMediaUrl } from "@/lib/api-client";
-import { BlogPost, Profile } from "@/types/api";
-import { ArrowLeft, Calendar, Share2, Check, ChevronRight } from "lucide-react";
+import { getArticleHeadings } from "@/lib/article-content";
+import type { BlogPost, Profile } from "@/types/api";
+import { ArrowLeft, ArrowUpRight, Calendar, Check, ChevronDown, Clock3, List, Share2 } from "lucide-react";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -17,9 +18,11 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
   const post = loading ? null : result.value;
   const [copiedLink, setCopiedLink] = useState(false);
   const [shareError, setShareError] = useState("");
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [imageError, setImageError] = useState(false);
+  const [failedImage, setFailedImage] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [activeSection, setActiveSection] = useState("");
+  const mobileContents = useRef<HTMLDetailsElement>(null);
+  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -29,207 +32,170 @@ export default function BlogPostDetailsPage({ params }: { params: Promise<{ slug
 
   useEffect(() => {
     let cancelled = false;
-    portfolioService
-      .getBlogPostBySlug(slug)
-      .then((value) => { if (!cancelled) setResult({ key: requestKey, value: value.isPublished ? value : null, error: "" }); })
+    portfolioService.getBlogPostBySlug(slug)
+      .then(value => { if (!cancelled) setResult({ key: requestKey, value: value.isPublished ? value : null, error: "" }); })
       .catch((error: unknown) => {
         if (!cancelled) setResult({ key: requestKey, value: null, error: error instanceof ApiError && error.status === 404 ? "" : "The article couldn’t load. Please check your connection and try again." });
       });
     return () => { cancelled = true; };
   }, [slug, requestKey]);
 
-  // Track scroll progress for article reading bar
+  useEffect(() => () => { if (shareTimer.current) clearTimeout(shareTimer.current); }, []);
+
+  // Keep the outline in sync with reading, including after images change the layout.
   useEffect(() => {
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollTop;
-      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      if (windowHeight > 0) {
-        const scroll = `${(totalScroll / windowHeight) * 100}`;
-        setScrollProgress(Number(scroll));
+    if (!post) return;
+    const headings = Array.from(document.querySelectorAll<HTMLElement>(".article-prose [id^='article-section-']"));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = headings[0]?.id || "";
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > 160) break;
+        current = heading.id;
       }
+      setActiveSection(current);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new ResizeObserver(schedule);
+    const body = document.querySelector(".article-main");
+    if (body) observer.observe(body);
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [post]);
 
   const handleShare = async () => {
     setShareError("");
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
+      if (shareTimer.current) clearTimeout(shareTimer.current);
+      shareTimer.current = setTimeout(() => setCopiedLink(false), 2500);
     } catch {
       setShareError("Copy the address from your browser to share this article.");
     }
   };
 
   if (loading) {
-    return (
-      <div className="inner-page min-h-screen bg-[#faf8f5] text-stone-600 flex flex-col items-center justify-center p-12">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-orange-200 border-t-emerald-400 mb-3" />
-        <p className="text-xs font-mono font-semibold text-stone-600">Loading engineering article...</p>
-      </div>
-    );
+    return <div className="inner-page article-state" role="status">
+      <span className="article-loading-mark" aria-hidden="true" />
+      <p>Opening the article…</p>
+    </div>;
   }
 
   if (!post) {
-    return (
-      <div className="inner-page min-h-screen bg-[#faf8f5] text-stone-900 p-12 text-center flex flex-col items-center justify-center">
-        <div role={result.error ? "alert" : undefined} className="rounded-3xl border border-stone-200 bg-white p-8 mb-6 max-w-md">
-          <h1 className="text-xl font-bold text-stone-900">{result.error ? "Article temporarily unavailable" : "Article not found"}</h1>
-          <p className="text-sm text-stone-600 mt-2">{result.error || "This article does not exist or has been unpublished."}</p>
-          {result.error && <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="mt-4 rounded-lg bg-[#202522] px-5 py-3 text-sm font-medium text-white">Try again</button>}
-        </div>
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 rounded-2xl bg-white border border-stone-200 px-5 py-2.5 text-xs font-mono font-semibold text-[#b75a2b] hover:bg-stone-100 transition"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Blog Directory
-        </Link>
+    return <div className="inner-page article-state">
+      <div role={result.error ? "alert" : undefined}>
+        <span className="article-eyebrow">THE JOURNAL</span>
+        <h1>{result.error ? "We couldn’t open this article." : "Article not found."}</h1>
+        <p>{result.error || "This article does not exist or has been unpublished."}</p>
+        {result.error && <button type="button" onClick={() => setRetryKey(key => key + 1)} className="article-button article-button-dark">Try again</button>}
       </div>
-    );
+      <Link href="/blog" className="article-text-link"><ArrowLeft size={16} /> Back to all articles</Link>
+    </div>;
   }
 
   const featuredUrl = post.featuredImageUrl ? resolveMediaUrl(post.featuredImageUrl) : "";
+  const headings = getArticleHeadings(post.content);
+  const wordCount = post.content.trim().split(/\s+/u).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
+  const publishedAt = post.publishedAt || post.createdAt;
+  const initials = profile?.name?.trim().split(/\s+/).map(part => part[0]).filter(Boolean).slice(0, 2).join("");
+  const tags = [...new Set((post.tags || []).filter(tag => tag.trim()))];
+  const outlineLinks = (mobile = false) => <ol className="article-toc-list">
+    {headings.map(heading => <li key={heading.id} className={heading.level > 2 ? "article-toc-nested" : undefined}>
+      <a href={`#${heading.id}`} aria-current={activeSection === heading.id ? "location" : undefined}
+        onClick={() => { if (mobile && mobileContents.current) mobileContents.current.open = false; }}>
+        {heading.text}
+      </a>
+    </li>)}
+  </ol>;
 
-  return (
-    <article className="inner-page min-h-screen bg-[#faf8f5] text-stone-900 py-16 sm:py-24 relative">
-      {/* Top Reading Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 h-1 z-50 bg-white">
-        <div
-          className="h-full bg-gradient-to-r from-[#e97935] via-[#e97935] to-[#e97935] transition-all duration-150"
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
+  return <article className="inner-page article-page" aria-labelledby="article-title">
+    <div className="site-wrap">
+      <nav className="article-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/blog"><ArrowLeft size={15} /> All articles</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{post.categoryName || "Article"}</span>
+      </nav>
 
-      <div className="site-wrap">
-        {/* Breadcrumb Navigation */}
-        <nav className="flex items-center gap-2 text-xs font-mono text-stone-600 mb-8 overflow-hidden">
-          <Link
-            href="/blog"
-            className="hover:text-[#b75a2b] transition-colors inline-flex items-center gap-1.5 font-medium shrink-0"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Blog Directory
-          </Link>
-          <span className="text-slate-600">/</span>
-          <span className="text-stone-700 font-semibold truncate">{post.title}</span>
-        </nav>
+      <header className="article-header">
+        <div className="article-kicker">
+          <span className="article-eyebrow">THE ENGINEERING JOURNAL</span>
+          {post.categoryName && <span className="article-category">{post.categoryName}</span>}
+        </div>
+        <h1 id="article-title">{post.title}</h1>
+        {post.excerpt && <p className="article-lead">{post.excerpt}</p>}
 
-        {/* Category Pill */}
-        {post.categoryName && (
-          <div className="mb-5">
-            <span className="rounded-full bg-orange-50 px-3.5 py-1 text-xs font-mono font-bold text-[#b75a2b] border border-orange-200 shadow-sm">
-              {post.categoryName}
-            </span>
+        <div className="article-meta">
+          {profile?.name?.trim() && <Link href="/about" className="article-byline">
+            <span className="article-avatar" aria-hidden="true">{initials}</span>
+            <span><strong>{profile.name}</strong>{profile.title?.trim() && <span>{profile.title}</span>}</span>
+          </Link>}
+          <div className="article-publication">
+            <span><Calendar size={15} /><time dateTime={publishedAt}>{new Date(publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></span>
+            <span><Clock3 size={15} />{readingMinutes} min read</span>
           </div>
-        )}
-
-        {/* Article Headline */}
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#202522] leading-tight tracking-tight">
-          {post.title}
-        </h1>
-
-        {/* Excerpt / Lead Summary */}
-        {post.excerpt && (
-          <div className="mt-5 rounded-2xl border-l-4 border-orange-200 bg-white p-4 sm:p-5 text-sm sm:text-base text-stone-800 leading-relaxed font-normal">
-            {post.excerpt}
-          </div>
-        )}
-
-        {/* Author & Publication Metadata Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-8 py-4 border-y border-stone-200 text-xs font-mono text-stone-600">
-          <div className="flex flex-wrap items-center gap-4">
-            {profile?.name?.trim() && <div className="flex items-center gap-2.5">
-              <div>
-                <span className="font-bold text-stone-800 block">{profile.name}</span>
-                {profile.title?.trim() && <span className="text-[11px] text-slate-500">{profile.title}</span>}
-              </div>
-            </div>}
-
-            {profile?.name?.trim() && <span className="hidden sm:inline text-slate-700">&bull;</span>}
-
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-[#b75a2b]" />
-              {new Date(post.publishedAt || post.createdAt).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-          </div>
-
-          {/* Share Article Link */}
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-stone-200 hover:border-orange-200 px-3.5 py-1.5 text-xs text-stone-700 hover:text-[#202522] transition cursor-pointer"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#b75a2b]" />
-                <span className="text-[#b75a2b] font-semibold">Link Copied!</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5 text-stone-600" />
-                <span>Share Article</span>
-              </>
-            )}
+          <button type="button" onClick={handleShare} className="article-button article-share" aria-live="polite">
+            {copiedLink ? <Check size={15} /> : <Share2 size={15} />}
+            {copiedLink ? "Link copied" : "Share article"}
           </button>
         </div>
-        {shareError && <p role="status" className="mb-4 text-sm text-stone-600">{shareError}</p>}
+        {shareError && <p role="status" className="article-share-error">{shareError}</p>}
+      </header>
 
-        {/* Featured Article Image Showcase */}
-        {featuredUrl && !imageError && (
-          <div className="my-8 rounded-3xl overflow-hidden border border-stone-200 bg-gradient-to-b from-white to-white shadow-sm p-2 sm:p-3 relative group">
-            <div className="relative rounded-2xl overflow-hidden bg-stone-50 max-h-[480px] flex items-center justify-center">
-              {/* CMS media may use arbitrary storage hosts; dimensions and lazy loading prevent layout shifts. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                width={1440} height={900} loading="eager" decoding="async"
-                  src={featuredUrl}
-                alt={post.title}
-                onError={() => setImageError(true)}
-                className="w-full h-auto max-h-[480px] object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.01]"
-              />
+      <div className="article-layout">
+        <div className="article-main">
+          {headings.length > 0 && <details ref={mobileContents} className="article-mobile-contents">
+            <summary><span><List size={17} /> In this article <span className="article-section-count">{headings.length}</span></span><ChevronDown size={17} /></summary>
+            <nav aria-label="Article contents">{outlineLinks(true)}</nav>
+          </details>}
+
+          {featuredUrl && failedImage !== featuredUrl && <figure className="article-cover">
+            {/* CMS images can come from arbitrary storage hosts; contain preserves diagrams. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img key={featuredUrl} width={1440} height={900} loading="eager" decoding="async"
+              src={featuredUrl} alt={post.title} onError={() => setFailedImage(featuredUrl)} />
+          </figure>}
+
+          <div className="article-prose"><MarkdownRenderer content={post.content} article /></div>
+
+          <footer className="article-endnote">
+            <span className="article-end-mark" aria-hidden="true" />
+            <p className="article-eyebrow">THANKS FOR READING</p>
+            {profile?.name?.trim() && <div className="article-author-note">
+              <span className="article-avatar" aria-hidden="true">{initials}</span>
+              <div><h2>Written by {profile.name}</h2>{profile.shortBio?.trim() && <p>{profile.shortBio}</p>}</div>
+            </div>}
+            <div className="article-end-actions">
+              <Link href="/blog" className="article-text-link"><ArrowLeft size={16} /> More articles</Link>
+              {profile?.name?.trim() && <Link href="/contact" className="article-text-link">Let’s talk <ArrowUpRight size={16} /></Link>}
             </div>
-          </div>
-        )}
-
-        {/* Article Body with High-Fidelity Markdown Rendering */}
-        <div className="rounded-3xl border border-stone-200 bg-gradient-to-b from-white to-white p-6 sm:p-10 lg:p-12 shadow-sm mt-8">
-          <div className="detail-reading-body"><MarkdownRenderer content={post.content} /></div>
+          </footer>
         </div>
 
-        {/* Article Footer & Author Card */}
-        {profile?.name?.trim() && <div className="mt-12 rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-[#202522]">Written by {profile.name}</h3>
-              {profile.shortBio?.trim() && <p className="text-xs text-stone-600 mt-0.5">{profile.shortBio}</p>}
+        <aside className="article-sidebar" aria-label="Article guide">
+          <div className="article-sidebar-sticky">
+            {headings.length > 0 && <nav className="article-toc" aria-labelledby="article-toc-title">
+              <h2 id="article-toc-title"><List size={16} /> In this article</h2>
+              {outlineLinks()}
+            </nav>}
+            <div className="article-sidebar-note">
+              <span className="article-eyebrow">FROM THE JOURNAL</span>
+              <p>Ideas, insights &amp;<br />practical engineering.</p>
+              <Link href="/blog" className="article-text-link">Explore all articles <ArrowUpRight size={15} /></Link>
             </div>
+            {tags.length > 0 && <div className="article-topics"><h2>Topics covered</h2><ul>{tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>}
           </div>
-
-          <Link
-            href="/contact"
-            className="shrink-0 inline-flex items-center gap-2 rounded-2xl bg-white border border-stone-200 hover:border-orange-200 px-5 py-2.5 text-xs font-mono font-semibold text-[#b75a2b] hover:text-[#202522] transition"
-          >
-            <span>Get in touch</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>}
-
-        {/* Back Navigation */}
-        <div className="mt-12 text-center">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#e97935] to-[#e97935] px-6 py-3 text-xs font-mono font-bold text-slate-950 shadow-lg shadow-stone-900/5 hover:from-[#e97935] hover:to-[#e97935] transition"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Explore All Technical Articles</span>
-          </Link>
-        </div>
+        </aside>
       </div>
-    </article>
-  );
+    </div>
+  </article>;
 }

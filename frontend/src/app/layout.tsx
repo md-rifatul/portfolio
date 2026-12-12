@@ -5,6 +5,7 @@ import "./redesign.css";
 import "./public-pages.css";
 import "./collection-pages.css";
 import "./writing-page.css";
+import "./article-detail.css";
 import Navbar, { NavigationLoading } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import DynamicFavicon from "@/components/DynamicFavicon";

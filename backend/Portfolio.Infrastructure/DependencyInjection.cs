@@ -76,6 +76,7 @@ namespace Portfolio.Infrastructure
             services.AddSingleton<WebpImageOptimizer>();
             services.AddScoped<ICloudinaryService, CloudinaryService>();
             services.AddScoped<IMediaCleanupService, MediaCleanupService>();
+            services.AddScoped<MediaRemovalService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<ISkillService, SkillService>();

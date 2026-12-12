@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
+import { getPreservedMediaUrls } from "@/lib/media-removal";
 import { Achievement } from "@/types/api";
 import { Plus, Edit2, Trash2, Award, ExternalLink, Calendar, Building2, Upload, Sparkles, X, Loader2 } from "lucide-react";
 
@@ -15,6 +16,9 @@ export default function AdminAchievementsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAch, setEditingAch] = useState<Partial<Achievement> | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [removingImage, setRemovingImage] = useState(false);
+  const [mediaNotice, setMediaNotice] = useState("");
+  const mediaBusy = saving || uploadingImage || removingImage;
 
   const loadAchievements = () => {
     portfolioService
@@ -29,6 +33,7 @@ export default function AdminAchievementsPage() {
   }, []);
 
   const handleOpenAdd = () => {
+    setMediaNotice("");
     setEditingAch({
       title: "",
       organization: "",
@@ -42,6 +47,7 @@ export default function AdminAchievementsPage() {
   };
 
   const handleOpenEdit = (ach: Achievement) => {
+    setMediaNotice("");
     setEditingAch({
       ...ach,
       date: ach.date ? new Date(ach.date).toISOString().split("T")[0] : "",
@@ -61,7 +67,7 @@ export default function AdminAchievementsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingAch) return;
+    if (!editingAch || mediaBusy) return;
 
     try {
       setSaving(true);
@@ -81,7 +87,7 @@ export default function AdminAchievementsPage() {
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !editingAch) return;
+    if (!file || !editingAch || mediaBusy) return;
 
     setUploadingImage(true);
     try {
@@ -93,6 +99,26 @@ export default function AdminAchievementsPage() {
       setError(err instanceof Error ? err.message : "Image upload failed. Please try again.");
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    if (!editingAch?.imageUrl || mediaBusy) return;
+    const { id, imageUrl: url } = editingAch;
+    const savedUrl = achievements.find(achievement => achievement.id === id)?.imageUrl || "";
+    const preserveUrls = getPreservedMediaUrls([url, savedUrl], [editingAch.certificateUrl], [editingAch.description]);
+    setRemovingImage(true);
+    setError("");
+    setMediaNotice("");
+    try {
+      const result = await portfolioService.removeMedia({ ownerType: id ? "achievement" : "upload", ...(id ? { ownerId: id, savedUrl } : {}), field: "image", url, preserveUrls });
+      setAchievements(current => current.map(achievement => achievement.id === id ? { ...achievement, imageUrl: "", imagePublicId: "" } : achievement));
+      setEditingAch(current => current && current.id === id ? { ...current, imageUrl: "", imagePublicId: "" } : current);
+      setMediaNotice(result.storageStatus === "retained" ? "Image removed. The file is kept because it is still used elsewhere." : "Image removed immediately.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "The image could not be removed. Please try again.");
+    } finally {
+      setRemovingImage(false);
     }
   };
 
@@ -217,7 +243,7 @@ export default function AdminAchievementsPage() {
               <h2 className="text-xl font-bold text-slate-900">
                 {editingAch.id ? "Edit Achievement Record" : "Add Achievement Record"}
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-500 hover:text-slate-900">
+              <button onClick={() => setIsModalOpen(false)} disabled={mediaBusy} className="text-slate-500 hover:text-slate-900">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -265,6 +291,7 @@ export default function AdminAchievementsPage() {
                     type="text"
                     placeholder="https://..."
                     value={editingAch.certificateUrl || ""}
+                    disabled={mediaBusy}
                     onChange={(e) => setEditingAch({ ...editingAch, certificateUrl: e.target.value })}
                     className="w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm text-slate-900 focus:border-orange-600 focus:outline-none"
                   />
@@ -278,17 +305,20 @@ export default function AdminAchievementsPage() {
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
                     <Upload className="h-3.5 w-3.5 text-orange-700" />
                     {uploadingImage ? "Uploading..." : "Upload Award Photo"}
-                    <input type="file" accept="image/*" onChange={handleUploadImage} className="hidden" />
+                    <input type="file" accept="image/*" disabled={mediaBusy} onChange={handleUploadImage} className="hidden" />
                   </label>
                 </div>
                 <input
                   type="text"
                   placeholder="https://... or upload photo above"
                   value={editingAch.imageUrl || ""}
+                  disabled={mediaBusy}
                   onChange={(e) => setEditingAch({ ...editingAch, imageUrl: e.target.value, imagePublicId: "" })}
                   className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono"
                 />
-                {editingAch.imageUrl && <button type="button" onClick={() => setEditingAch({ ...editingAch, imageUrl: "", imagePublicId: "" })} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900"><X size={13} /> Remove award image</button>}
+                {editingAch.imageUrl && <button type="button" disabled={mediaBusy} onClick={handleRemoveImage} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900 disabled:opacity-50"><X size={13} /> Remove award image</button>}
+                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
+                {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
               </div>
 
               <div>
@@ -304,14 +334,14 @@ export default function AdminAchievementsPage() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
                   className="rounded-xl border border-stone-200 bg-stone-100 px-4 py-2 text-sm font-semibold text-slate-700"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={mediaBusy}
                   className="rounded-xl bg-gradient-to-r from-orange-100 to-orange-100 px-5 py-2 text-sm font-bold text-slate-950 flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}

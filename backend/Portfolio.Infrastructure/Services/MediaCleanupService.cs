@@ -25,13 +25,18 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
 
     public async Task DeleteUnreferencedAsync(IEnumerable<MediaAssetReference> assets, CancellationToken cancellationToken = default)
     {
+        await DeleteIfUnreferencedAsync(assets, cancellationToken);
+    }
+
+    public async Task<MediaDeletionStatus> DeleteIfUnreferencedAsync(IEnumerable<MediaAssetReference> assets, CancellationToken cancellationToken = default, IEnumerable<MediaAssetReference>? additionalReferences = null)
+    {
         var candidates = assets
             .Select(asset => TryGetStoredAsset(asset.Url, out var storedAsset) ? storedAsset : null)
             .Where(asset => asset is not null)
             .Cast<StoredAsset>()
-            .DistinctBy(asset => asset.StorageId, StringComparer.OrdinalIgnoreCase)
+            .DistinctBy(asset => asset.StorageId, StringComparer.Ordinal)
             .ToList();
-        if (candidates.Count == 0) return;
+        if (candidates.Count == 0) return MediaDeletionStatus.External;
 
         List<MediaAssetReference> references;
         List<string?> inlineContent;
@@ -46,22 +51,31 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "Skipping media cleanup because stored media references could not be checked safely.");
-            return;
+            return MediaDeletionStatus.Failed;
         }
-        foreach (var candidate in candidates)
+        if (additionalReferences is not null) references.AddRange(additionalReferences);
+        // Check every reference before deleting anything. A shared asset stays available.
+        var unreferenced = candidates.Where(candidate => !IsStillUsed(candidate, references, inlineContent)).ToList();
+        var retained = unreferenced.Count < candidates.Count;
+        foreach (var candidate in unreferenced)
         {
-            var isStillUsed = inlineContent.Any(content => content?.Contains(candidate.FileName, StringComparison.OrdinalIgnoreCase) == true)
-                || references.Any(reference =>
-                    (TryGetStoredAsset(reference.Url, out var storedReference)
-                        && string.Equals(storedReference.StorageId, candidate.StorageId, StringComparison.OrdinalIgnoreCase))
-                    || string.Equals(reference.PublicId?.Trim(), candidate.PublicId, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(Path.GetFileName(reference.PublicId?.Trim()), candidate.FileName, StringComparison.OrdinalIgnoreCase));
-
-            if (isStillUsed) continue;
             if (!await _storage.DeleteImageAsync(candidate.PublicId))
+            {
                 _logger.LogWarning("Could not delete unreferenced portfolio media {MediaId}.", candidate.PublicId);
+                return MediaDeletionStatus.Failed;
+            }
         }
+        return retained ? MediaDeletionStatus.Retained : MediaDeletionStatus.Deleted;
     }
+
+    private bool IsStillUsed(StoredAsset candidate, IEnumerable<MediaAssetReference> references, IEnumerable<string?> inlineContent)
+        => inlineContent.Any(content => content?.Contains(candidate.FileName, StringComparison.Ordinal) == true
+                || (candidate.StorageId.StartsWith("cloudinary:", StringComparison.Ordinal)
+                    && content?.Contains(candidate.PublicId, StringComparison.Ordinal) == true))
+            || references.Any(reference =>
+                (TryGetStoredAsset(reference.Url, out var storedReference)
+                    && string.Equals(storedReference.StorageId, candidate.StorageId, StringComparison.Ordinal))
+                || string.Equals(reference.PublicId?.Trim(), candidate.PublicId, StringComparison.Ordinal));
 
     private async Task<(List<MediaAssetReference> References, List<string?> InlineContent)> GetStoredReferencesAsync(CancellationToken cancellationToken)
     {
@@ -154,6 +168,7 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
         string? host = null;
         if (Uri.TryCreate(trimmedUrl, UriKind.Absolute, out var absoluteUri))
         {
+            if (absoluteUri.Scheme is not ("http" or "https")) return false;
             host = absoluteUri.Host;
             path = Uri.UnescapeDataString(absoluteUri.AbsolutePath);
         }
@@ -166,17 +181,21 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
         if (host?.Equals("res.cloudinary.com", StringComparison.OrdinalIgnoreCase) == true)
         {
             if (string.IsNullOrWhiteSpace(_cloudinaryCloudName)
-                || parts.Length < 3
+                || parts.Length < 5
                 || !parts[0].Equals(_cloudinaryCloudName, StringComparison.OrdinalIgnoreCase)) return false;
-            var uploadIndex = Array.FindIndex(parts, part => part.Equals("upload", StringComparison.OrdinalIgnoreCase));
-            if (uploadIndex < 0) return false;
-            var folderIndex = Array.FindIndex(parts, uploadIndex + 1, part => part.Equals("portfolio_cms", StringComparison.Ordinal));
-            if (folderIndex < 0 || folderIndex + 1 != parts.Length - 1) return false;
+            if (parts[1] != "image" || parts[2] != "upload") return false;
+            var folderIndex = Array.FindIndex(parts, 3, part => part.Equals("portfolio_cms", StringComparison.Ordinal));
+            if (folderIndex < 0 || folderIndex == parts.Length - 1) return false;
 
             var fileName = parts[^1];
-            if (!GeneratedWebpFileRegex().IsMatch(fileName)) return false;
-            var id = fileName[..^".webp".Length];
-            asset = new StoredAsset($"cloudinary:portfolio_cms/{id}", $"portfolio_cms/{id}", fileName);
+            // Cloudinary's older uploads have generated non-GUID public IDs and
+            // may include transformations, nested folders or a different format.
+            var publicIdParts = parts[folderIndex..];
+            if (publicIdParts.Any(part => !CloudinaryIdSegmentRegex().IsMatch(part) || part is "." or "..")) return false;
+            publicIdParts[^1] = CloudinaryImageExtensionRegex().Replace(fileName, "");
+            if (publicIdParts[^1].Length == 0) return false;
+            var publicId = string.Join('/', publicIdParts);
+            asset = new StoredAsset($"cloudinary:{publicId}", publicId, fileName);
             return true;
         }
 
@@ -186,7 +205,7 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
         var isResume = parts.Length == 3 && parts[1].Equals("resumes", StringComparison.OrdinalIgnoreCase);
         if (!isResume && parts.Length != 2) return false;
         var localFileName = parts[^1];
-        var validImage = GeneratedWebpFileRegex().IsMatch(localFileName);
+        var validImage = GeneratedLocalFileRegex().IsMatch(localFileName);
         var validResume = isResume && GeneratedResumeFileRegex().IsMatch(localFileName);
         if (!validImage && !validResume) return false;
 
@@ -195,11 +214,17 @@ public sealed partial class MediaCleanupService : IMediaCleanupService
         return true;
     }
 
-    [GeneratedRegex("^[a-f0-9]{32}\\.webp$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex GeneratedWebpFileRegex();
+    [GeneratedRegex("^[a-f0-9]{32}\\.(?:webp|jpe?g|png|gif|bmp|tiff?|avif|pdf)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex GeneratedLocalFileRegex();
 
     [GeneratedRegex("^CV_[a-f0-9]{32}\\.pdf$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex GeneratedResumeFileRegex();
+
+    [GeneratedRegex("^[a-zA-Z0-9_.-]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex CloudinaryIdSegmentRegex();
+
+    [GeneratedRegex("\\.(?:webp|png|jpe?g|gif|avif|svg|ico|bmp|tiff?|pdf)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CloudinaryImageExtensionRegex();
 
     private sealed record StoredAsset(string StorageId, string PublicId, string FileName);
 }

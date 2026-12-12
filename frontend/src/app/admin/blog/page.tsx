@@ -4,6 +4,7 @@
 import { useEffect, useState, useRef } from "react";
 import { resolveMediaUrl } from "@/lib/api-client";
 import { portfolioService } from "@/services/portfolioService";
+import { getPreservedMediaUrls } from "@/lib/media-removal";
 import { BlogPost, Category } from "@/types/api";
 import {
   Plus,
@@ -44,6 +45,9 @@ export default function AdminBlogPage() {
   const [customCategoryName, setCustomCategoryName] = useState("");
   const [isNewCategoryMode, setIsNewCategoryMode] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [removingImage, setRemovingImage] = useState(false);
+  const [mediaNotice, setMediaNotice] = useState("");
+  const mediaBusy = saving || uploadingImage || removingImage;
   const [editorTab, setEditorTab] = useState<"write" | "preview">("write");
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -68,6 +72,7 @@ export default function AdminBlogPage() {
   }, []);
 
   const handleOpenAdd = () => {
+    setMediaNotice("");
     setEditingPost({
       title: "",
       slug: "",
@@ -87,6 +92,7 @@ export default function AdminBlogPage() {
   };
 
   const handleOpenEdit = (post: BlogPost) => {
+    setMediaNotice("");
     setEditingPost({ ...post });
     setTagInput((post.tags || []).join(", "));
     setCustomCategoryName("");
@@ -134,7 +140,7 @@ export default function AdminBlogPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingPost) return;
+    if (!editingPost || mediaBusy) return;
 
     const tags = tagInput
       .split(",")
@@ -185,7 +191,7 @@ export default function AdminBlogPage() {
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>, isFeatured = true) => {
     const file = e.target.files?.[0];
-    if (!file || !editingPost) return;
+    if (!file || !editingPost || mediaBusy) return;
 
     setUploadingImage(true);
     try {
@@ -204,6 +210,26 @@ export default function AdminBlogPage() {
       setError(err instanceof Error ? err.message : "Image upload failed. Please try again.");
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    if (!editingPost?.featuredImageUrl || mediaBusy) return;
+    const { id, featuredImageUrl: url } = editingPost;
+    const savedUrl = posts.find(post => post.id === id)?.featuredImageUrl || "";
+    const preserveUrls = getPreservedMediaUrls([url, savedUrl], editingPost.imageUrls || [], [editingPost.excerpt, editingPost.content]);
+    setRemovingImage(true);
+    setError("");
+    setMediaNotice("");
+    try {
+      const result = await portfolioService.removeMedia({ ownerType: id ? "blog" : "upload", ...(id ? { ownerId: id, savedUrl } : {}), field: "featuredImage", url, preserveUrls });
+      setPosts(current => current.map(post => post.id === id ? { ...post, featuredImageUrl: "", featuredImagePublicId: "" } : post));
+      setEditingPost(current => current && current.id === id ? { ...current, featuredImageUrl: "", featuredImagePublicId: "" } : current);
+      setMediaNotice(result.storageStatus === "retained" ? "Image removed. The file is kept because it is still used elsewhere." : "Image removed immediately.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "The image could not be removed. Please try again.");
+    } finally {
+      setRemovingImage(false);
     }
   };
 
@@ -325,7 +351,7 @@ export default function AdminBlogPage() {
               </div>
 
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
                 className="rounded-xl bg-white p-2 text-slate-500 hover:text-slate-900 border border-stone-200 hover:bg-rose-500/20 hover:border-rose-500/30 hover:text-rose-700 transition cursor-pointer"
               >
                 <X className="h-5 w-5" />
@@ -421,17 +447,20 @@ export default function AdminBlogPage() {
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-stone-200 cursor-pointer">
                     <Upload className="h-3.5 w-3.5 text-orange-700" />
                     {uploadingImage ? "Uploading..." : "Upload Image"}
-                    <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e, true)} className="hidden" />
+                    <input type="file" accept="image/*" disabled={mediaBusy} onChange={(e) => handleUploadImage(e, true)} className="hidden" />
                   </label>
                 </div>
                 <input
                   type="text"
                   placeholder="Image URL (e.g. https://... or click Upload above)"
                   value={editingPost.featuredImageUrl || ""}
+                  disabled={mediaBusy}
                   onChange={(e) => setEditingPost({ ...editingPost, featuredImageUrl: e.target.value, featuredImagePublicId: "" })}
                   className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-slate-900 font-mono placeholder-slate-600"
                 />
-                {editingPost.featuredImageUrl && <button type="button" onClick={() => setEditingPost({ ...editingPost, featuredImageUrl: "", featuredImagePublicId: "" })} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900"><X size={13} /> Remove cover image</button>}
+                {editingPost.featuredImageUrl && <button type="button" disabled={mediaBusy} onClick={handleRemoveImage} className="inline-flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900 disabled:opacity-50"><X size={13} /> Remove cover image</button>}
+                <p className="text-xs text-stone-500">Removal takes effect immediately.</p>
+                {mediaNotice && <p role="status" className="text-xs text-orange-700">{mediaNotice}</p>}
               </div>
 
               {/* RICH MARKDOWN EDITOR & LIVE PREVIEW CONTAINER */}
@@ -607,14 +636,14 @@ export default function AdminBlogPage() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => setIsModalOpen(false)} disabled={mediaBusy}
                   className="rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-mono font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={mediaBusy}
                   className="rounded-xl bg-gradient-to-r from-orange-100 to-orange-100 px-6 py-2.5 text-sm font-mono font-bold text-slate-950 shadow-lg shadow-none hover:from-orange-200 hover:to-orange-200 transition flex items-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin text-slate-950" />}

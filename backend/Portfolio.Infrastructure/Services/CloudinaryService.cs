@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
@@ -12,11 +13,11 @@ namespace Portfolio.Infrastructure.Services
 {
     public class CloudinaryService : ICloudinaryService
     {
-        private readonly Cloudinary? _cloudinary;
+        private readonly ICloudinaryUploadApi? _cloudinary;
         private readonly WebpImageOptimizer _imageOptimizer;
         private readonly string _uploadsDirectory;
 
-        public CloudinaryService(IConfiguration configuration, WebpImageOptimizer imageOptimizer, IHostEnvironment environment)
+        public CloudinaryService(IConfiguration configuration, WebpImageOptimizer imageOptimizer, IHostEnvironment environment, ICloudinaryUploadApi? cloudinary = null)
         {
             _imageOptimizer = imageOptimizer;
             _uploadsDirectory = Path.Combine(environment.ContentRootPath, "wwwroot", "uploads");
@@ -27,7 +28,7 @@ namespace Portfolio.Infrastructure.Services
             if (!string.Equals(configuration["Storage:Provider"], "Local", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(cloudName) && !string.IsNullOrEmpty(apiKey) && !string.IsNullOrEmpty(apiSecret))
             {
-                _cloudinary = new Cloudinary(new Account(cloudName, apiKey, apiSecret));
+                _cloudinary = cloudinary ?? new Cloudinary(new Account(cloudName, apiKey, apiSecret));
             }
         }
 
@@ -55,6 +56,7 @@ namespace Portfolio.Infrastructure.Services
                 {
                     File = new FileDescription(normalizedFileName, optimized),
                     Folder = "portfolio_cms",
+                    PublicId = Path.GetFileNameWithoutExtension(normalizedFileName),
                     Format = "webp"
                 });
                 if (uploadResult.Error != null) return Failed(uploadResult.Error.Message);
@@ -131,18 +133,14 @@ namespace Portfolio.Infrastructure.Services
         public async Task<bool> DeleteImageAsync(string publicId)
         {
             if (string.IsNullOrEmpty(publicId)) return true;
-            if (_cloudinary == null)
+            // PDFs are stored locally even when new images use Cloudinary. Route
+            // each owned ID to its storage provider instead of the current default.
+            if (Regex.IsMatch(publicId, @"\A(?:[a-f0-9]{32}\.(?:webp|jpe?g|png|gif|bmp|tiff?|avif|pdf)|resumes/CV_[a-f0-9]{32}\.pdf)\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
             {
-                // Local IDs are generated filenames, never paths supplied by a caller.
-                var safeId = publicId.Replace('\\', '/');
-                var parts = safeId.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length == 0 || parts.Length > 2
-                    || (parts.Length == 2 && !parts[0].Equals("resumes", StringComparison.OrdinalIgnoreCase))
-                    || parts.Any(part => part is "." or ".." || part != Path.GetFileName(part))) return false;
                 try
                 {
                     var uploadsRoot = Path.GetFullPath(_uploadsDirectory) + Path.DirectorySeparatorChar;
-                    var filePath = Path.GetFullPath(Path.Combine(_uploadsDirectory, Path.Combine(parts)));
+                    var filePath = Path.GetFullPath(Path.Combine(_uploadsDirectory, publicId.Replace('/', Path.DirectorySeparatorChar)));
                     if (!filePath.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase)) return false;
                     if (File.Exists(filePath)) File.Delete(filePath);
                     return true;
@@ -153,10 +151,14 @@ namespace Portfolio.Infrastructure.Services
                 }
             }
 
+            // Never accept arbitrary account assets or path traversal from an ID.
+            if (_cloudinary == null || !publicId.StartsWith("portfolio_cms/", StringComparison.Ordinal)
+                || publicId.Split('/').Any(part => part is "." or ".." || !Regex.IsMatch(part, @"\A[A-Za-z0-9_-][A-Za-z0-9_.-]*\z", RegexOptions.CultureInvariant))) return false;
+
             try
             {
-                var result = await _cloudinary.DestroyAsync(new DeletionParams(publicId));
-                return result.Result == "ok";
+                var result = await _cloudinary.DestroyAsync(new DeletionParams(publicId) { Invalidate = true });
+                return result.Error == null && result.Result is "ok" or "not found";
             }
             catch
             {
